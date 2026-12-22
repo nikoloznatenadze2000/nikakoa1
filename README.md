@@ -1,0 +1,133 @@
+# LinguaPro
+
+An English course for Georgian speakers: lessons by CEFR level, listening with real recordings, an AI conversation tutor, writing feedback, spaced repetition and an admin panel. The interface and every explanation are in Georgian. "LinguaPro" is a working name; change it in `src/components/logo.tsx`, `src/app/layout.tsx` and the few places `grep -rn LinguaPro src` finds.
+
+## What is inside
+
+| Area | State |
+| --- | --- |
+| A1 and A2 | 20 units, 100 lessons, 20 unit exams and 2 level exams, ready to use |
+| B1 to C2 | 40 units and 200 lesson titles with objectives. Lesson exercises still have to be written in the admin panel, so these levels are hidden |
+| Library | 21 grammar topics, 12 recordings, 10 reading texts and 10 writing tasks across all levels, 222 dictionary words |
+| Audio | 602 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
+| AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
+| Premium | Limits and access work; an administrator switches the plan. There is no payment provider yet |
+| Not built | Password reset by email, online payments |
+
+## Run it locally
+
+You need Node.js 22 and PostgreSQL 16.
+
+```bash
+npm install
+cp .env.example .env            # set DATABASE_URL; the rest can wait
+npm run db:deploy               # create the tables
+npm run db:seed                 # add courses, words and recordings
+npm run admin:create -- you@example.com
+npm run dev                     # http://localhost:3000
+```
+
+`admin:create` asks for a password. For an existing account it only adds the administrator role. The panel is at `/admin`.
+
+`db:seed` can be repeated: it adds what is missing and never overwrites edits made in the admin panel.
+
+### Or with Docker
+
+```bash
+echo "POSTGRES_PASSWORD=choose-a-password" > .env
+docker compose up --build
+docker compose exec app npm run admin:create -- you@example.com
+```
+
+## Settings
+
+All settings are environment variables, listed with comments in `.env.example`. They are read only on the server (`src/server/env.ts`); none reaches the browser.
+
+| Variable | Needed for |
+| --- | --- |
+| `DATABASE_URL`, `APP_URL` | Always. `APP_URL` must be the public address; with `https://` the login cookie becomes HTTPS-only |
+| `TRUSTED_PROXIES` | How many proxies stand in front of the app, so that rate limits see the real address. Default 1 |
+| `ANTHROPIC_API_KEY` | The AI tutor, writing feedback, open answers, personal practice, test reports. Create one at console.anthropic.com |
+| `ANTHROPIC_MODEL` | Optional. The default, `claude-opus-5-6`, requires 30-day data retention on your Anthropic account |
+| `SPEECH_*` | Optional. A speech provider with OpenAI-compatible endpoints. Without it the browser's own speech engine is used; speech recognition then works in Chrome, Edge and Safari |
+| `STORAGE_DRIVER`, `S3_*` | `s3` keeps recordings in any S3-compatible bucket; `local` keeps them on disk |
+
+## Deploy
+
+Any host that runs Node.js with a PostgreSQL database works.
+
+1. Set the variables above on the host.
+2. Build: `npm ci && npm run build`
+3. Before each release: `npm run db:deploy`. The first time also `npm run db:seed` and `npm run admin:create -- you@example.com`.
+4. Start: `npm start`. Health check: `GET /api/health`.
+
+Put HTTPS in front: browsers allow the microphone only on HTTPS or localhost.
+
+On hosts without a permanent disk (Vercel, most containers) use `STORAGE_DRIVER=s3`. Run `npm run audio:upload` once **before** the first `npm run db:seed`, because the seed records where each file is stored.
+
+## How it is organised
+
+```
+content/          Course material as TypeScript: lessons, words, texts, recordings
+prisma/           Schema, migrations, seed
+scripts/          Administrator creation, audio generation and upload
+src/app/(app)/    Learner pages          src/app/admin/   Admin panel
+src/app/api/      Endpoints; each one goes through route() in src/server/http.ts
+src/components/   Interface parts        src/lib/         Rules shared by browser and server
+src/server/       Database, sessions, services, Claude calls, storage
+storage/audio/    Seed recordings; uploads land beside them
+tests/            unit, integration, e2e
+```
+
+- **One exercise engine.** All 15 exercise types share one player and one grader. Answers are checked on the server, and the browser never receives the key before the learner answers.
+- **Shared rules.** `src/lib/admin/exercise-rules.ts` says what a valid exercise is. The admin editor, the API and the content tests all use it.
+- **Admin panel from one list.** `src/lib/admin/resources.ts` describes each kind of content; forms, lists and validation follow from it.
+- **Other languages.** A `Course` has a target and a native language, and levels, units and lessons belong to a course. A second language needs its own course content and tutor prompts.
+
+### Security
+
+Passwords are hashed with Argon2id. Sessions are random tokens stored hashed in the database, in an HTTP-only cookie. `route()` checks origin, session, role, rate limit and input for every endpoint. Admin changes are logged in `AuditLog`. Every page sends a content security policy.
+
+## Tests
+
+```bash
+npm run typecheck && npm run lint
+npm test                        # grading, scheduling and content rules
+npm run test:integration        # services against a real database
+npm run build && npm run test:e2e
+```
+
+Integration and browser tests use a separate database whose name must end in `_test`; set `TEST_DATABASE_URL` or create `linguapro_test`. Integration tests also prepare it, so run them once before the browser tests. Install a browser with `npx playwright install chromium`, or point `CHROME_PATH` at an existing Chrome.
+
+## Making new recordings
+
+Recordings can be uploaded in the admin panel. To create them in bulk for text added under `content/`, see the notes at the top of `scripts/generate-audio.py`.
+
+## External software
+
+| Name | Used for | Licence |
+| --- | --- | --- |
+| @anthropic-ai/sdk | Claude API client | Apache-2.0 |
+| @aws-sdk/client-s3 | Recordings in S3 storage | Apache-2.0 |
+| @node-rs/argon2 | Password hashing | MIT |
+| @prisma/client | Database access | Apache-2.0 |
+| @prisma/adapter-pg | PostgreSQL driver for Prisma | Apache-2.0 |
+| dotenv | Reading .env in scripts | BSD-2-Clause |
+| lucide-react | Icons | ISC |
+| next | Web framework | MIT |
+| pg | PostgreSQL connection | MIT |
+| prisma | Migrations | Apache-2.0 |
+| react | Interface | MIT |
+| react-dom | Interface | MIT |
+| react-markdown | Grammar explanations | MIT |
+| server-only | Keeps server code out of the browser | MIT |
+| tsx | Running scripts | MIT |
+| zod | Input validation | MIT |
+| tailwindcss | Styles (build) | MIT |
+| typescript | Types (build) | Apache-2.0 |
+| vitest | Tests | MIT |
+| @playwright/test | Browser tests | Apache-2.0 |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Creating the recordings (not part of the running site) | Apache-2.0 |
+| [FiraGO](https://github.com/bBoxType/FiraGO) | Font with Georgian letters, bundled | OFL-1.1 |
+
+External services, all optional and used only when configured: Anthropic API, an S3-compatible bucket, a speech provider. When none is configured, the browser's speech engine may send audio to the browser's maker (Google, Microsoft or Apple).

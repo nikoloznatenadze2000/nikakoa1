@@ -1,0 +1,77 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { allClips, BUILT, DICTIONARY, SKILL_TESTS } from "../../content";
+import { buildGrammar, buildListening, buildReading, type ExerciseSeed } from "../../content/build";
+import { GRAMMAR } from "../../content/grammar";
+import { LISTENING } from "../../content/listening";
+import { CATEGORIES } from "../../content/meta";
+import { OUTLINE } from "../../content/outline";
+import { READINGS } from "../../content/readings";
+import { exerciseProblem } from "@/lib/admin/exercise-rules";
+import { gradeAnswer } from "@/lib/grading";
+
+const lessons = BUILT.flatMap((l) => l.units.flatMap((u) => u.lessons));
+const everything: ExerciseSeed[] = [
+  ...lessons.flat(),
+  ...BUILT.flatMap((l) => [...l.units.flatMap((u) => u.exam.exercises), ...l.exam.exercises]),
+  ...SKILL_TESTS.flatMap((t) => t.exercises),
+  ...GRAMMAR.flatMap(buildGrammar),
+  ...LISTENING.map(buildListening),
+  ...READINGS.map(buildReading),
+];
+
+describe("shipped content", () => {
+  it("has ten units of five lessons on every level", () => {
+    for (const level of BUILT) expect(level.units.map((u) => u.lessons.length)).toEqual(Array(10).fill(5));
+    for (const units of Object.values(OUTLINE)) expect(units.map((u) => u.lessons.length)).toEqual(Array(10).fill(5));
+  });
+
+  it("uses all fifteen exercise types in every unit", () => {
+    for (const level of BUILT) for (const u of level.units) expect(new Set(u.lessons.flat().map((e) => e.type)).size, u.unit.en).toBe(15);
+  });
+
+  it("passes the same rules editors have to follow", () => {
+    for (const e of everything) {
+      const problem = exerciseProblem({
+        type: e.type, passage: e.passage ?? null, hasAudio: Boolean(e.audio) || e.type === "LISTEN_SELECT",
+        questions: e.questions.map((q) => ({ prompt: q.prompt, emoji: q.emoji ?? null, imageUrl: null, minWords: q.minWords ?? null, answers: [...q.right.map((text) => ({ text, isCorrect: true })), ...(q.wrong ?? []).map((text) => ({ text, isCorrect: false }))] })),
+      });
+      expect(problem, `${e.type}: ${JSON.stringify(e.questions[0])}`).toBeNull();
+    }
+  });
+
+  it("marks its own answer key as correct", () => {
+    for (const e of everything) for (const q of e.questions) {
+      const answers = [...q.right.map((text) => ({ id: text, text, isCorrect: true })), ...(q.wrong ?? []).map((text) => ({ id: text, text, isCorrect: false }))];
+      const gradable = { prompt: q.prompt, explanationKa: "", minWords: q.minWords ?? null, answers };
+      expect(gradeAnswer(e.type, gradable, e.type === "PRONUNCIATION" ? q.prompt : q.right[0]!).isCorrect, q.right[0]).toBe(true);
+    }
+  });
+
+  it("covers every grammar topic, reading level and vocabulary category", () => {
+    expect(GRAMMAR).toHaveLength(21);
+    expect(new Set(READINGS.map((r) => r.cefr)).size).toBe(6);
+    expect(new Set(READINGS.map((r) => r.kind)).size).toBe(6);
+    expect(new Set(LISTENING.map((r) => r.kind)).size).toBe(6);
+    const used = new Set(DICTIONARY.map((d) => d.category));
+    for (const [slug] of CATEGORIES) expect(used.has(slug), slug).toBe(true);
+  });
+
+  it("keeps translations aligned with the original, line by line", () => {
+    for (const r of READINGS) expect(r.bodyKa.split(/\n+/).length, r.slug).toBe(r.body.split(/\n+/).length);
+    for (const l of LISTENING) expect(l.transcriptKa.split("\n").length, l.slug).toBe(l.transcript.split("\n").length);
+  });
+
+  it("highlights only words that are in the dictionary", () => {
+    const known = new Set(DICTIONARY.map((d) => d.word[0]));
+    for (const item of [...READINGS, ...LISTENING]) for (const w of item.words) expect(known.has(w), `${item.slug}: ${w}`).toBe(true);
+  });
+
+  it("ships a recording for every clip", () => {
+    const index = JSON.parse(readFileSync("storage/audio/seed/index.json", "utf8")) as Record<string, { bytes: number; ms: number }>;
+    for (const c of allClips()) {
+      expect(existsSync(`storage/audio/${c.key}`), c.lines[0]!.text).toBe(true);
+      expect(index[c.key]!.ms, c.lines[0]!.text).toBeGreaterThan(300);
+    }
+  });
+});

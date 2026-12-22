@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Palette and the diamond motif come from the Georgian "blue tablecloth" block print. */
+:root {
+  --bg: #f3f6fb;
+  --surface: #ffffff;
+  --sunken: #e9eef7;
+  --ink: #14203c;
+  --muted: #55627f;
+  --line: #d5deec;
+  --control: #8593ad;
+  --cloth: #1b2f73;
+  --cloth-ink: #eaf0ff;
+  --primary: #24409c;
+  --primary-hover: #1b2f73;
+  --on-primary: #ffffff;
+  --primary-soft: #e4ebfb;
+  --saffron: #f0a51e;
+  --saffron-soft: #fdf0d3;
+  --saffron-ink: #7a4b00;
+  --good: #17744a;
+  --good-soft: #dff3e8;
+  --bad: #b8302a;
+  --bad-soft: #fbe5e3;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0d1426;
+  --surface: #151f37;
+  --sunken: #1d2945;
+  --ink: #e9eefb;
+  --muted: #a3b0cd;
+  --line: #2b3959;
+  --control: #6d7ea3;
+  --cloth: #111b3d;
+  --cloth-ink: #dfe7ff;
+  --primary: #9db3fb;
+  --primary-hover: #b8c8ff;
+  --on-primary: #0f1a3a;
+  --primary-soft: #223159;
+  --saffron: #f3b445;
+  --saffron-soft: #3b2e12;
+  --saffron-ink: #f9d48b;
+  --good: #6fd3a2;
+  --good-soft: #14382a;
+  --bad: #ff9c94;
+  --bad-soft: #45201f;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-cloth: var(--cloth);
+  --color-cloth-ink: var(--cloth-ink);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-saffron: var(--saffron);
+  --color-saffron-soft: var(--saffron-soft);
+  --color-saffron-ink: var(--saffron-ink);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-firago), system-ui, sans-serif;
+  --radius-card: 14px;
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-firago), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+}
+
+/* Block-printed cloth: a diamond lattice in a slightly lighter blue. */
+@utility cloth {
+  background-color: var(--cloth);
+  color: var(--cloth-ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.085' stroke-width='1.5'%3E%3Cpath d='M28 4 52 28 28 52 4 28Z'/%3E%3Cpath d='M28 16 40 28 28 40 16 28Z'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='.1'%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='56' cy='0' r='3'/%3E%3Ccircle cx='0' cy='56' r='3'/%3E%3Ccircle cx='56' cy='56' r='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@utility rise {
+  animation: rise 240ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

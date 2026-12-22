@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+node_modules
+.next
+src/generated
+storage/audio/uploads
+tests
+test-results
+playwright-report
+tmp

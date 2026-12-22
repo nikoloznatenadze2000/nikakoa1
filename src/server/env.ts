@@ -1,0 +1,41 @@
+import { z } from "zod";
+
+const optional = z.string().trim().optional().transform((v) => v || undefined);
+
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  APP_URL: z.string().default("http://localhost:3000"),
+  TRUSTED_PROXIES: z.coerce.number().int().min(1).max(5).default(1),
+  ANTHROPIC_API_KEY: optional,
+  ANTHROPIC_MODEL: optional,
+  SPEECH_API_URL: optional,
+  SPEECH_API_KEY: optional,
+  SPEECH_TTS_MODEL: optional,
+  SPEECH_STT_MODEL: optional,
+  SPEECH_VOICE_US: optional,
+  SPEECH_VOICE_GB: optional,
+  STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+  STORAGE_DIR: z.string().default("./storage/audio"),
+  S3_BUCKET: optional,
+  S3_REGION: optional,
+  S3_ENDPOINT: optional,
+  S3_ACCESS_KEY_ID: optional,
+  S3_SECRET_ACCESS_KEY: optional,
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+});
+
+export type Env = z.infer<typeof schema>;
+let cached: Env | undefined;
+
+/** Read lazily so that `next build` does not need runtime secrets. */
+export function env(): Env {
+  if (!cached) {
+    const parsed = schema.safeParse(process.env);
+    if (!parsed.success) {
+      throw new Error(`Invalid environment: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+    }
+    cached = parsed.data;
+  }
+  return cached;
+}

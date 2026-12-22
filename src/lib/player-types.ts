@@ -1,0 +1,45 @@
+import type { ExerciseType, SessionKind, SessionMode, Skill, Accent } from "@/generated/prisma/enums";
+
+export interface PlayerQuestion {
+  id: string;
+  prompt: string;
+  promptKa: string | null;
+  emoji: string | null;
+  imageUrl: string | null;
+  minWords: number | null;
+  /** Present when the learner picks from a list. */
+  options: { id: string; text: string }[] | null;
+  /** Present when the learner builds a sentence from tiles. */
+  tokens: string[] | null;
+}
+
+export interface PlayerExercise {
+  id: string;
+  type: ExerciseType;
+  skill: Skill;
+  instructionKa: string;
+  passage: string | null;
+  points: number;
+  audioUrl: string | null;
+  questions: PlayerQuestion[];
+}
+
+export interface PlayerSession {
+  id: string;
+  kind: SessionKind;
+  mode: SessionMode;
+  titleKa: string;
+  minutes: number | null;
+  accent: Accent;
+  exercises: PlayerExercise[];
+}
+
+export interface CheckedAnswer {
+  questionId: string;
+  isCorrect: boolean;
+  skipped: boolean;
+  score: number;
+  points: number;
+  correctAnswer: string;
+  feedbackKa: string;
+}

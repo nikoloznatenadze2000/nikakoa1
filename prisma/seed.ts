@@ -1,0 +1,247 @@
+import "dotenv/config";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { BUILT, DICTIONARY, SKILL_TESTS, listeningClip, wordClips } from "../content";
+import type { Clip } from "../content/audio";
+import { LESSON_FOCUS, buildGrammar, buildListening, buildReading, type AssessmentSeed, type ExerciseSeed } from "../content/build";
+import { GRAMMAR } from "../content/grammar";
+import { LISTENING } from "../content/listening";
+import { ACHIEVEMENTS, CATEGORIES, CHALLENGES, LEVELS } from "../content/meta";
+import { OUTLINE } from "../content/outline";
+import { READINGS } from "../content/readings";
+import { WRITING } from "../content/writing";
+import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
+import type { AssessmentKind } from "../src/generated/prisma/enums";
+
+// Adds whatever is missing and leaves existing rows alone, so edits made in the admin panel survive.
+
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+
+const SEED_DIR = path.resolve(process.env.STORAGE_DIR ?? "./storage/audio", "seed");
+const indexFile = path.join(SEED_DIR, "index.json");
+const recordings: Record<string, { bytes: number; ms: number }> = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, "utf8")) : {};
+const storage = process.env.STORAGE_DRIVER === "s3" ? "S3" : "LOCAL";
+const audioIds = new Map<string, string>();
+const silent = new Set<string>();
+
+async function audioId(clip: Clip | undefined, title: string): Promise<string | null> {
+  if (!clip) return null;
+  const known = audioIds.get(clip.key);
+  if (known) return known;
+  const file = recordings[clip.key];
+  if (!file) {
+    silent.add(clip.key);
+    return null;
+  }
+  const row = await db.audioFile.upsert({
+    where: { key: clip.key },
+    update: {},
+    create: { key: clip.key, storage, source: "TTS", title, mimeType: "audio/mpeg", sizeBytes: file.bytes, durationMs: file.ms, accent: clip.accent, voice: clip.lines[0]!.voice },
+  });
+  audioIds.set(clip.key, row.id);
+  return row.id;
+}
+
+type Parent = Pick<Prisma.ExerciseUncheckedCreateInput, "lessonId" | "grammarTopicId" | "listeningId" | "readingId">;
+
+async function createExercise(e: ExerciseSeed, order: number, parent: Parent = {}): Promise<string> {
+  const row = await db.exercise.create({
+    data: {
+      ...parent,
+      order,
+      type: e.type,
+      skill: e.skill,
+      purpose: e.purpose,
+      instructionKa: e.instructionKa,
+      passage: e.passage,
+      points: e.points,
+      audioId: await audioId(e.audio, e.questions[0]!.right[0]!),
+      questions: {
+        create: e.questions.map((q, i) => ({
+          order: i,
+          prompt: q.prompt,
+          promptKa: q.promptKa,
+          emoji: q.emoji || null,
+          explanationKa: q.why ?? "",
+          minWords: q.minWords,
+          answers: { create: [...q.right.map((text) => ({ text, isCorrect: true })), ...(q.wrong ?? []).map((text) => ({ text, isCorrect: false }))].map((a, n) => ({ ...a, order: n })) },
+        })),
+      },
+    },
+  });
+  return row.id;
+}
+
+async function createAssessment(a: Omit<AssessmentSeed, "exercises">, exerciseIds: string[], parent: { unitId?: string; levelId?: string } = {}) {
+  await db.assessment.create({
+    data: { kind: a.kind, titleKa: a.titleKa, descriptionKa: a.descriptionKa, minutes: a.minutes, ...parent, exercises: { create: exerciseIds.map((exerciseId, order) => ({ exerciseId, order })) } },
+  });
+}
+
+async function createExercises(exercises: ExerciseSeed[], parent: Parent = {}) {
+  const ids: string[] = [];
+  for (const [i, e] of exercises.entries()) ids.push(await createExercise(e, i, parent));
+  return ids;
+}
+
+const words = new Map<string, string>();
+
+async function seedDictionary() {
+  for (const [order, [slug, titleEn, titleKa, emoji]] of CATEGORIES.entries()) {
+    await db.vocabularyCategory.upsert({ where: { slug }, update: {}, create: { slug, titleEn, titleKa, emoji, order } });
+  }
+  const categories = new Map((await db.vocabularyCategory.findMany()).map((c) => [c.slug, c.id]));
+  for (const row of await db.vocabulary.findMany({ where: { ownerId: null }, select: { id: true, word: true } })) words.set(row.word, row.id);
+  for (const { category, cefr, word: w } of DICTIONARY) {
+    if (words.has(w[0])) continue;
+    const clips = wordClips(w);
+    const row = await db.vocabulary.create({
+      data: {
+        word: w[0], translationKa: w[1], partOfSpeech: w[2], ipa: w[3], emoji: w[4] || null, definitionEn: w[5], exampleEn: w[6], exampleKa: w[7],
+        synonyms: w[8] ?? [], antonyms: w[9] ?? [], cefr, categoryId: categories.get(category),
+        audioUsId: await audioId(clips.us, w[0]), audioGbId: await audioId(clips.gb, w[0]),
+      },
+    });
+    words.set(w[0], row.id);
+  }
+}
+
+const wordLinks = (list: string[]) => ({ create: list.flatMap((w) => (words.has(w) ? [{ vocabularyId: words.get(w)! }] : [])) });
+
+async function seedCourse() {
+  for (const [code, name, nativeName] of [["en", "English", "English"], ["ka", "Georgian", "ქართული"]] as const) {
+    await db.language.upsert({ where: { code }, update: {}, create: { code, name, nativeName } });
+  }
+  const course = await db.course.upsert({
+    where: { slug: "english-for-georgians" },
+    update: {},
+    create: { slug: "english-for-georgians", title: "English for Georgian speakers", titleKa: "ინგლისური ენა", descriptionKa: "სრული კურსი A1-დან C2-მდე ქართული ახსნებით.", targetCode: "en", sourceCode: "ka", isPublished: true },
+  });
+
+  for (const [order, { cefr, ka, about }] of LEVELS.entries()) {
+    const level = await db.level.upsert({
+      where: { courseId_cefr: { courseId: course.id, cefr } },
+      update: {},
+      create: { courseId: course.id, cefr, order, titleKa: ka, descriptionKa: about },
+      include: { _count: { select: { units: true } } },
+    });
+    if (level._count.units > 0) continue;
+
+    const built = BUILT.find((l) => l.cefr === cefr);
+    if (built) {
+      for (const [unitOrder, { unit, lessons, exam }] of built.units.entries()) {
+        const unitRow = await db.unit.create({ data: { levelId: level.id, order: unitOrder, titleEn: unit.en, titleKa: unit.ka, descriptionKa: unit.about } });
+        for (const [i, [titleEn, titleKa, objectiveKa]] of unit.lessons.entries()) {
+          const lesson = await db.lesson.create({
+            data: { unitId: unitRow.id, order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, minutes: i === 4 ? 12 : 8, isPublished: true, vocabulary: i === 0 ? wordLinks(unit.words.map((w) => w[0])) : undefined },
+          });
+          await createExercises(lessons[i]!, { lessonId: lesson.id });
+        }
+        await createAssessment(exam, await createExercises(exam.exercises), { unitId: unitRow.id });
+      }
+      await createAssessment(built.exam, await createExercises(built.exam.exercises), { levelId: level.id });
+    } else {
+      for (const [unitOrder, unit] of OUTLINE[cefr as keyof typeof OUTLINE].entries()) {
+        await db.unit.create({
+          data: {
+            levelId: level.id, order: unitOrder, titleEn: unit.en, titleKa: unit.ka, descriptionKa: unit.about,
+            lessons: { create: unit.lessons.map(([titleEn, titleKa, objectiveKa], i) => ({ order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, isPublished: false })) },
+          },
+        });
+      }
+    }
+  }
+}
+
+async function seedLibrary() {
+  for (const [order, topic] of GRAMMAR.entries()) {
+    if (await db.grammarTopic.findUnique({ where: { slug: topic.slug } })) continue;
+    const row = await db.grammarTopic.create({
+      data: {
+        slug: topic.slug, titleEn: topic.en, titleKa: topic.ka, cefr: topic.cefr, order, summaryKa: topic.summary, explanationKa: topic.explanation, isPremium: topic.premium ?? false,
+        examples: { create: topic.examples.map(([en, ka], i) => ({ order: i, en, ka })) },
+        mistakes: { create: topic.mistakes.map(([wrong, right, whyKa], i) => ({ order: i, wrong, right, whyKa })) },
+      },
+    });
+    await createExercises(buildGrammar(topic), { grammarTopicId: row.id });
+  }
+
+  if ((await db.listeningItem.count()) === 0) {
+    for (const [order, item] of LISTENING.entries()) {
+      const row = await db.listeningItem.create({
+        data: {
+          kind: item.kind, cefr: item.cefr, accent: item.accent, order, titleEn: item.en, titleKa: item.ka, transcript: item.transcript, transcriptKa: item.transcriptKa,
+          isPremium: item.premium ?? false, audioId: await audioId(listeningClip(item), item.en), vocabulary: wordLinks(item.words),
+        },
+      });
+      await createExercise(buildListening(item), 0, { listeningId: row.id });
+    }
+  }
+
+  if ((await db.readingText.count()) === 0) {
+    for (const [order, item] of READINGS.entries()) {
+      const row = await db.readingText.create({
+        data: { kind: item.kind, cefr: item.cefr, order, titleEn: item.en, titleKa: item.ka, body: item.body, bodyKa: item.bodyKa, grammarNotesKa: item.grammar, vocabulary: wordLinks(item.words) },
+      });
+      await createExercise(buildReading(item), 0, { readingId: row.id });
+    }
+  }
+
+  if ((await db.writingPrompt.count()) === 0) {
+    await db.writingPrompt.createMany({
+      data: WRITING.map((w, order) => ({ kind: w.kind, cefr: w.cefr, order, titleKa: w.ka, promptEn: w.prompt, promptKa: w.promptKa, minWords: w.min, maxWords: w.max })),
+    });
+  }
+}
+
+async function seedSkillTests() {
+  if (await db.assessment.findFirst({ where: { unitId: null, levelId: null } })) return;
+  for (const test of SKILL_TESTS) await createAssessment(test, await createExercises(test.exercises));
+
+  const bands = [
+    { name: "A1-A2", cefr: ["A1", "A2"] as const },
+    { name: "B1-B2", cefr: ["B1", "B2"] as const },
+  ];
+  for (const { name, cefr } of bands) {
+    const inBand = { cefr: { in: [...cefr] } };
+    const ids = async (where: Prisma.ExerciseWhereInput, take: number) =>
+      (await db.exercise.findMany({ where, select: { id: true }, take, orderBy: [{ grammarTopic: { order: "asc" } }, { listening: { order: "asc" } }, { reading: { order: "asc" } }, { order: "asc" }] })).map((e) => e.id);
+    const tests: [AssessmentKind, string, string, number, string[]][] = [
+      ["GRAMMAR", `გრამატიკის ტესტი: ${name}`, "შეკითხვები დონის ყველა გრამატიკული თემიდან.", 12, await grammarSample([...cefr])],
+      ["LISTENING", `მოსმენის ტესტი: ${name}`, "ჩანაწერები სხვადასხვა ხმითა და აქცენტით.", 12, await ids({ listening: { ...inBand, isPremium: false } }, 3)],
+      ["READING", `კითხვის ტესტი: ${name}`, "ტექსტები და კითხვები მათი შინაარსის გასაგებად.", 15, await ids({ reading: inBand }, 3)],
+    ];
+    for (const [kind, titleKa, descriptionKa, minutes, exerciseIds] of tests) await createAssessment({ kind, titleKa, descriptionKa, minutes }, exerciseIds);
+  }
+}
+
+/** Test questions from every topic of the band in turn, fifteen at most. */
+async function grammarSample(cefr: ("A1" | "A2" | "B1" | "B2")[]) {
+  const topics = await db.grammarTopic.findMany({ where: { cefr: { in: cefr } }, orderBy: { order: "asc" }, include: { exercises: { where: { purpose: "TEST" }, orderBy: { order: "asc" }, take: 3, select: { id: true } } } });
+  const rounds = [0, 1, 2].flatMap((i) => topics.flatMap((t) => (t.exercises[i] ? [t.exercises[i].id] : [])));
+  return rounds.slice(0, 15);
+}
+
+async function seedMotivation() {
+  for (const [order, [code, icon, titleKa, descriptionKa, metric, threshold, xpReward]] of ACHIEVEMENTS.entries()) {
+    await db.achievement.upsert({ where: { code }, update: {}, create: { code, icon, titleKa, descriptionKa, metric, threshold, xpReward, order } });
+  }
+  for (const [order, [code, titleKa, metric, target, period, xpReward]] of CHALLENGES.entries()) {
+    await db.challenge.upsert({ where: { code }, update: {}, create: { code, titleKa, metric, target, period, xpReward, order } });
+  }
+}
+
+async function main() {
+  await seedDictionary();
+  await seedCourse();
+  await seedLibrary();
+  await seedSkillTests();
+  await seedMotivation();
+  const [lessons, exercises, questions, vocabulary, audio] = await Promise.all([db.lesson.count(), db.exercise.count(), db.question.count(), db.vocabulary.count(), db.audioFile.count()]);
+  console.log({ lessons, exercises, questions, vocabulary, audio });
+  if (silent.size > 0) console.warn(`${silent.size} recordings are missing from ${SEED_DIR}. Generate them with scripts/generate-audio.py, then seed an empty database.`);
+}
+
+main().finally(() => db.$disconnect());

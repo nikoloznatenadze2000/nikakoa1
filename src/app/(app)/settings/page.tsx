@@ -1,0 +1,44 @@
+import { Check } from "lucide-react";
+import type { Metadata } from "next";
+import { PasswordForm, ProfileForm } from "@/components/settings/forms";
+import { Badge, PageHeader, Section } from "@/components/ui";
+import { formatDay } from "@/lib/dates";
+import { PLANS } from "@/lib/plans";
+import { requireUser } from "@/server/auth/session";
+
+export const metadata: Metadata = { title: "პროფილი და პარამეტრები" };
+
+const FREE = PLANS.FREE;
+const PREMIUM = PLANS.PREMIUM;
+const PLAN_CARDS = [
+  { tier: "FREE", name: "უფასო", points: [`დღეში ${FREE.lessonsPerDay} გაკვეთილი`, "A1 და A2 დონეები", "ლექსიკა და ძირითადი გრამატიკა", `დღეში ${FREE.aiSessionsPerDay} AI საუბარი და ${FREE.aiReviewsPerDay} AI შეფასება`] },
+  { tier: "PREMIUM", name: "პრემიუმი", points: ["შეუზღუდავი გაკვეთილები", "ყველა დონე A1-დან C2-მდე", "მოსმენის სრული ბიბლიოთეკა და რთული გრამატიკა", `დღეში ${PREMIUM.aiSessionsPerDay}-მდე AI საუბარი და ${PREMIUM.aiReviewsPerDay}-მდე შეფასება`, "დეტალური ანალიტიკა"] },
+] as const;
+
+export default async function SettingsPage() {
+  const user = await requireUser();
+  const { profile, subscription } = user;
+  return (
+    <div className="mx-auto max-w-3xl space-y-10">
+      <PageHeader title="პროფილი და პარამეტრები">{user.email}</PageHeader>
+      <Section title="პროფილი და მიზნები">
+        <ProfileForm initial={{ displayName: profile.displayName, currentLevel: profile.currentLevel, accent: profile.accent, timezone: profile.timezone, dailyGoalXp: profile.dailyGoalXp, weeklyGoalDays: profile.weeklyGoalDays, showOnLeaderboard: profile.showOnLeaderboard }} timezones={Intl.supportedValuesOf("timeZone")} />
+      </Section>
+      <div id="plan" className="scroll-mt-20">
+        <Section title="გეგმა">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {PLAN_CARDS.map((p) => (
+              <article key={p.tier} className={`card p-5 ${user.tier === p.tier ? "!border-2 !border-primary" : ""}`}>
+                <div className="flex items-center justify-between"><h3 className="text-xl font-bold">{p.name}</h3>{user.tier === p.tier && <Badge tone="primary">შენი გეგმა</Badge>}</div>
+                <ul className="mt-4 space-y-2">{p.points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-5 shrink-0 text-good" aria-hidden />{x}</li>)}</ul>
+                {p.tier === "PREMIUM" && user.tier === "PREMIUM" && subscription?.currentPeriodEnd && <p className="mt-4 text-muted">მოქმედებს {formatDay(subscription.currentPeriodEnd)}-მდე</p>}
+              </article>
+            ))}
+          </div>
+          {user.tier === "FREE" && <p className="mt-3 text-muted">ონლაინ გადახდა ჯერ არ არის ჩართული. პრემიუმს ამ ეტაპზე ადმინისტრატორი რთავს.</p>}
+        </Section>
+      </div>
+      <Section title="პაროლის შეცვლა"><PasswordForm /></Section>
+    </div>
+  );
+}
