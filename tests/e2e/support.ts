@@ -20,6 +20,7 @@ export async function register(page: Page, name = "ელენე"): Promise<st
   await page.getByLabel("სახელი").fill(name);
   await page.getByLabel("ელფოსტა").fill(email);
   await page.getByLabel("პაროლი").fill(PASSWORD);
+  await page.getByLabel("შენი დონე").selectOption("A1");
   await page.getByRole("button", { name: "ანგარიშის შექმნა" }).click();
   await page.waitForURL("**/learn");
   return email;

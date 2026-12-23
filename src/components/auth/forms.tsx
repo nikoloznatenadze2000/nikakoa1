@@ -9,17 +9,21 @@ import { api } from "@/lib/api";
 import { CEFR_KA, CEFR_ORDER } from "@/lib/labels";
 import { useAction } from "@/lib/use-action";
 
+/** Chosen by learners who want the placement test to decide. */
+const UNSURE = "UNSURE";
+
 function useAuthForm(path: string) {
   const router = useRouter();
   const action = useAction();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    const done = await action.run(() => api(path, { body: { ...values, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } }));
-    if (done) {
-      router.replace("/learn");
-      router.refresh();
-    }
+    const { currentLevel, ...values } = Object.fromEntries(new FormData(event.currentTarget));
+    const unsure = currentLevel === UNSURE;
+    const done = await action.run(() => api(path, { body: { ...values, ...(!unsure && currentLevel ? { currentLevel } : {}), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } }));
+    if (!done) return;
+    if (unsure) return router.replace("/placement");
+    router.replace("/learn");
+    router.refresh();
   }
   return { ...action, submit };
 }
@@ -59,8 +63,9 @@ export function RegisterForm() {
       <Field label="პაროლი" hint="მინიმუმ 8 სიმბოლო" error={error?.fields.password}>
         <Input name="password" type="password" autoComplete="new-password" required minLength={8} />
       </Field>
-      <Field label="შენი დონე" hint="თუ არ იცი, დაიწყე A1-ით. შეცვლა ყოველთვის შეგიძლია.">
-        <Select name="currentLevel" defaultValue="A1">
+      <Field label="შენი დონე" hint="შეცვლა ყოველთვის შეგიძლია.">
+        <Select name="currentLevel" defaultValue={UNSURE}>
+          <option value={UNSURE}>არ ვიცი, მოკლე ტესტით გავიგებ</option>
           {CEFR_ORDER.map((c) => <option key={c} value={c}>{c}: {CEFR_KA[c]}</option>)}
         </Select>
       </Field>
