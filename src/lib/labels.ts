@@ -22,6 +22,22 @@ export const SKILL_KA: Record<Skill, string> = {
   SPEAKING: "საუბარი",
 };
 
+/** Keys are what the dictionary stores; administrators may type others. */
+export const PART_OF_SPEECH_KA: Record<string, string> = {
+  noun: "არსებითი სახელი",
+  verb: "ზმნა",
+  "phrasal verb": "ფრაზული ზმნა",
+  adjective: "ზედსართავი სახელი",
+  adverb: "ზმნიზედა",
+  pronoun: "ნაცვალსახელი",
+  preposition: "წინდებული",
+  conjunction: "კავშირი",
+  number: "რიცხვითი სახელი",
+  exclamation: "შორისდებული",
+  phrase: "ფრაზა",
+  idiom: "იდიომა",
+};
+
 export const LISTENING_KIND_KA: Record<ListeningKind, string> = {
   CONVERSATION: "მოკლე საუბარი",
   EVERYDAY: "ყოველდღიური დიალოგი",
