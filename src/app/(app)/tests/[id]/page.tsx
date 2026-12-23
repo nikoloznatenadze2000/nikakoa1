@@ -24,7 +24,7 @@ export default async function TestPage({ params }: { params: Promise<{ id: strin
     <div className="mx-auto max-w-2xl space-y-8">
       <div><Link href="/tests" className="text-primary underline-offset-4 hover:underline">ტესტები</Link><div className="mt-3"><PageHeader title={test.titleKa}>{test.descriptionKa || ASSESSMENT_KIND_KA[test.kind]}</PageHeader></div></div>
       <dl className="card grid grid-cols-3 divide-x divide-line text-center">
-        {[["კითხვა", questions], ["წუთი", test.minutes], ["ჩასაბარებელი ქულა", `${test.passScore}%`]].map(([label, value]) => <div key={label} className="flex flex-col-reverse justify-end p-4"><dt className="text-sm text-muted">{label}</dt><dd className="text-2xl font-bold tabular-nums">{value}</dd></div>)}
+        {[["კითხვა", questions], ["წუთი", test.minutes], ["საჭიროა", `${test.passScore}%`]].map(([label, value]) => <div key={label} className="flex min-w-0 flex-col-reverse justify-end px-2 py-4 sm:px-4"><dt className="text-sm text-muted">{label}</dt><dd className="text-2xl font-bold tabular-nums">{value}</dd></div>)}
       </dl>
       <p className="text-muted">სწორ პასუხებსა და ახსნებს ტესტის დასრულების შემდეგ ნახავ. თუ დრო ამოიწურა, უპასუხოდ დარჩენილი კითხვა ნულ ქულად ჩაითვლება.</p>
       {locked ? <Notice tone="saffron">გამოცდა გაიხსნება ყველა საჭირო გაკვეთილის დასრულების შემდეგ.</Notice> : <ButtonLink size="lg" href={`/play?kind=ASSESSMENT&ref=${id}`}>დაიწყე ტესტი</ButtonLink>}

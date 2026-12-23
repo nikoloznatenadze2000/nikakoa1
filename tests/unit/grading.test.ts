@@ -21,6 +21,14 @@ describe("gradeAnswer", () => {
     expect(gradeAnswer("TRANSLATE_TO_TARGET", q, "I from Georgia")).toMatchObject({ isCorrect: false, score: 0, correctAnswer: "I am from Georgia.", feedbackKa: "ახსნა" });
   });
 
+  it("reads 'd as would only where had is impossible, and ignores accents", () => {
+    const right = (answer: string, response: string) => gradeAnswer("TRANSLATE_TO_TARGET", question([[answer, true]]), response).isCorrect;
+    expect(right("I would like a coffee, please.", "I'd like a coffee please")).toBe(true);
+    expect(right("I had finished.", "I would finished")).toBe(false);
+    expect(normalizeAnswer("I'd finished")).toBe("i'd finished");
+    expect(right("This is the best café in the city.", "This is the best cafe in the city")).toBe(true);
+  });
+
   it("grades a choice by option id", () => {
     const q = question([["am", true], ["is", false]]);
     expect(gradeAnswer("MULTIPLE_CHOICE", q, "a0").isCorrect).toBe(true);
