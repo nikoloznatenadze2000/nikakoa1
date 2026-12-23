@@ -40,7 +40,7 @@ export default async function ProgressPage() {
       </div>
 
       <Section title="ბოლო 28 დღე, XP">
-        {detailed ? <div className="card p-5"><ActivityChart days={month} goal={overview.goalXp} today={overview.todayKey} /></div> : <Notice>თვის დეტალური ანალიტიკა პრემიუმ გეგმაშია. კვირის გრაფიკი მთავარ გვერდზეა. <Link href="/settings#plan" className="font-semibold underline">ნახე გეგმები</Link></Notice>}
+        {detailed ? <div className="card p-5"><ActivityChart days={month} goal={overview.goalXp} today={overview.todayKey} /></div> : <Notice>თვის დეტალური ანალიტიკა პრემიუმ გეგმაშია. კვირის გრაფიკი <Link href="/dashboard" className="font-semibold underline">მიზნების გვერდზეა</Link>. <Link href="/settings#plan" className="font-semibold underline">ნახე გეგმები</Link></Notice>}
       </Section>
 
       <div className="grid gap-8 lg:grid-cols-2">
