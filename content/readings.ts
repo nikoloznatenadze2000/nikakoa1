@@ -1,3 +1,4 @@
+import { MORE_READINGS } from "./texts";
 import type { ReadingContent } from "./types";
 
 /** Original texts. bodyKa mirrors body paragraph by paragraph. */
@@ -82,4 +83,5 @@ export const READINGS: ReadingContent[] = [
     questions: [["What was wrong with his speech?", "It avoided a real admission.", "It was too long.", "It was too emotional.", "stopped just short of admitting anything."], ["What does the parcel comparison suggest?", "He no longer belongs there.", "She expected a delivery.", "He brought a gift.", "წინა მდგმურის ამანათი: ის აქაური აღარ არის."], ["Why is the mended cup significant?", "It shows she had kept a place for him.", "It shows she is poor.", "It shows she is careless.", "ფინჯანი არ გადაუგდია."], ["How does the story suggest forgiveness?", "through tea made the way he liked it", "through a formal speech", "through a letter", "ჩაი ისეთია, როგორსაც ის სვამდა."]],
     words: ["concede", "rehearse", "regret", "kitchen"],
   },
+  ...MORE_READINGS,
 ];

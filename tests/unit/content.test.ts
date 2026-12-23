@@ -9,8 +9,9 @@ import { LISTENING } from "../../content/listening";
 import { CATEGORIES } from "../../content/meta";
 import { OUTLINE } from "../../content/outline";
 import { READINGS } from "../../content/readings";
+import { MORE_READINGS } from "../../content/texts";
 import { exerciseProblem } from "@/lib/admin/exercise-rules";
-import { plain, toPieces } from "@/lib/gloss";
+import { pairSentences, plain, toPieces } from "@/lib/gloss";
 import { gradeAnswer } from "@/lib/grading";
 
 const lessons = BUILT.flatMap((l) => l.units.flatMap((u) => u.lessons));
@@ -31,6 +32,17 @@ describe("shipped content", () => {
     // Names stay in capitals; the rest are sounds and words cut off by the speaker.
     expect(unknown.filter((w) => !/^[A-Z]/.test(w) && !["by-"].includes(plain(w)))).toEqual([]);
     for (const [key, ka] of GLOSSARY) expect(ka, key).toMatch(/[ა-ჰ]/);
+  });
+
+  it("explains names too, and translates sentence by sentence, in the texts added later", () => {
+    for (const r of MORE_READINGS) {
+      expect(toPieces(r.body, (k) => GLOSSARY.has(k)).filter((p) => p.isWord && !p.key).map((p) => p.text), r.slug).toEqual([]);
+      const translations = r.bodyKa.split(/\n+/);
+      for (const [i, p] of r.body.split(/\n+/).entries()) {
+        const pairs = pairSentences(p, translations[i]!);
+        if (pairs.length === 1) expect(p.match(/[.!?]+["”]*\s/g), `${r.slug}, paragraph ${i + 1}`).toBeNull();
+      }
+    }
   });
 
   it("has a video, a poster and orderly subtitles for every scene", () => {
