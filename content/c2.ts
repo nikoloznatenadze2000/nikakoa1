@@ -266,9 +266,9 @@ export const C2 = withOutline("C2", [
       ["Investors demanded that the chairman ___ immediately. (resign)", ["resign", "should resign"], "ინვესტორებმა მოითხოვეს, რომ თავმჯდომარე დაუყოვნებლივ გადამდგარიყო.", "demand that-ის შემდეგ კავშირებითი კილოა: resign, -s დაბოლოების გარეშე."],
     ],
     fix: [
-      ["Having reviewed the figures, the strategy was changed by the board.", "Having reviewed the figures, the board changed the strategy.", "ციფრები საბჭომ განიხილა და არა სტრატეგიამ, ამიტომ ქვემდებარე the board უნდა იყოს."],
+      ["Having reviewed the figures, the strategy was changed by the board.", "Having reviewed the figures, the board changed the strategy.", "ციფრები საბჭომ განიხილა და არა სტრატეგიამ, ამიტომ ქვემდებარე the board უნდა იყოს.", ["Having reviewed the figures, the board has changed the strategy.", "After the board had reviewed the figures, the strategy was changed."]],
       ["The risks facing the company is considerable.", "The risks facing the company are considerable.", "ქვემდებარეა risks (მრავლობითი), ამიტომ are."],
-      ["The board recommended that he resigns.", "The board recommended that he resign.", "recommend that-ის შემდეგ კავშირებითი კილოა: resign."],
+      ["The board recommended that he resigns.", "The board recommended that he resign.", "recommend that-ის შემდეგ კავშირებითი კილოა: resign.", ["The board recommended that he should resign."]],
     ],
     pairs: [
       say("Had we acted sooner, we would have saved the brand.", "უფრო ადრე რომ გვემოქმედა, ბრენდს გადავარჩენდით."),
@@ -323,7 +323,7 @@ export const C2 = withOutline("C2", [
       ["There is little ___ that the climate is changing. (doubt)", ["doubt"], "თითქმის ეჭვი არ არის, რომ კლიმატი იცვლება.", "There is little doubt that ... მაღალ დარწმუნებას გამოხატავს."],
     ],
     fix: [
-      ["The data proves that coffee might definitely cause headaches.", "The data suggests that coffee might cause headaches.", "prove და definitely ეწინააღმდეგება might-ს. ფრთხილ დასკვნას suggest შეეფერება."],
+      ["The data proves that coffee might definitely cause headaches.", "The data suggests that coffee might cause headaches.", "prove და definitely ეწინააღმდეგება might-ს. ფრთხილ დასკვნას suggest შეეფერება.", ["The data suggest that coffee might cause headaches.", "The data suggests that coffee may cause headaches."]],
       ["The sample is believed to be collected in 1998.", "The sample is believed to have been collected in 1998.", "წარსულ მოქმედებაზე საჭიროა to have been collected."],
       ["It is unlikely that the result to be an accident.", "It is unlikely that the result is an accident.", "that-ის შემდეგ სრული წინადადებაა: the result is."],
     ],
@@ -401,7 +401,7 @@ export const C2 = withOutline("C2", [
       ],
     },
     reading: {
-      text: "Every Georgian can sing the opening of Akaki Tsereteli's 'Suliko', in which a speaker searches for a lover's grave and cannot find it. Here are two English versions of those four lines.\n\nVersion A\nI was looking for my sweetheart's grave,\nI could not find it: it was lost.\nWith a tightened heart I wept:\n'Where are you, my Suliko?'\n\nVersion B\nI sought the grave where my love lay,\nBut grass had hidden every trace.\nI wept, and could no longer say\nMore than one name in that lost place.\n\nVersion A is faithful in the way that a photograph of a cake is faithful. Nothing has been added, and nothing can be tasted. Version B restores the rhyme and the swing of the line, but at a price. The grass is the translator's invention, and the direct question, which is the heart of the stanza, has vanished.\n\nThere is a subtler difficulty. Georgian pronouns do not distinguish 'he' from 'she', and Suliko is a name borne by both men and women. The original can therefore keep a secret that many English versions blurt out in the first line. Both translators above have avoided the pronoun altogether. Readers of English will not notice the silence, which is perhaps the highest compliment a translator can receive.",
+      text: "Every Georgian can sing the opening of Akaki Tsereteli's 'Suliko', in which a speaker searches for a lover's grave and cannot find it. Here are two English versions of those four lines.\n\nVersion A\nI was looking for my sweetheart's grave,\nI could not find it, for it was lost.\nWith a tightened heart I wept:\n'Where are you, my Suliko?'\n\nVersion B\nI sought the grave where my love lay,\nBut grass had hidden every trace.\nI wept, and could no longer say\nMore than one name in that lost place.\n\nVersion A is faithful in the way that a photograph of a cake is faithful. Nothing has been added, and nothing can be tasted. Version B restores the rhyme and the swing of the line, but at a price. The grass is the translator's invention, and the direct question, which is the heart of the stanza, has vanished.\n\nThere is a subtler difficulty. Georgian pronouns do not distinguish 'he' from 'she', and Suliko is a name borne by both men and women. The original can therefore keep a secret that many English versions blurt out in the first line. Both translators above have avoided the pronoun altogether. Readers of English will not notice the silence, which is perhaps the highest compliment a translator can receive.",
       questions: [
         ["What does comparing Version A to 'a photograph of a cake' suggest?", "It is accurate but gives no pleasure.", "It is colourful and tempting.", "It contains several mistakes.", "Nothing has been added, and nothing can be tasted: ზუსტია, მაგრამ უგემური."],
         ["What does Version B lose, according to the writer?", "the direct question to Suliko", "the rhyme", "the search for a grave", "the direct question, which is the heart of the stanza, has vanished."],
@@ -551,7 +551,7 @@ export const C2 = withOutline("C2", [
       ["By the time she retires, she will ___ taught four thousand students. (have)", ["have"], "პენსიაზე გასვლამდე ოთხი ათასი სტუდენტი ეყოლება ნასწავლი.", "Future Perfect: will have + მესამე ფორმა."],
     ],
     fix: [
-      ["If I would have known, I would have come.", "If I had known, I would have come.", "If-ის ნაწილში would არ იხმარება: If I had known."],
+      ["If I would have known, I would have come.", "If I had known, I would have come.", "If-ის ნაწილში would არ იხმარება: If I had known.", ["Had I known, I would have come."]],
       ["Hardly I had sat down when the phone rang.", "Hardly had I sat down when the phone rang.", "Hardly წინადადების თავში ინვერსიას ითხოვს: had I sat."],
       ["I look forward to hear your thoughts.", "I look forward to hearing your thoughts.", "look forward to-ში to წინდებულია, ამიტომ მოსდევს -ing."],
     ],
