@@ -6,8 +6,8 @@ export type Word = [string, string, string, string, string, string, string, stri
 export type Choice = [string, string, string, string, string];
 /** [prompt with ___, accepted answers, Georgian translation, why (Georgian)] */
 export type Fill = [string, string[], string, string];
-/** [sentence with a mistake, corrected, why (Georgian)] */
-export type Fix = [string, string, string];
+/** [sentence with a mistake, corrected, why (Georgian), other accepted corrections] */
+export type Fix = [wrong: string, right: string, why: string, also?: string[]];
 /** [English, Georgian, other accepted English versions] */
 export type Pair = [string, string, string[]?];
 

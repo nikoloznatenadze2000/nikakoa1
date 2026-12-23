@@ -57,7 +57,7 @@ const exercise = (type: ExerciseType, skill: Skill, questions: QuestionSeed[], e
 
 const fromChoice = ([prompt, right, wrong1, wrong2, why]: Choice): QuestionSeed => ({ prompt, right: [right], wrong: [wrong1, wrong2], why });
 const fromFill = ([prompt, right, promptKa, why]: Fill): QuestionSeed => ({ prompt, promptKa, right, why });
-const fromFix = ([prompt, right, why]: Fix): QuestionSeed => ({ prompt, right: [right], why });
+const fromFix = ([prompt, right, why, also = []]: Fix): QuestionSeed => ({ prompt, right: [right, ...also], why });
 
 /** Always the same pick for the same seed, so re-running the build changes nothing. */
 export function pick<T>(items: readonly T[], count: number, seed: number): T[] {

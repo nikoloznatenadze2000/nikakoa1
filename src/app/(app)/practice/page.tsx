@@ -25,7 +25,7 @@ export default async function PracticePage() {
         <Mascot mood={mistakes > 0 ? "think" : "happy"} className="hidden size-28 shrink-0 sm:block" />
         <div>
           <h2 className="text-xl font-bold text-white">{mistakes > 0 ? "გაიმეორე შეცდომები" : deck.due > 0 ? "გაიმეორე სიტყვები" : "დღის ქვიზი"}</h2>
-          <p className="mt-1">{mistakes > 0 ? `გასასწორებელი გაქვს ${mistakes} შეცდომა.` : deck.due > 0 ? `დღეს გასამეორებელია ${deck.due} სიტყვა.` : "10 კითხვა უკვე ნასწავლი მასალიდან."}</p>
+          <p className="mt-1">{mistakes > 0 ? `გასასწორებელი გაქვს ${mistakes} შეცდომა.` : deck.due > 0 ? `დღეს გასამეორებელია ${deck.due} სიტყვა.` : "10 კითხვა შენი დონის მასალიდან."}</p>
           {mistakes > 0 && earns && <p className="mt-2 flex items-center gap-1.5 font-semibold text-white"><Heart className="size-5 fill-current text-[#ff9c94]" aria-hidden />დასრულებისას ერთ გულს დაიბრუნებ</p>}
           <ButtonLink href={mistakes > 0 ? "/play?kind=MISTAKES" : deck.due > 0 ? "/vocabulary/review" : "/play?kind=DAILY_QUIZ"} variant="saffron" size="lg" className="mt-4">დაწყება</ButtonLink>
         </div>

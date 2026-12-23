@@ -5,7 +5,7 @@ export const A1: UnitContent[] = [
     en: "Hello!", ka: "გაცნობა", about: "მისალმება, სახელი, ქვეყანა და ზმნა to be.", category: "communication",
     lessons: [
       ["First words", "პირველი სიტყვები", "ისწავლი მისალმებას და გაცნობისთვის საჭირო 8 სიტყვას."],
-      ["I am, you are", "ზმნა to be", "შეძლებ თქვა ვინ ხარ და საიდან ხარ."],
+      ["I am, you are", "ზმნა to be", "შეძლებ თქვა, ვინ ხარ და საიდან ხარ."],
       ["Nice to meet you", "სასიამოვნოა შენი გაცნობა", "გაიგებ და შეავსებ გაცნობის მოკლე დიალოგს."],
       ["A new student", "ახალი სტუდენტი", "წაიკითხავ მოკლე ტექსტს ახალ სტუდენტზე."],
       ["About me", "ჩემ შესახებ", "წარადგენ საკუთარ თავს ზეპირად და წერით."],
@@ -63,7 +63,7 @@ export const A1: UnitContent[] = [
     en: "My family", ka: "ჩემი ოჯახი", about: "ოჯახის წევრები, have / has და კუთვნილება.", category: "relationships",
     lessons: [
       ["Family members", "ოჯახის წევრები", "ისწავლი ოჯახის წევრების დასახელებას."],
-      ["Have and has", "have და has", "შეძლებ თქვა ვინ ან რა გყავს და გაქვს."],
+      ["Have and has", "have და has", "შეძლებ თქვა, ვინ გყავს და რა გაქვს."],
       ["Who is this?", "ეს ვინ არის?", "გაიგებ საუბარს ოჯახის ფოტოზე."],
       ["The Miller family", "მილერების ოჯახი", "წაიკითხავ ტექსტს ერთ ოჯახზე."],
       ["My family", "ჩემი ოჯახი", "აღწერ საკუთარ ოჯახს."],
@@ -121,10 +121,10 @@ export const A1: UnitContent[] = [
     en: "My day", ka: "ჩემი დღე", about: "დღის რეჟიმი, დრო და Present Simple.", category: "everyday-life",
     lessons: [
       ["Daily routine", "დღის რეჟიმი", "ისწავლი ყოველდღიურ მოქმედებებს."],
-      ["Present Simple", "აწმყო მარტივი", "შეძლებ თქვა რას აკეთებ ყოველდღე."],
+      ["Present Simple", "აწმყო მარტივი", "შეძლებ თქვა, რას აკეთებ ყოველდღე."],
       ["What time?", "რომელ საათზე?", "გაიგებ საუბარს დროსა და რეჟიმზე."],
       ["Elene's morning", "ელენეს დილა", "წაიკითხავ ერთი დღის აღწერას."],
-      ["My routine", "ჩემი რეჟიმი", "მოყვები როგორ გადის შენი დღე."],
+      ["My routine", "ჩემი რეჟიმი", "მოჰყვები, როგორ გადის შენი დღე."],
     ],
     words: [
       ["wake up", "გაღვიძება", "verb", "ˌweɪk ˈʌp", "⏰", "to stop sleeping", "I wake up at seven.", "შვიდ საათზე ვიღვიძებ.", [], ["fall asleep"]],
@@ -204,12 +204,12 @@ export const A1: UnitContent[] = [
       ["I'd ___ a cup of tea, please.", ["like"], "ერთი ჭიქა ჩაი მინდა, თუ შეიძლება.", "თავაზიანი თხოვნა: I'd like ..."],
     ],
     fix: [
-      ["I would like a water.", "I would like some water.", "water უთვლადია: some water ან a glass of water."],
+      ["I would like a water.", "I would like some water.", "water უთვლადია: some water ან a glass of water.", ["I would like water.", "I would like a glass of water."]],
       ["He eats a egg every morning.", "He eats an egg every morning.", "egg ხმოვნით იწყება, ამიტომ an egg."],
     ],
     pairs: [
       ["I would like a coffee, please.", "ყავა მინდა, თუ შეიძლება.", ["I would like coffee, please.", "I want a coffee, please.", "I'd like a coffee, please."]],
-      ["I am very hungry.", "ძალიან მშია."],
+      ["I am very hungry.", "ძალიან მშია.", ["I am so hungry.", "I am really hungry."]],
       ["We need some bread and cheese.", "პური და ყველი გვჭირდება.", ["We need bread and cheese."]],
       ["This cake is delicious.", "ეს ტორტი გემრიელია.", ["This cake is tasty."]],
       ["Do you like tea?", "ჩაი გიყვარს?"],
@@ -237,8 +237,8 @@ export const A1: UnitContent[] = [
     en: "My home", ka: "ჩემი სახლი", about: "ოთახები, ავეჯი, there is / there are და ადგილის წინდებულები.", category: "everyday-life",
     lessons: [
       ["Rooms and furniture", "ოთახები და ავეჯი", "ისწავლი სახლთან დაკავშირებულ სიტყვებს."],
-      ["There is, there are", "there is და there are", "შეძლებ აღწერო რა არის ოთახში."],
-      ["Where is my phone?", "სად არის ჩემი ტელეფონი?", "გაიგებ სად დევს ნივთი."],
+      ["There is, there are", "there is და there are", "შეძლებ აღწერო, რა არის ოთახში."],
+      ["Where is my phone?", "სად არის ჩემი ტელეფონი?", "გაიგებ, სად დევს ნივთი."],
       ["A flat for rent", "ქირავდება ბინა", "წაიკითხავ განცხადებას ბინაზე."],
       ["Where I live", "სად ვცხოვრობ", "აღწერ საკუთარ სახლს."],
     ],
@@ -263,7 +263,7 @@ export const A1: UnitContent[] = [
     ],
     fix: [
       ["There is three chairs in the kitchen.", "There are three chairs in the kitchen.", "three chairs მრავლობითია: there are."],
-      ["In my room is a big bed.", "There is a big bed in my room.", "ინგლისურში არსებობას ვამბობთ there is-ით."],
+      ["In my room is a big bed.", "There is a big bed in my room.", "ინგლისურში არსებობას ვამბობთ there is-ით.", ["In my room there is a big bed."]],
     ],
     pairs: [
       ["There is a table in the kitchen.", "სამზარეულოში მაგიდაა.", ["In the kitchen there is a table."]],
@@ -353,7 +353,7 @@ export const A1: UnitContent[] = [
     en: "Free time", ka: "თავისუფალი დრო", about: "ჰობი, like + -ing და can.", category: "everyday-life",
     lessons: [
       ["Hobbies", "ჰობი", "ისწავლი ჰობისთან დაკავშირებულ სიტყვებს."],
-      ["I like dancing, I can swim", "like + -ing და can", "შეძლებ თქვა რა მოგწონს და რა შეგიძლია."],
+      ["I like dancing, I can swim", "like + -ing და can", "შეძლებ თქვა, რა მოგწონს და რა შეგიძლია."],
       ["This weekend", "ამ შაბათ-კვირას", "გაიგებ შეთანხმებას შეხვედრაზე."],
       ["The music club", "მუსიკის კლუბი", "წაიკითხავ განცხადებას კლუბზე."],
       ["What I enjoy", "რა მსიამოვნებს", "ილაპარაკებ თავისუფალ დროზე."],
@@ -411,7 +411,7 @@ export const A1: UnitContent[] = [
     en: "Shopping and clothes", ka: "შოპინგი და ტანსაცმელი", about: "ტანსაცმელი, ფასები და Present Continuous.", category: "everyday-life",
     lessons: [
       ["Clothes", "ტანსაცმელი", "ისწავლი ტანსაცმლის სახელებს."],
-      ["What are you wearing?", "რა გაცვია?", "აღწერ რა ხდება ახლა, ამ მომენტში."],
+      ["What are you wearing?", "რა გაცვია?", "აღწერ, რა ხდება ახლა, ამ მომენტში."],
       ["In a clothes shop", "ტანსაცმლის მაღაზიაში", "გაიგებ საუბარს ზომასა და ფასზე."],
       ["Big sale", "დიდი ფასდაკლება", "წაიკითხავ მაღაზიის განცხადებას."],
       ["At the shop", "მაღაზიაში", "ითხოვ ნივთს და იკითხავ ფასს."],
@@ -437,13 +437,13 @@ export const A1: UnitContent[] = [
     ],
     fix: [
       ["He wearing a black coat.", "He is wearing a black coat.", "Present Continuous-ს სჭირდება am, is ან are."],
-      ["How much are this shirt?", "How much is this shirt?", "this shirt მხოლობითია, ამიტომ is."],
+      ["How much are this shirt?", "How much is this shirt?", "this shirt მხოლობითია, ამიტომ is.", ["How much are these shirts?"]],
     ],
     pairs: [
       ["How much is this dress?", "რა ღირს ეს კაბა?", ["How much does this dress cost?"]],
       ["I am wearing a black coat.", "შავი პალტო მაცვია."],
       ["These shoes are too expensive.", "ეს ფეხსაცმელი ძალიან ძვირია.", ["These shoes are very expensive."]],
-      ["She is buying a hat.", "ის ქუდს ყიდულობს.", ["He is buying a hat."]],
+      ["She is buying a hat.", "ის ქუდს ყიდულობს.", ["He is buying a hat.", "She buys a hat.", "He buys a hat."]],
       ["Can I try this shirt?", "შეიძლება ეს პერანგი მოვიზომო?", ["Can I try on this shirt?", "Can I try this shirt on?"]],
       ["What are you doing?", "რას აკეთებ?"],
     ],
@@ -469,7 +469,7 @@ export const A1: UnitContent[] = [
     en: "Weather and seasons", ka: "ამინდი და სეზონები", about: "ამინდი, სეზონები და ზმნა be წარსულში.", category: "everyday-life",
     lessons: [
       ["Sun, rain and snow", "მზე, წვიმა და თოვლი", "ისწავლი ამინდის აღწერას."],
-      ["Was and were", "was და were", "შეძლებ თქვა როგორი იყო გუშინდელი დღე."],
+      ["Was and were", "was და were", "შეძლებ თქვა, როგორი იყო გუშინდელი დღე."],
       ["How was the weather?", "როგორი ამინდი იყო?", "გაიგებ საუბარს შვებულებაზე."],
       ["Four seasons in Georgia", "ოთხი სეზონი საქართველოში", "წაიკითხავ ტექსტს სეზონებზე."],
       ["My favourite season", "ჩემი საყვარელი სეზონი", "ილაპარაკებ საყვარელ სეზონზე."],
@@ -495,12 +495,12 @@ export const A1: UnitContent[] = [
     ],
     fix: [
       ["The weather were bad.", "The weather was bad.", "weather მხოლობითია, ამიტომ was."],
-      ["Yesterday it is very cold.", "Yesterday it was very cold.", "yesterday-სთან წარსული დრო გვჭირდება."],
+      ["Yesterday it is very cold.", "Yesterday it was very cold.", "yesterday-სთან წარსული დრო გვჭირდება.", ["It was very cold yesterday."]],
     ],
     pairs: [
       ["It is raining.", "წვიმს.", ["It's raining now."]],
       ["It was very cold yesterday.", "გუშინ ძალიან ციოდა.", ["Yesterday it was very cold."]],
-      ["We were at the sea in summer.", "ზაფხულში ზღვაზე ვიყავით.", ["In summer we were at the sea.", "We were at the seaside in summer."]],
+      ["We were at the sea in summer.", "ზაფხულში ზღვაზე ვიყავით.", ["In summer we were at the sea.", "We were at the seaside in summer.", "We were at the sea in the summer.", "In the summer we were at the sea.", "We were at the seaside in the summer."]],
       ["I like snow.", "თოვლი მომწონს."],
       ["Where were you yesterday?", "სად იყავი გუშინ?"],
       ["Take an umbrella.", "ქოლგა წაიღე.", ["Take your umbrella."]],
@@ -530,7 +530,7 @@ export const A1: UnitContent[] = [
       ["I am going to...", "ვაპირებ...", "შეძლებ მომავალ გეგმებზე საუბარს."],
       ["A new job", "ახალი სამსახური", "გაიგებ საუბარს ახალ სამსახურზე."],
       ["Nika's plans", "ნიკას გეგმები", "წაიკითხავ ტექსტს მომავლის გეგმებზე."],
-      ["My plans", "ჩემი გეგმები", "მოყვები შენს გეგმებს."],
+      ["My plans", "ჩემი გეგმები", "მოჰყვები შენს გეგმებს."],
     ],
     words: [
       ["doctor", "ექიმი", "noun", "ˈdɑːktər", "🧑‍⚕️", "a person who treats ill people", "The doctor is busy.", "ექიმი დაკავებულია."],
@@ -553,7 +553,7 @@ export const A1: UnitContent[] = [
     ],
     fix: [
       ["She going to be a doctor.", "She is going to be a doctor.", "going to-ს წინ აუცილებელია am, is ან are."],
-      ["I am going to working tomorrow.", "I am going to work tomorrow.", "going to-ს შემდეგ -ing არ გამოიყენება."],
+      ["I am going to working tomorrow.", "I am going to work tomorrow.", "going to-ს შემდეგ -ing არ გამოიყენება.", ["I am working tomorrow."]],
     ],
     pairs: [
       ["I am going to learn English.", "ინგლისურის სწავლას ვაპირებ."],
