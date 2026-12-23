@@ -29,13 +29,11 @@ export interface UnitContent {
   write: { prompt: string; ka: string; min: number; sample: string };
 }
 
-/** Units above A2 ship with titles and objectives; their exercises are added in the admin panel. */
-export interface UnitOutline {
-  en: string;
-  ka: string;
-  about: string;
-  lessons: [en: string, ka: string, objective: string][];
-}
+/** Title, summary and lesson objectives of a unit. A level without material yet shows only these. */
+export type UnitOutline = Pick<UnitContent, "en" | "ka" | "about" | "lessons">;
+
+/** Everything a unit above A2 adds to its entry in outline.ts. */
+export type UnitMaterial = Omit<UnitContent, keyof UnitOutline>;
 
 export interface GrammarContent {
   slug: string;

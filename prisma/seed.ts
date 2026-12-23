@@ -47,7 +47,7 @@ async function audioId(clip: Clip | undefined, title: string): Promise<string | 
 
 type Parent = Pick<Prisma.ExerciseUncheckedCreateInput, "lessonId" | "grammarTopicId" | "listeningId" | "readingId" | "filmId">;
 
-async function exerciseData(e: ExerciseSeed, order: number) {
+async function exerciseData(e: ExerciseSeed, order = 0) {
   return {
     order,
     type: e.type,
@@ -68,7 +68,13 @@ async function exerciseData(e: ExerciseSeed, order: number) {
         answers: { create: [...q.right.map((text) => ({ text, isCorrect: true })), ...(q.wrong ?? []).map((text) => ({ text, isCorrect: false }))].map((a, n) => ({ ...a, order: n })) },
       })),
     },
-  };
+  } satisfies Prisma.ExerciseUncheckedCreateInput;
+}
+
+async function exerciseList(exercises: ExerciseSeed[]) {
+  const list: Awaited<ReturnType<typeof exerciseData>>[] = [];
+  for (const [i, e] of exercises.entries()) list.push(await exerciseData(e, i));
+  return list;
 }
 
 async function createExercise(e: ExerciseSeed, order: number, parent: Parent = {}): Promise<string> {
@@ -122,24 +128,52 @@ async function seedCourse() {
   });
 
   for (const [order, { cefr, ka, about }] of LEVELS.entries()) {
+    const built = BUILT.find((l) => l.cefr === cefr);
+    const outline = built?.units.map((u) => u.unit) ?? OUTLINE[cefr as keyof typeof OUTLINE];
     const level = await db.level.upsert({
       where: { courseId_cefr: { courseId: course.id, cefr } },
       update: {},
-      create: { courseId: course.id, cefr, order, titleKa: ka, descriptionKa: about },
-      include: { _count: { select: { units: true } } },
+      create: {
+        courseId: course.id, cefr, order, titleKa: ka, descriptionKa: about,
+        units: {
+          create: outline.map((unit, unitOrder) => ({
+            order: unitOrder, titleEn: unit.en, titleKa: unit.ka, descriptionKa: unit.about,
+            lessons: { create: unit.lessons.map(([titleEn, titleKa, objectiveKa], i) => ({ order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, isPublished: false })) },
+          })),
+        },
+      },
     });
-    const built = BUILT.find((l) => l.cefr === cefr);
+    if (built) await fillLevel(level.id, built);
+  }
+}
 
-    if (level._count.units === 0) {
-      const units = built ? built.units.map((u) => u.unit) : OUTLINE[cefr as keyof typeof OUTLINE];
-      for (const [unitOrder, unit] of units.entries()) {
-        await db.unit.create({
-          data: {
-            levelId: level.id, order: unitOrder, titleEn: unit.en, titleKa: unit.ka, descriptionKa: unit.about,
-            lessons: { create: unit.lessons.map(([titleEn, titleKa, objectiveKa], i) => ({ order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, minutes: i === 4 ? 12 : 8, isPublished: false })) },
-          },
-        });
-      }
+/**
+ * Puts exercises into lessons that have none, and publishes them. Lessons an editor has worked on, renamed or
+ * removed are left alone. Each lesson is written in one step and exams come first, so a run that stops halfway can be repeated.
+ */
+async function fillLevel(levelId: string, built: (typeof BUILT)[number]) {
+  const units = await db.unit.findMany({
+    where: { levelId },
+    include: { lessons: { where: { isPublished: false, exercises: { none: {} } } }, _count: { select: { assessments: true } } },
+  });
+  const work = built.units.flatMap(({ unit, lessons, exam }) => {
+    const row = units.find((u) => u.titleEn === unit.en);
+    const empty = unit.lessons.flatMap(([titleEn], i) => row?.lessons.filter((l) => l.titleEn === titleEn).map((l) => ({ id: l.id, i })) ?? []);
+    return row && empty.length > 0 ? [{ row, unit, lessons, exam, empty }] : [];
+  });
+  if (work.length === 0) return;
+
+  if ((await db.assessment.count({ where: { levelId, kind: "LEVEL_EXAM" } })) === 0) {
+    await createAssessment(built.exam, await createExercises(built.exam.exercises), { levelId });
+  }
+  for (const { row, unit, lessons, exam, empty } of work) {
+    if (row._count.assessments === 0) await createAssessment(exam, await createExercises(exam.exercises), { unitId: row.id });
+    for (const { id, i } of empty) {
+      const vocabulary = i === 0 ? unit.words.flatMap(([w]) => (words.has(w) ? [{ vocabularyId: words.get(w)! }] : [])) : [];
+      await db.lesson.update({
+        where: { id },
+        data: { isPublished: true, minutes: i === 4 ? 12 : 8, exercises: { create: await exerciseList(lessons[i]!) }, vocabulary: { createMany: { data: vocabulary, skipDuplicates: true } } },
+      });
     }
     if (built) await fillLevel(level.id, built);
   }
@@ -189,49 +223,45 @@ async function seedLibrary() {
     await createExercises(buildGrammar(topic), { grammarTopicId: row.id });
   }
 
-  if ((await db.listeningItem.count()) === 0) {
-    for (const [order, item] of LISTENING.entries()) {
-      const row = await db.listeningItem.create({
-        data: {
-          kind: item.kind, cefr: item.cefr, accent: item.accent, order, titleEn: item.en, titleKa: item.ka, transcript: item.transcript, transcriptKa: item.transcriptKa,
-          isPremium: item.premium ?? false, audioId: await audioId(listeningClip(item), item.en), vocabulary: wordLinks(item.words),
-        },
-      });
-      await createExercise(buildListening(item), 0, { listeningId: row.id });
-    }
-  }
-
-  if ((await db.readingText.count()) === 0) {
-    for (const [order, item] of READINGS.entries()) {
-      const row = await db.readingText.create({
-        data: { kind: item.kind, cefr: item.cefr, order, titleEn: item.en, titleKa: item.ka, body: item.body, bodyKa: item.bodyKa, grammarNotesKa: item.grammar, vocabulary: wordLinks(item.words) },
-      });
-      await createExercise(buildReading(item), 0, { readingId: row.id });
-    }
-  }
-
-  if ((await db.filmClip.count()) === 0) {
-    for (const [order, item] of FILMS.entries()) {
-      const row = await db.filmClip.create({
-        data: {
-          cefr: item.cefr, order, titleEn: item.en, titleKa: item.ka, film: item.film, aboutKa: item.about, credit: item.credit, sourceUrl: item.source,
-          videoUrl: `/films/${item.slug}.mp4`, posterUrl: `/films/${item.slug}.jpg`, subtitles: item.lines.map((l) => l.join(" | ")).join("\n"),
-        },
-      });
-      await createExercise(buildFilm(item), 0, { filmId: row.id });
-    }
-  }
-
-  if ((await db.writingPrompt.count()) === 0) {
-    await db.writingPrompt.createMany({
-      data: WRITING.map((w, order) => ({ kind: w.kind, cefr: w.cefr, order, titleKa: w.ka, promptEn: w.prompt, promptKa: w.promptKa, minWords: w.min, maxWords: w.max })),
+  for (const [order, item] of LISTENING.entries()) {
+    if (await db.listeningItem.findFirst({ where: { titleEn: item.en }, select: { id: true } })) continue;
+    const row = await db.listeningItem.create({
+      data: {
+        kind: item.kind, cefr: item.cefr, accent: item.accent, order, titleEn: item.en, titleKa: item.ka, transcript: item.transcript, transcriptKa: item.transcriptKa,
+        isPremium: item.premium ?? false, audioId: await audioId(listeningClip(item), item.en), vocabulary: wordLinks(item.words),
+      },
     });
+    await createExercise(buildListening(item), 0, { listeningId: row.id });
   }
+
+  for (const [order, item] of READINGS.entries()) {
+    if (await db.readingText.findFirst({ where: { titleEn: item.en }, select: { id: true } })) continue;
+    const row = await db.readingText.create({
+      data: { kind: item.kind, cefr: item.cefr, order, titleEn: item.en, titleKa: item.ka, body: item.body, bodyKa: item.bodyKa, grammarNotesKa: item.grammar, vocabulary: wordLinks(item.words) },
+    });
+    await createExercise(buildReading(item), 0, { readingId: row.id });
+  }
+
+  for (const [order, item] of FILMS.entries()) {
+    if (await db.filmClip.findFirst({ where: { titleEn: item.en }, select: { id: true } })) continue;
+    const row = await db.filmClip.create({
+      data: {
+        cefr: item.cefr, order, titleEn: item.en, titleKa: item.ka, film: item.film, aboutKa: item.about, credit: item.credit, sourceUrl: item.source,
+        videoUrl: `/films/${item.slug}.mp4`, posterUrl: `/films/${item.slug}.jpg`, subtitles: item.lines.map((l) => l.join(" | ")).join("\n"),
+      },
+    });
+    await createExercise(buildFilm(item), 0, { filmId: row.id });
+  }
+
+  const prompts = new Set((await db.writingPrompt.findMany({ select: { promptEn: true } })).map((p) => p.promptEn));
+  await db.writingPrompt.createMany({
+    data: WRITING.map((w, order) => ({ kind: w.kind, cefr: w.cefr, order, titleKa: w.ka, promptEn: w.prompt, promptKa: w.promptKa, minWords: w.min, maxWords: w.max })).filter((w) => !prompts.has(w.promptEn)),
+  });
 }
 
 async function seedSkillTests() {
-  if (await db.assessment.findFirst({ where: { unitId: null, levelId: null } })) return;
-  for (const test of SKILL_TESTS) await createAssessment(test, await createExercises(test.exercises));
+  const known = new Set((await db.assessment.findMany({ where: { unitId: null, levelId: null }, select: { titleKa: true } })).map((a) => a.titleKa));
+  for (const test of SKILL_TESTS) if (!known.has(test.titleKa)) await createAssessment(test, await createExercises(test.exercises));
 
   const bands = [
     { name: "A1-A2", cefr: ["A1", "A2"] as const },
@@ -246,7 +276,7 @@ async function seedSkillTests() {
       ["LISTENING", `მოსმენის ტესტი: ${name}`, "ჩანაწერები სხვადასხვა ხმითა და აქცენტით.", 12, await ids({ listening: { ...inBand, isPremium: false } }, 3)],
       ["READING", `კითხვის ტესტი: ${name}`, "ტექსტები და კითხვები მათი შინაარსის გასაგებად.", 15, await ids({ reading: inBand }, 3)],
     ];
-    for (const [kind, titleKa, descriptionKa, minutes, exerciseIds] of tests) await createAssessment({ kind, titleKa, descriptionKa, minutes }, exerciseIds);
+    for (const [kind, titleKa, descriptionKa, minutes, exerciseIds] of tests) if (!known.has(titleKa)) await createAssessment({ kind, titleKa, descriptionKa, minutes }, exerciseIds);
   }
 }
 
