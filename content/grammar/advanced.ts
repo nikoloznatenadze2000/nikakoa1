@@ -89,7 +89,7 @@ export const ADVANCED_TOPICS: GrammarContent[] = [
       ["choose", "If you ___ me, I would have helped.", "had asked", "asked", "ask", "მესამე ტიპი: had + მესამე ფორმა."],
       ["choose", "If I ___ you, I would say yes.", "were", "am", "will be", "მყარი ფორმაა If I were you."],
       ["fix", "If he will call, tell me.", "If he calls, tell me.", "if-ის შემდეგ აწმყოა."],
-      ["fix", "If I had time, I will help you.", "If I had time, I would help you.", "მეორე ტიპის შედეგი: would."],
+      ["fix", "If I had time, I will help you.", "If I had time, I would help you.", "მეორე ტიპის შედეგი: would.", ["If I have time, I will help you."]],
     ],
     test: [
       ["If we ___ now, we'll catch the bus.", "leave", "will leave", "left", "პირველი ტიპი."],
@@ -155,8 +155,8 @@ export const ADVANCED_TOPICS: GrammarContent[] = [
       ["fill", "That's the hospital ___ I was born.", ["where"], "ეს ის საავადმყოფოა, სადაც დავიბადე.", "ადგილი: where."],
       ["choose", "I met a man ___ wife is a judge.", "whose", "who", "which", "კუთვნილება: whose."],
       ["choose", "The phone ___ I bought is broken.", "which", "who", "where", "საგანი: which."],
-      ["fix", "The people which live here are friendly.", "The people who live here are friendly.", "ადამიანებთან who."],
-      ["fix", "The book that I read it was boring.", "The book that I read was boring.", "it ზედმეტია."],
+      ["fix", "The people which live here are friendly.", "The people who live here are friendly.", "ადამიანებთან who.", ["The people that live here are friendly."]],
+      ["fix", "The book that I read it was boring.", "The book that I read was boring.", "it ზედმეტია.", ["The book I read was boring.", "The book which I read was boring."]],
     ],
     test: [
       ["Paris, ___ is the capital of France, is expensive.", "which", "that", "who", "მძიმეებთან which."],
@@ -223,7 +223,7 @@ export const ADVANCED_TOPICS: GrammarContent[] = [
       ["choose", "Not until midnight ___ home.", "did he come", "he came", "he did come", "not until-ის შემდეგ ინვერსია."],
       ["choose", "___ the letter, she began to cry.", "Having read", "Have read", "She read", "უფრო ადრინდელი მოქმედება: having read."],
       ["fix", "Had I knew, I would have helped.", "Had I known, I would have helped.", "had-ის შემდეგ მესამე ფორმა."],
-      ["fix", "It was Luka which called.", "It was Luka who called.", "ადამიანთან who."],
+      ["fix", "It was Luka which called.", "It was Luka who called.", "ადამიანთან who.", ["It was Luka that called."]],
     ],
     test: [
       ["Seldom ___ such an honest answer.", "do we hear", "we hear", "we do hear", "seldom ითხოვს ინვერსიას."],

@@ -117,7 +117,7 @@ export const TENSE_TOPICS: GrammarContent[] = [
       ["fill", "We were ___ when it began to rain. (run)", ["running"], "დავრბოდით, როცა წვიმა დაიწყო.", "ბოლო თანხმოვანი ორმაგდება: running."],
       ["choose", "I ___ a shower when the phone rang.", "was taking", "took", "take", "გრძელი მოქმედება მიმდინარეობდა."],
       ["choose", "While he was driving, he ___ a deer.", "saw", "was seeing", "sees", "დანახვა მოკლე მოვლენაა."],
-      ["fix", "What did you doing at midnight?", "What were you doing at midnight?", "ამ დროს were + -ing სჭირდება."],
+      ["fix", "What did you doing at midnight?", "What were you doing at midnight?", "ამ დროს were + -ing სჭირდება.", ["What did you do at midnight?"]],
       ["fix", "The sun shining when we arrived.", "The sun was shining when we arrived.", "was გამოტოვებულია."],
     ],
     test: [
