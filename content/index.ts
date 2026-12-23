@@ -2,26 +2,41 @@ import type { Accent, Cefr } from "../src/generated/prisma/enums";
 import { A1 } from "./a1";
 import { A2 } from "./a2";
 import { clip, type Clip } from "./audio";
+import { B1 } from "./b1";
+import { B2 } from "./b2";
 import { buildLessons, buildLevelExam, buildUnitExam, buildVocabularyTest, buildWritingTest, type AssessmentSeed } from "./build";
+import { C1 } from "./c1";
+import { C2 } from "./c2";
 import { LISTENING } from "./listening";
 import type { Word } from "./types";
 import { TOPIC_WORDS } from "./vocabulary";
 
-export const FULL_LEVELS: { cefr: Cefr; units: typeof A1 }[] = [
+const LEVEL_UNITS: { cefr: Cefr; units: typeof A1 }[] = [
   { cefr: "A1", units: A1 },
   { cefr: "A2", units: A2 },
+  { cefr: "B1", units: B1 },
+  { cefr: "B2", units: B2 },
+  { cefr: "C1", units: C1 },
+  { cefr: "C2", units: C2 },
 ];
+
+/** Levels with material for all ten units. The rest appear on the path as "in preparation". */
+export const FULL_LEVELS = LEVEL_UNITS.filter((l) => l.units.length === 10);
 
 /** Odd units speak American English, even units British. */
 export const unitAccent = (index: number): Accent => (index % 2 === 0 ? "US" : "GB");
 
+/** From B1 on a sentence can be translated in many ways, so the learner sees how the expected one begins. */
+const needsGuide = (cefr: Cefr) => cefr !== "A1" && cefr !== "A2";
+
 export const BUILT = FULL_LEVELS.map(({ cefr, units }, level) => ({
   cefr,
   units: units.map((unit, i) => {
+    const guided = needsGuide(cefr);
     const seed = level * 100 + i + 1;
-    return { unit, lessons: buildLessons(unit, seed, unitAccent(i)), exam: buildUnitExam(unit, seed, unitAccent(i)) };
+    return { unit, lessons: buildLessons(unit, seed, unitAccent(i), guided), exam: buildUnitExam(unit, seed, unitAccent(i), guided) };
   }),
-  exam: buildLevelExam(cefr, units),
+  exam: buildLevelExam(cefr, units, needsGuide(cefr)),
 }));
 
 export const DICTIONARY: { category: string; cefr: Cefr; word: Word }[] = [
