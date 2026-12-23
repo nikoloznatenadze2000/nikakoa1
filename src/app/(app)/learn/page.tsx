@@ -111,7 +111,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
             <section className="card p-4">
               <h2 className="font-bold">გულები</h2>
               <p className="mt-2 flex gap-1" aria-label={`${hearts.count} გული ${MAX_HEARTS}-დან`} role="img">{Array.from({ length: MAX_HEARTS }, (_, i) => <Heart key={i} className={`size-6 ${i < hearts.count ? "fill-bad text-bad" : "text-control"}`} aria-hidden />)}</p>
-              <p className="mt-2 text-[15px] text-muted">{hearts.nextAt ? `შემდეგი დაბრუნდება ${waitText(hearts.nextAt)}. ვარჯიშიც გიბრუნებს.` : "გაკვეთილში შეცდომა ერთ გულს გაკლებს."}</p>
+              <p className="mt-2 text-[15px] text-muted">{hearts.nextAt ? `შემდეგი დაბრუნდება ${waitText(hearts.nextAt)}. ვარჯიშიც გიბრუნებს.` : "გაკვეთილში შეცდომა ერთ გულს გაკლებს. ახალ სიტყვაზე გული არ იკარგება."}</p>
               {hearts.nextAt && <ButtonLink href="/practice" variant="secondary" size="sm" className="mt-3">დაიბრუნე ვარჯიშით</ButtonLink>}
             </section>
           )}

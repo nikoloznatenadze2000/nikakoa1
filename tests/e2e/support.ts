@@ -84,7 +84,7 @@ async function match(page: Page, exercise: PlayerExercise, keys: Key[]) {
 }
 
 /** Works through a whole session by clicking, giving wrong answers to the first `mistakes` questions that allow it. */
-export async function playThrough(page: Page, session: PlayerSession, mistakes = 0) {
+export async function playThrough(page: Page, session: PlayerSession, mistakes = 0, onMistake?: () => Promise<void>) {
   const ids = session.exercises.flatMap((e) => e.questions.map((q) => q.id));
   const keys = await query<Key>(`SELECT "questionId", id, text, "isCorrect" FROM "Answer" WHERE "questionId" = ANY($1) ORDER BY "order"`, [ids]);
   const isTest = session.mode === "TEST";
@@ -113,6 +113,7 @@ export async function playThrough(page: Page, session: PlayerSession, mistakes =
       if (index >= 0) await expect(page.getByRole("status").filter({ hasText: right ? "სწორია!" : "არასწორია" })).toBeVisible();
       if (!right) {
         await expect(page.getByText("სწორი პასუხი:")).toBeVisible();
+        await onMistake?.();
         if (!["WRITE_PARAGRAPH", "SPEAKING_QUESTION"].includes(exercise.type)) missed.push([exercise, index]);
       }
     }

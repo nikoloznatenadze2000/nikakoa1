@@ -330,9 +330,14 @@ function Feedback({ result, praise }: { result: CheckedAnswer; praise: string })
           <p className="mt-1"><span>სწორი პასუხი:</span> <strong>{result.correctAnswer}</strong></p>
         )}
         {result.feedbackKa && <p className="mt-1 text-[15px] leading-relaxed">{result.feedbackKa}</p>}
+        {result.spared && <HeartSpared>ეს სიტყვა ახალია, გული არ დაგაკლდა.</HeartSpared>}
       </div>
     </div>
   );
+}
+
+function HeartSpared({ children }: { children: string }) {
+  return <p className="mt-2 flex items-center gap-1.5 text-[15px] font-semibold"><Heart className="size-4 shrink-0 fill-bad text-bad" aria-hidden />{children}</p>;
 }
 
 function MatchingFeedback({ results }: { results: CheckedAnswer[] }) {
@@ -342,6 +347,7 @@ function MatchingFeedback({ results }: { results: CheckedAnswer[] }) {
     <div role="status" className="rise max-h-[38dvh] overflow-y-auto">
       <p className={`text-lg font-bold ${right === results.length ? "text-good" : "text-bad"}`}>სწორია {right} / {results.length}</p>
       {notes.length > 0 && <ul className="mt-1 space-y-1 text-[15px]">{notes.map((n) => <li key={n.questionId}>{n.feedbackKa}</li>)}</ul>}
+      {results.some((r) => r.spared) && results.every((r) => r.hearts === undefined) && <HeartSpared>ეს სიტყვები ახალია, გული არ დაგაკლდა.</HeartSpared>}
     </div>
   );
 }
