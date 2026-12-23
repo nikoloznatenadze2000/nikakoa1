@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openPlayer, playThrough, register, removeE2eUsers, watchErrors } from "./support";
+import { openPlayer, playThrough, query, register, removeE2eUsers, watchErrors } from "./support";
 
 test.afterAll(removeE2eUsers);
 
@@ -7,22 +7,61 @@ test("a lesson with one mistake: feedback, results, next lesson, mistake review"
   const errors = watchErrors(page);
   await register(page);
   await page.goto("/learn");
-  await page.getByRole("link", { name: /პირველი სიტყვები/ }).click();
+  await page.getByRole("button", { name: /პირველი სიტყვები/ }).click();
   const start = page.getByRole("main").getByRole("link", { name: "დაიწყე გაკვეთილი" });
   const session = await openPlayer(page, () => start.click());
   await playThrough(page, session, 1);
 
   await expect(page.getByText(/არასწორი: 1/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "გაკვეთილი დასრულდა!" })).toBeVisible();
   await expect(page.getByText("შენი პასუხი:")).toHaveCount(1);
 
-  await page.goto("/learn");
+  await page.getByRole("link", { name: "გაგრძელება" }).click();
+  await expect(page.getByRole("img", { name: "4 გული 5-დან" })).toBeVisible();
   await expect(page.getByText("1 / 50 გაკვეთილი")).toBeVisible();
-  await expect(page.getByRole("link", { name: /ზმნა to be/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /ზმნა to be, ღია/ })).toBeVisible();
 
   const review = await openPlayer(page, () => page.goto("/play?kind=MISTAKES"));
   await playThrough(page, review);
+  await expect(page.getByText("ვარჯიშით ერთი გული დაიბრუნე")).toBeVisible();
   await page.goto("/tests");
   await expect(page.getByText("გასასწორებელი შეცდომა არ გაქვს.")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a lesson stops when the hearts run out and offers a way back", async ({ page }) => {
+  const email = await register(page);
+  await query(`UPDATE "UserProfile" SET hearts = 1, "heartsAt" = now() WHERE "userId" = (SELECT id FROM "User" WHERE email = $1)`, [email]);
+  await page.reload();
+  await page.getByRole("button", { name: /პირველი სიტყვები/ }).click();
+  const session = await openPlayer(page, () => page.getByRole("link", { name: "დაიწყე გაკვეთილი" }).click());
+  // The first step is a matching board; every picture gets the next picture's word.
+  const board = session.exercises[0]!;
+  const options = page.getByRole("group", { name: "ვარიანტები" });
+  const keys = await query<{ questionId: string; text: string }>(`SELECT "questionId", text FROM "Answer" WHERE "isCorrect" AND "questionId" = ANY($1)`, [board.questions.map((q) => q.id)]);
+  for (const i of board.questions.keys()) await options.getByRole("button", { name: keys.find((k) => k.questionId === board.questions[(i + 1) % board.questions.length]!.id)!.text, exact: true }).click();
+  await page.getByRole("button", { name: "შემოწმება" }).click();
+  await page.getByRole("button", { name: "გაგრძელება" }).click();
+  await expect(page.getByRole("heading", { name: "გულები დაგიმთავრდა" })).toBeVisible();
+  const review = await openPlayer(page, () => page.getByRole("link", { name: "გაიმეორე და აიღე გული" }).click());
+  expect(review.kind).toBe("MISTAKES");
+});
+
+test("a film scene: it plays, subtitles follow, a word pauses it and shows its meaning", async ({ page }) => {
+  const errors = watchErrors(page);
+  await register(page);
+  await page.goto("/films");
+  await page.getByRole("link", { name: /ღამე მშვიდობისა, სკეილს/ }).click();
+  await page.getByRole("button", { name: "ჩართე ფრაზა: Hey, sit still." }).click();
+  const video = page.locator("video");
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(5.8);
+  await expect(page.getByText("ეი, წყნარად იჯექი.")).toHaveCount(2);
+  await page.getByRole("button", { name: "sit still", exact: true }).first().click();
+  await expect(page.getByRole("status").filter({ hasText: "გაჩერდი" })).toBeVisible();
+  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+
+  await playThrough(page, await openPlayer(page, () => page.getByRole("link", { name: "უპასუხე კითხვებს" }).click()));
+  await expect(page.getByRole("heading", { name: "ვარჯიში დასრულდა!" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -85,6 +124,11 @@ test("reading: a word shows its translation, the questions can be answered", asy
   await register(page);
   await page.goto("/reading");
   await page.getByRole("link", { name: /კატა მაღაზიაში/ }).click();
+  await page.getByRole("button", { name: "hungry", exact: true }).click();
+  const card = page.getByRole("status").filter({ hasText: "მშიერი" });
+  await expect(card).toContainText("კატას ყოველთვის შია.");
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
   await playThrough(page, await openPlayer(page, () => page.getByRole("link", { name: "უპასუხე კითხვებს" }).click()));
   await page.getByRole("link", { name: "ტექსტზე დაბრუნება" }).click();
   await expect(page.getByText("შედეგი 100%")).toBeVisible();

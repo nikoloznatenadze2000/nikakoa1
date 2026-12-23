@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { findResource, RESOURCES, type Field, type Resource, type ResourceSlug } from "@/lib/admin/resources";
+import { parseSubtitles } from "@/lib/subtitles";
 import type { CurrentUser } from "../../auth/session";
 import { db } from "../../db";
 import { AppError, badRequest, conflict, notFound } from "../../errors";
@@ -31,6 +32,7 @@ const model = (slug: ResourceSlug): Delegate =>
     grammar: db.grammarTopic,
     listening: db.listeningItem,
     reading: db.readingText,
+    films: db.filmClip,
     writing: db.writingPrompt,
   })[slug] as unknown as Delegate;
 
@@ -125,6 +127,14 @@ function parse(r: Resource, input: unknown) {
     if (values.kind === "LEVEL_EXAM" && !values.levelId) throw badRequest("დონის გამოცდას დონე უნდა მიეთითოს.");
     if (values.kind !== "UNIT_EXAM") values.unitId = null;
     if (values.kind !== "LEVEL_EXAM") values.levelId = null;
+  }
+  if (r.slug === "films") {
+    const isAddress = (v: unknown) => /^(https:\/\/|\/films\/)\S+$/.test(String(v));
+    if (!isAddress(values.videoUrl)) throw badRequest("ვიდეოს მისამართი https:// ბმული უნდა იყოს.");
+    if (values.posterUrl && !isAddress(values.posterUrl)) throw badRequest("სურათის მისამართი https:// ბმული უნდა იყოს.");
+    if (values.sourceUrl && !/^https:\/\/\S+$/.test(String(values.sourceUrl))) throw badRequest("ფილმის ბმული https:// მისამართი უნდა იყოს.");
+    const lines = parseSubtitles(String(values.subtitles));
+    if (!Array.isArray(lines)) throw badRequest(`სუბტიტრების მე-${lines.badLine} ხაზი არასწორია. ფორმატი: დასაწყისი | დასასრული | ინგლისურად | ქართულად.`);
   }
   return values;
 }
@@ -240,7 +250,7 @@ export async function deleteContent(actor: CurrentUser, r: Resource, id: string)
   }
   if (r.exercises === "assessmentId") {
     // Exercises that exist only inside this test go with it.
-    await db.exercise.deleteMany({ where: { assessments: { every: { assessmentId: id }, some: {} }, lessonId: null, grammarTopicId: null, listeningId: null, readingId: null, ownerId: null } });
+    await db.exercise.deleteMany({ where: { assessments: { every: { assessmentId: id }, some: {} }, lessonId: null, grammarTopicId: null, listeningId: null, readingId: null, filmId: null, ownerId: null } });
   }
   await model(r.slug).delete({ where: { id } });
   await audit(actor.id, "delete", r.slug, id, { title: row.title });

@@ -1,13 +1,16 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { allClips, BUILT, DICTIONARY, SKILL_TESTS } from "../../content";
-import { buildGrammar, buildListening, buildReading, type ExerciseSeed } from "../../content/build";
+import { buildFilm, buildGrammar, buildListening, buildReading, type ExerciseSeed } from "../../content/build";
+import { FILMS } from "../../content/films";
+import { GLOSSARY } from "../../content/glossary";
 import { GRAMMAR } from "../../content/grammar";
 import { LISTENING } from "../../content/listening";
 import { CATEGORIES } from "../../content/meta";
 import { OUTLINE } from "../../content/outline";
 import { READINGS } from "../../content/readings";
 import { exerciseProblem } from "@/lib/admin/exercise-rules";
+import { plain, toPieces } from "@/lib/gloss";
 import { gradeAnswer } from "@/lib/grading";
 
 const lessons = BUILT.flatMap((l) => l.units.flatMap((u) => u.lessons));
@@ -18,9 +21,29 @@ const everything: ExerciseSeed[] = [
   ...GRAMMAR.flatMap(buildGrammar),
   ...LISTENING.map(buildListening),
   ...READINGS.map(buildReading),
+  ...FILMS.map(buildFilm),
 ];
 
 describe("shipped content", () => {
+  it("explains every word of the texts and scenes, names aside", () => {
+    const texts = [...READINGS.map((r) => r.body), ...LISTENING.map((l) => l.transcript), ...FILMS.flatMap((f) => f.lines.map((l) => l[2]))];
+    const unknown = texts.flatMap((t) => toPieces(t, (k) => GLOSSARY.has(k)).filter((p) => p.isWord && !p.key).map((p) => p.text));
+    // Names stay in capitals; the rest are sounds and words cut off by the speaker.
+    expect(unknown.filter((w) => !/^[A-Z]/.test(w) && !["by-"].includes(plain(w)))).toEqual([]);
+    for (const [key, ka] of GLOSSARY) expect(ka, key).toMatch(/[ა-ჰ]/);
+  });
+
+  it("has a video, a poster and orderly subtitles for every scene", () => {
+    for (const f of FILMS) {
+      for (const ending of ["mp4", "jpg"]) expect(existsSync(`public/films/${f.slug}.${ending}`), f.slug).toBe(true);
+      f.lines.forEach(([start, end, , ka], i) => {
+        expect(end, f.slug).toBeGreaterThan(start);
+        expect(start, f.slug).toBeGreaterThanOrEqual(f.lines[i - 1]?.[1] ?? 0);
+        expect(ka).toMatch(/[ა-ჰ]/);
+      });
+    }
+  });
+
   it("has ten units of five lessons on every level", () => {
     for (const level of BUILT) expect(level.units.map((u) => u.lessons.length)).toEqual(Array(10).fill(5));
     for (const units of Object.values(OUTLINE)) expect(units.map((u) => u.lessons.length)).toEqual(Array(10).fill(5));

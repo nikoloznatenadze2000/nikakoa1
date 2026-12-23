@@ -17,7 +17,7 @@ function useAuthForm(path: string) {
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const done = await action.run(() => api(path, { body: { ...values, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } }));
     if (done) {
-      router.replace("/dashboard");
+      router.replace("/learn");
       router.refresh();
     }
   }

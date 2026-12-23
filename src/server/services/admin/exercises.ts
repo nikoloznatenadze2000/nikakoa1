@@ -37,7 +37,7 @@ export const exerciseInput = z.object({
 export type ExerciseInput = z.infer<typeof exerciseInput>;
 
 export const createExerciseInput = exerciseInput.extend({
-  parent: z.enum(["lessonId", "grammarTopicId", "listeningId", "readingId", "assessmentId"]),
+  parent: z.enum(["lessonId", "grammarTopicId", "listeningId", "readingId", "filmId", "assessmentId"]),
   parentId: id,
 });
 
@@ -69,6 +69,7 @@ export async function createExercise(actor: CurrentUser, { parent, parentId, ...
     grammarTopicId: () => db.grammarTopic.findUnique({ where: { id: parentId } }),
     listeningId: () => db.listeningItem.findUnique({ where: { id: parentId } }),
     readingId: () => db.readingText.findUnique({ where: { id: parentId } }),
+    filmId: () => db.filmClip.findUnique({ where: { id: parentId } }),
     assessmentId: () => db.assessment.findUnique({ where: { id: parentId } }),
   };
   const row = await owner[parent]();
@@ -128,7 +129,7 @@ export async function updateExercise(actor: CurrentUser, exerciseId: string, inp
 export async function deleteExercise(actor: CurrentUser, exerciseId: string) {
   const exercise = await db.exercise.findFirst({
     where: { id: exerciseId, ownerId: null },
-    include: { lesson: true, grammarTopic: true, listening: true, reading: true, assessments: { include: { assessment: true } } },
+    include: { lesson: true, grammarTopic: true, listening: true, reading: true, film: true, assessments: { include: { assessment: true } } },
   });
   if (!exercise) throw notFound("სავარჯიშო ვერ მოიძებნა");
   const parents = [
@@ -136,6 +137,7 @@ export async function deleteExercise(actor: CurrentUser, exerciseId: string) {
     [exercise.grammarTopic, { grammarTopicId: exercise.grammarTopicId }],
     [exercise.listening, { listeningId: exercise.listeningId }],
     [exercise.reading, { readingId: exercise.readingId }],
+    [exercise.film, { filmId: exercise.filmId }],
   ] as const;
   for (const [parent, where] of parents) {
     if (parent?.isPublished && (await db.exercise.count({ where })) === 1) throw conflict("ეს ბოლო სავარჯიშოა. ჯერ მოხსენი მასალა გამოქვეყნებიდან.");

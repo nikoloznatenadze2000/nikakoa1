@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "saffron";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "saffron" | "good" | "bad";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
@@ -9,6 +9,8 @@ const VARIANTS: Record<Variant, string> = {
   secondary: "border border-control bg-surface text-ink hover:bg-sunken",
   ghost: "text-primary hover:bg-primary-soft",
   danger: "border border-bad text-bad hover:bg-bad-soft",
+  good: "bg-good text-surface hover:brightness-95",
+  bad: "bg-bad text-surface hover:brightness-95",
   saffron: "bg-saffron text-[#2b1a00] hover:brightness-95",
 };
 const SIZES: Record<Size, string> = {

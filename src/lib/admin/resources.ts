@@ -5,8 +5,8 @@ import { ASSESSMENT_KIND_KA, CEFR_KA, CEFR_ORDER, LISTENING_KIND_KA, READING_KIN
  * Forms, tables, validation and the API are all derived from this file.
  */
 
-export type ResourceSlug = "courses" | "levels" | "units" | "lessons" | "assessments" | "categories" | "vocabulary" | "grammar" | "listening" | "reading" | "writing";
-export type ExerciseParent = "lessonId" | "grammarTopicId" | "listeningId" | "readingId" | "assessmentId";
+export type ResourceSlug = "courses" | "levels" | "units" | "lessons" | "assessments" | "categories" | "vocabulary" | "grammar" | "listening" | "reading" | "films" | "writing";
+export type ExerciseParent = "lessonId" | "grammarTopicId" | "listeningId" | "readingId" | "filmId" | "assessmentId";
 
 interface Base {
   name: string;
@@ -166,6 +166,21 @@ export const RESOURCES: Record<ResourceSlug, Resource> = {
       { name: "bodyKa", label: "თარგმანი", hint: "იმდენივე აბზაცი, რამდენიც ორიგინალში", type: "textarea" },
       { name: "grammarNotesKa", label: "გრამატიკული შენიშვნა", hint: "Markdown", type: "textarea" },
       words, order, published,
+    ],
+  },
+  films: {
+    slug: "films", title: "ფილმები", one: "სცენა", titleField: "titleKa", search: ["titleKa", "titleEn", "film"], exercises: "filmId", publishable: true, filterByLevel: true,
+    columns: [{ name: "titleKa", label: "სცენა" }, { name: "film", label: "ფილმი" }, { name: "cefr", label: "დონე" }],
+    fields: [
+      titleKa, titleEn, cefr,
+      { name: "film", label: "ფილმი და წელი", hint: "მაგალითად Sintel, 2010", type: "text", required: true },
+      { name: "aboutKa", label: "რა ხდება სცენაში", type: "textarea" },
+      { name: "videoUrl", label: "ვიდეოს მისამართი", hint: "MP4 ფაილის https:// ბმული. დაამატე მხოლოდ ის ფილმი, რომლის გამოყენების უფლებაც გაქვს.", type: "text", required: true },
+      { name: "posterUrl", label: "სურათის მისამართი", type: "text" },
+      { name: "subtitles", label: "სუბტიტრები", hint: "თითო ფრაზა ახალ ხაზზე: დასაწყისი | დასასრული | ინგლისურად | ქართულად. დრო წამებშია, მაგალითად 2.5 | 4 | Good night. | ღამე მშვიდობისა.", type: "textarea", required: true },
+      { name: "credit", label: "ავტორი და ლიცენზია", hint: "ვიდეოს ქვეშ ყოველთვის ჩანს", type: "text", required: true },
+      { name: "sourceUrl", label: "სრული ფილმის ბმული", type: "text" },
+      order, published,
     ],
   },
   writing: {

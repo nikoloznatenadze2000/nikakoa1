@@ -19,7 +19,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
   ]);
   return (
     <>
-      <PageHeader title="კითხვა">შეეხე ხაზგასმულ სიტყვას თარგმანისთვის და შეამოწმე რამდენად კარგად გაიგე ტექსტი.</PageHeader>
+      <PageHeader title="კითხვა">შეეხე ნებისმიერ სიტყვას თარგმანისთვის და შეამოწმე, რამდენად კარგად გაიგე ტექსტი.</PageHeader>
       <FilterLinks label="დონე" items={levelLinks("/reading", level)} />
       {texts.length === 0 ? <div className="mt-6"><EmptyState title="ამ დონეზე ტექსტი ჯერ არ არის">აირჩიე სხვა დონე.</EmptyState></div> : (
         <ul className="mt-6 grid gap-3 md:grid-cols-2">

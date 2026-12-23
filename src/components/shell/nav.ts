@@ -1,24 +1,33 @@
-import { AudioLines, BookOpen, ChartNoAxesColumn, ClipboardCheck, House, Languages, Map, Mic, PenLine, Settings, SpellCheck, type LucideIcon } from "lucide-react";
+import { AudioLines, BookOpen, ChartNoAxesColumn, Clapperboard, ClipboardCheck, Dumbbell, Languages, Map, Mic, PenLine, SpellCheck, Target, Trophy, UserRound, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
+  /** Pages that belong under this item although their address differs. */
+  covers?: string[];
 }
 
-export const NAV: NavItem[] = [
-  { href: "/dashboard", label: "მთავარი", icon: House },
-  { href: "/learn", label: "სასწავლო გზა", icon: Map },
-  { href: "/vocabulary", label: "ლექსიკა", icon: Languages },
-  { href: "/listening", label: "მოსმენა", icon: AudioLines },
-  { href: "/speaking", label: "საუბარი", icon: Mic },
-  { href: "/grammar", label: "გრამატიკა", icon: SpellCheck },
-  { href: "/reading", label: "კითხვა", icon: BookOpen },
-  { href: "/writing", label: "წერა", icon: PenLine },
-  { href: "/tests", label: "ტესტები", icon: ClipboardCheck },
-  { href: "/progress", label: "ჩემი პროგრესი", icon: ChartNoAxesColumn },
-  { href: "/settings", label: "პროფილი", icon: Settings },
+/** Everything a learner can practise outside the path. */
+export const PRACTICE: (NavItem & { about: string })[] = [
+  { href: "/films", label: "ფილმები", about: "მოკლე სცენები ქართული სუბტიტრებით", icon: Clapperboard },
+  { href: "/reading", label: "კითხვა", about: "შეეხე სიტყვას და ნახე თარგმანი", icon: BookOpen },
+  { href: "/vocabulary", label: "ლექსიკა", about: "ახალი სიტყვები და გამეორება", icon: Languages },
+  { href: "/listening", label: "მოსმენა", about: "დიალოგები და ამბები", icon: AudioLines },
+  { href: "/speaking", label: "საუბარი", about: "ილაპარაკე AI რეპეტიტორთან", icon: Mic },
+  { href: "/grammar", label: "გრამატიკა", about: "წესები ქართული ახსნით", icon: SpellCheck },
+  { href: "/writing", label: "წერა", about: "დაწერე და მიიღე შეფასება", icon: PenLine },
+  { href: "/tests", label: "ტესტები", about: "დღის ქვიზი და გამოცდები", icon: ClipboardCheck },
 ];
 
-/** The four sections that get a permanent place on small screens. */
-export const MOBILE_NAV = ["/dashboard", "/learn", "/vocabulary", "/speaking"];
+export const NAV: NavItem[] = [
+  { href: "/learn", label: "სწავლა", icon: Map },
+  { href: "/practice", label: "ვარჯიში", icon: Dumbbell, covers: PRACTICE.map((p) => p.href) },
+  { href: "/league", label: "რეიტინგი", icon: Trophy },
+  { href: "/dashboard", label: "მიზნები", icon: Target },
+  { href: "/settings", label: "პროფილი", icon: UserRound },
+];
+
+export const PROGRESS: NavItem = { href: "/progress", label: "ჩემი პროგრესი", icon: ChartNoAxesColumn };
+
+export const isActive = (item: NavItem, pathname: string) => [item.href, ...(item.covers ?? [])].some((href) => pathname === href || pathname.startsWith(`${href}/`));

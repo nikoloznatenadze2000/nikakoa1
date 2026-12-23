@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { registerAdmin, removeE2eUsers, watchErrors } from "./support";
 
-const PAGES = ["/dashboard", "/learn", "/vocabulary", "/vocabulary/review", "/listening", "/speaking", "/grammar", "/grammar/present-simple", "/reading", "/writing", "/tests", "/progress", "/settings", "/admin", "/admin/users", "/admin/audio", "/admin/content/units", "/admin/content/vocabulary", "/admin/content/lessons/new"];
+const PAGES = ["/dashboard", "/learn", "/practice", "/league", "/films", "/vocabulary", "/vocabulary/review", "/listening", "/speaking", "/grammar", "/grammar/present-simple", "/reading", "/writing", "/tests", "/progress", "/settings", "/admin", "/admin/users", "/admin/audio", "/admin/content/units", "/admin/content/films", "/admin/content/films/new", "/admin/content/vocabulary", "/admin/content/lessons/new"];
 
 test.afterAll(removeE2eUsers);
 

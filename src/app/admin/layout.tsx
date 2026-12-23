@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <span className="rounded-md bg-white/15 px-2 py-0.5 text-sm font-medium">ადმინი</span>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-sm sm:inline">{user.profile.displayName}</span>
-            <Link href="/dashboard" className="flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium hover:bg-white/10">საიტზე დაბრუნება</Link>
+            <Link href="/learn" className="flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium hover:bg-white/10">საიტზე დაბრუნება</Link>
             <ThemeToggle className="text-white hover:bg-white/10" />
           </div>
         </div>

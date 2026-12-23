@@ -31,6 +31,8 @@ export interface PlayerSession {
   titleKa: string;
   minutes: number | null;
   accent: Accent;
+  /** Hearts at the start of a lesson; null when none are at stake. */
+  hearts: number | null;
   exercises: PlayerExercise[];
 }
 
@@ -42,4 +44,6 @@ export interface CheckedAnswer {
   points: number;
   correctAnswer: string;
   feedbackKa: string;
+  /** Hearts left, sent only when this answer cost one. */
+  hearts?: number;
 }

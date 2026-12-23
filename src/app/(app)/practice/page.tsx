@@ -1,0 +1,45 @@
+import { Heart } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Mascot } from "@/components/mascot";
+import { PRACTICE } from "@/components/shell/nav";
+import { PageHeader } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/button";
+import { MAX_HEARTS } from "@/lib/hearts";
+import { requireUser } from "@/server/auth/session";
+import { db } from "@/server/db";
+import { heartsOf } from "@/server/services/hearts";
+import { deckSummary } from "@/server/services/vocabulary";
+
+export const metadata: Metadata = { title: "ვარჯიში" };
+
+export default async function PracticePage() {
+  const user = await requireUser();
+  const [mistakes, deck] = await Promise.all([db.userMistake.count({ where: { userId: user.id, resolvedAt: null } }), deckSummary(user.id)]);
+  const hearts = heartsOf(user);
+  const earns = hearts !== null && hearts.count < MAX_HEARTS;
+  return (
+    <>
+      <PageHeader title="ვარჯიში" />
+      <section className="cloth mb-8 flex items-center gap-5 rounded-[14px] p-5 sm:p-7">
+        <Mascot mood={mistakes > 0 ? "think" : "happy"} className="hidden size-28 shrink-0 sm:block" />
+        <div>
+          <h2 className="text-xl font-bold text-white">{mistakes > 0 ? "გაიმეორე შეცდომები" : deck.due > 0 ? "გაიმეორე სიტყვები" : "დღის ქვიზი"}</h2>
+          <p className="mt-1">{mistakes > 0 ? `გასასწორებელი გაქვს ${mistakes} შეცდომა.` : deck.due > 0 ? `დღეს გასამეორებელია ${deck.due} სიტყვა.` : "10 კითხვა უკვე ნასწავლი მასალიდან."}</p>
+          {mistakes > 0 && earns && <p className="mt-2 flex items-center gap-1.5 font-semibold text-white"><Heart className="size-5 fill-current text-[#ff9c94]" aria-hidden />დასრულებისას ერთ გულს დაიბრუნებ</p>}
+          <ButtonLink href={mistakes > 0 ? "/play?kind=MISTAKES" : deck.due > 0 ? "/vocabulary/review" : "/play?kind=DAILY_QUIZ"} variant="saffron" size="lg" className="mt-4">დაწყება</ButtonLink>
+        </div>
+      </section>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {PRACTICE.map(({ href, label, about, icon: Icon }) => (
+          <li key={href}>
+            <Link href={href} className="card flex h-full items-center gap-4 p-4 transition-colors hover:border-primary">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><Icon className="size-6" aria-hidden /></span>
+              <span><span className="block text-lg font-bold">{label}</span><span className="block text-[15px] text-muted">{about}</span></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

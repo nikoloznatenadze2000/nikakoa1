@@ -1,3 +1,4 @@
+import type { FilmContent } from "./films";
 import type { Accent, AssessmentKind, Cefr, ExercisePurpose, ExerciseType, Skill } from "../src/generated/prisma/enums";
 import { shuffle } from "../src/lib/shuffle";
 import { clip, type Clip } from "./audio";
@@ -214,6 +215,8 @@ export function buildGrammar(topic: GrammarContent): ExerciseSeed[] {
 
 export const buildListening = (item: ListeningContent): ExerciseSeed => exercise("LISTEN_SELECT", "LISTENING", item.questions.map(fromChoice));
 export const buildReading = (item: ReadingContent): ExerciseSeed => exercise("READ_ANSWER", "READING", item.questions.map(fromChoice), { passage: item.body });
+
+export const buildFilm = (item: FilmContent): ExerciseSeed => exercise("MULTIPLE_CHOICE", "LISTENING", item.questions.map(fromChoice));
 
 export function buildVocabularyTest(titleKa: string, words: Word[], seed: number): AssessmentSeed {
   const chosen = pick(words, 15, seed);

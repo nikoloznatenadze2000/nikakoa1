@@ -75,6 +75,7 @@ enum SessionKind {
   DAILY_QUIZ
   MISTAKES
   AI_PRACTICE
+  FILM
 }
 
 enum SessionMode {
@@ -237,6 +238,9 @@ model UserProfile {
   longestStreak   Int       @default(0)
   lastActiveDay   DateTime? @db.Date
   showOnLeaderboard Boolean @default(true)
+  /// Hearts left at the moment of `heartsAt`; they refill with time, see lib/hearts.ts.
+  hearts          Int       @default(5)
+  heartsAt        DateTime  @default(now())
 
   @@index([xp(sort: Desc)])
 }
@@ -377,6 +381,8 @@ model Exercise {
   listening      ListeningItem? @relation(fields: [listeningId], references: [id], onDelete: Cascade)
   readingId      String?
   reading        ReadingText?   @relation(fields: [readingId], references: [id], onDelete: Cascade)
+  filmId         String?
+  film           FilmClip?      @relation(fields: [filmId], references: [id], onDelete: Cascade)
   /// Set for AI-generated personal practice; visible to that learner only.
   ownerId        String?
   owner          User?          @relation("OwnExercises", fields: [ownerId], references: [id], onDelete: Cascade)
@@ -389,6 +395,7 @@ model Exercise {
   @@index([grammarTopicId, purpose, order])
   @@index([listeningId])
   @@index([readingId])
+  @@index([filmId])
   @@index([ownerId])
 }
 
@@ -585,6 +592,30 @@ model ReadingText {
   isPublished    Boolean     @default(true)
   exercises      Exercise[]
   vocabulary     ReadingVocabulary[]
+
+  @@index([cefr, order])
+}
+
+/// A short scene from an openly licensed or public-domain film.
+model FilmClip {
+  id          String     @id @default(cuid())
+  cefr        Cefr
+  order       Int        @default(0)
+  titleEn     String
+  titleKa     String
+  /// The film the scene comes from, with its year.
+  film        String
+  aboutKa     String     @default("")
+  /// A path on this site or an https address of a video file.
+  videoUrl    String
+  posterUrl   String     @default("")
+  /// One line per subtitle: start | end | English | Georgian, times in seconds.
+  subtitles   String
+  /// Author and licence, always shown under the video.
+  credit      String
+  sourceUrl   String     @default("")
+  isPublished Boolean    @default(true)
+  exercises   Exercise[]
 
   @@index([cefr, order])
 }

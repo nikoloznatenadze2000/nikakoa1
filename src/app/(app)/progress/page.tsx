@@ -8,7 +8,7 @@ import { SKILL_KA } from "@/lib/labels";
 import { PLANS } from "@/lib/plans";
 import { rankFor } from "@/lib/xp";
 import { requireUser } from "@/server/auth/session";
-import { listAchievements, weeklyLeaderboard } from "@/server/services/activity";
+import { listAchievements } from "@/server/services/activity";
 import { getLearningPath, recommendLessons } from "@/server/services/path";
 import { dailySeries, getHistory, getOverview, weakSkills } from "@/server/services/progress";
 
@@ -18,11 +18,10 @@ const DAYS = 28;
 export default async function ProgressPage() {
   const user = await requireUser();
   const today = localDay(user.profile.timezone);
-  const [overview, month, badges, board, path, history] = await Promise.all([
+  const [overview, month, badges, path, history] = await Promise.all([
     getOverview(user),
     dailySeries(user.id, addDays(today, 1 - DAYS), DAYS),
     listAchievements(user.id),
-    weeklyLeaderboard(user.id, user.profile.timezone),
     getLearningPath(user),
     getHistory(user.id),
   ]);
@@ -53,12 +52,6 @@ export default async function ProgressPage() {
           </div>
         </Section>
       </div>
-
-      <Section title="კვირის რეიტინგი">
-        {board.length === 0 ? <EmptyState title="ამ კვირაში ჯერ არავის უვარჯიშია" action={<ButtonLink href="/learn">დაიწყე პირველმა</ButtonLink>} /> : (
-          <ol className="card divide-y divide-line">{board.map((b) => <li key={b.place} className={`flex items-center gap-4 px-4 py-3 ${b.isMe ? "bg-primary-soft font-semibold" : ""}`}><span className="w-7 text-right text-muted tabular-nums">{b.place}</span><span className="min-w-0 flex-1 truncate">{b.name}{b.isMe && " (შენ)"}</span><Badge>{b.level}</Badge><span className="w-20 text-right tabular-nums">{b.xp} XP</span></li>)}</ol>
-        )}
-      </Section>
 
       <div id="badges" className="scroll-mt-20">
         <Section title={`მიღწევები: ${badges.filter((b) => b.earnedAt).length} / ${badges.length}`}>

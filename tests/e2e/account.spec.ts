@@ -31,7 +31,7 @@ test("register, log out, fail and succeed to log in", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: "პაროლი" })).toBeVisible();
   await page.getByLabel("პაროლი").fill(PASSWORD);
   await page.getByRole("button", { name: "შესვლა" }).click();
-  await page.waitForURL("**/dashboard");
+  await page.waitForURL("**/learn");
 });
 
 test("profile changes and the dark theme survive a reload", async ({ page }) => {

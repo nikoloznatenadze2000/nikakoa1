@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const GROUPS: { label: string; items: [href: string, label: string][] }[] = [
   { label: "მართვა", items: [["/admin", "სტატისტიკა"], ["/admin/users", "მომხმარებლები"]] },
   { label: "კურსი", items: [["/admin/content/courses", "კურსები"], ["/admin/content/levels", "დონეები"], ["/admin/content/units", "თავები"], ["/admin/content/lessons", "გაკვეთილები"], ["/admin/content/assessments", "ტესტები"]] },
-  { label: "მასალა", items: [["/admin/content/categories", "სიტყვების სიები"], ["/admin/content/vocabulary", "ლექსიკონი"], ["/admin/content/grammar", "გრამატიკა"], ["/admin/content/listening", "მოსმენა"], ["/admin/content/reading", "საკითხავი"], ["/admin/content/writing", "წერა"], ["/admin/audio", "აუდიოფაილები"]] },
+  { label: "მასალა", items: [["/admin/content/categories", "სიტყვების სიები"], ["/admin/content/vocabulary", "ლექსიკონი"], ["/admin/content/grammar", "გრამატიკა"], ["/admin/content/listening", "მოსმენა"], ["/admin/content/reading", "საკითხავი"], ["/admin/content/films", "ფილმები"], ["/admin/content/writing", "წერა"], ["/admin/audio", "აუდიოფაილები"]] },
 ];
 
 export function AdminNav() {

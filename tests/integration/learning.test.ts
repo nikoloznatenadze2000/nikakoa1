@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { CurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { claimChallenge, listChallenges, weeklyLeaderboard } from "@/server/services/activity";
+import { glossesFor } from "@/server/services/gloss";
 import { finishSession, getSessionResult, startSession, submitAnswer } from "@/server/services/learning";
 import { getLearningPath } from "@/server/services/path";
 import { answerFor, createLearner, removeLearners } from "../support/learner";
@@ -197,5 +198,76 @@ describe("motivation", () => {
     const both = await Promise.allSettled([claimChallenge(user.id, tz, challenge.id), claimChallenge(user.id, tz, challenge.id)]);
     expect(both.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect((await weeklyLeaderboard(user.id, tz)).some((row) => row.isMe)).toBe(true);
+  });
+});
+
+describe("hearts and second tries", () => {
+  const questions = (s: Awaited<ReturnType<typeof startSession>>) => s.exercises.flatMap((e) => e.questions.map((q) => ({ id: q.id, type: e.type })));
+  const typed = ["MULTIPLE_CHOICE", "FILL_BLANK", "LISTEN_TYPE"];
+  const reload = async (user: CurrentUser) => ({ ...user, profile: await db.userProfile.findUniqueOrThrow({ where: { userId: user.id } }) });
+
+  it("a mistake costs a heart, a second try costs nothing and changes no score", async () => {
+    const user = await createLearner();
+    const session = await startSession(user, { kind: "LESSON", refId: (await firstUnit(user)).lessons[0]!.id });
+    expect(session.hearts).toBe(5);
+    const { id: questionId } = questions(session).find((q) => typed.includes(q.type))!;
+    await expect(submitAnswer(user, session.id, { questionId, response: "x", retry: true })).rejects.toMatchObject({ status: 400 });
+    expect(await submitAnswer(user, session.id, { questionId, response: "wrong" })).toMatchObject({ isCorrect: false, hearts: 4 });
+    expect(await submitAnswer(user, session.id, { questionId, response: "wrong", retry: true })).toMatchObject({ isCorrect: false, points: 0 });
+    expect(await submitAnswer(user, session.id, { questionId, response: await answerFor(questionId), retry: true })).toMatchObject({ isCorrect: true, points: 0 });
+    expect((await reload(user)).profile.hearts).toBe(4);
+    expect(await db.exerciseAttempt.findMany({ where: { sessionId: session.id } })).toMatchObject([{ isCorrect: false, points: 0 }]);
+    expect(await db.userMistake.count({ where: { userId: user.id, resolvedAt: null } })).toBe(1);
+  });
+
+  it("a matching board costs one heart however many pairs are wrong", async () => {
+    const user = await createLearner();
+    const session = await startSession(user, { kind: "LESSON", refId: (await firstUnit(user)).lessons[0]!.id });
+    const board = session.exercises.find((e) => e.type === "MATCH_PICTURE")!;
+    for (const q of board.questions) await submitAnswer(await reload(user), session.id, { questionId: q.id, response: "wrong" });
+    expect((await reload(user)).profile.hearts).toBe(4);
+  });
+
+  it("the last heart ends the lesson, gives the daily lesson back, and practice returns a heart", async () => {
+    let user = await createLearner();
+    const lesson = { kind: "LESSON" as const, refId: (await firstUnit(user)).lessons[0]!.id };
+    await db.userProfile.update({ where: { userId: user.id }, data: { hearts: 1, heartsAt: new Date() } });
+    user = await reload(user);
+    const session = await startSession(user, lesson);
+    const [one, two] = questions(session).filter((q) => typed.includes(q.type));
+    expect(await submitAnswer(user, session.id, { questionId: one!.id, response: "wrong" })).toMatchObject({ hearts: 0 });
+    user = await reload(user);
+    await expect(submitAnswer(user, session.id, { questionId: two!.id, response: await answerFor(two!.id) })).rejects.toMatchObject({ code: "NO_HEARTS" });
+    await expect(startSession(user, lesson)).rejects.toMatchObject({ code: "NO_HEARTS" });
+    expect((await db.usageCounter.findFirstOrThrow({ where: { userId: user.id, key: "lesson" } })).count).toBe(0);
+
+    await play(user, { kind: "MISTAKES" });
+    user = await reload(user);
+    expect(user.profile.hearts).toBe(1);
+    expect((await startSession(user, lesson)).hearts).toBe(1);
+  });
+
+  it("premium learners have no hearts to lose, and tests never cost any", async () => {
+    const premium = await createLearner({ tier: "PREMIUM" });
+    const session = await startSession(premium, { kind: "LESSON", refId: (await firstUnit(premium)).lessons[0]!.id });
+    expect(session.hearts).toBeNull();
+    const { id: questionId } = questions(session).find((q) => typed.includes(q.type))!;
+    expect(await submitAnswer(premium, session.id, { questionId, response: "wrong" })).toMatchObject({ hearts: undefined });
+
+    const free = await createLearner();
+    const topic = await db.grammarTopic.findFirstOrThrow({ where: { isPremium: false } });
+    const { session: test } = await play(free, { kind: "GRAMMAR_TEST", refId: topic.id }, () => false);
+    expect((await reload(free)).profile.hearts).toBe(5);
+    await expect(submitAnswer(free, test.id, { questionId: questions(test)[0]!.id, response: "x", retry: true })).rejects.toThrow();
+  });
+
+  it("a film scene can be played like any other exercise", async () => {
+    const user = await createLearner();
+    const clip = await db.filmClip.findFirstOrThrow({ orderBy: { order: "asc" } });
+    const { result } = await play(user, { kind: "FILM", refId: clip.id });
+    expect(result.score).toBe(100);
+    const glosses = await glossesFor(user, ["Good night, villages"]);
+    expect(glosses["good night"]?.ka).toContain("ღამე");
+    expect(glosses["villages"]?.word?.word).toBe("village");
   });
 });

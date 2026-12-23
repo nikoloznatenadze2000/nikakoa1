@@ -11,6 +11,7 @@ import { PLANS } from "@/lib/plans";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { audioUrl } from "@/server/services/audio-url";
+import { glossesFor } from "@/server/services/gloss";
 import { bestScores } from "@/server/services/scores";
 import { wordsByIds } from "@/server/services/vocabulary";
 
@@ -25,6 +26,7 @@ export default async function ListeningItemPage({ params }: { params: Promise<{ 
   const score = (await bestScores(user.id, "LISTENING")).get(id);
   // The transcript would give the answers away, so it is only sent after the exercise.
   const finished = score !== undefined;
+  const glosses = finished ? await glossesFor(user, [item.transcript]) : {};
   const words = finished ? await wordsByIds(user, item.vocabulary.map((v) => v.vocabularyId)) : [];
 
   return (
@@ -42,7 +44,7 @@ export default async function ListeningItemPage({ params }: { params: Promise<{ 
           <ButtonLink size="lg" href={`/play?kind=LISTENING&ref=${id}`}>{finished ? "უპასუხე თავიდან" : "უპასუხე კითხვებს"}</ButtonLink>
           {finished ? (
             <>
-              <Section title="ტრანსკრიპტი"><div id="transcript" className="scroll-mt-20"><BilingualText en={item.transcript} ka={item.transcriptKa} words={[]} /></div></Section>
+              <Section title="ტრანსკრიპტი"><div id="transcript" className="scroll-mt-20"><BilingualText en={item.transcript} ka={item.transcriptKa} glosses={glosses} /></div></Section>
               {words.length > 0 && <Section title="სიტყვები ჩანაწერიდან"><ul className="grid gap-3 md:grid-cols-2">{words.map((w) => <li key={w.id}><WordCard word={w} /></li>)}</ul></Section>}
             </>
           ) : (

@@ -21,7 +21,7 @@ export async function register(page: Page, name = "ელენე"): Promise<st
   await page.getByLabel("ელფოსტა").fill(email);
   await page.getByLabel("პაროლი").fill(PASSWORD);
   await page.getByRole("button", { name: "ანგარიშის შექმნა" }).click();
-  await page.waitForURL("**/dashboard");
+  await page.waitForURL("**/learn");
   return email;
 }
 
@@ -90,8 +90,11 @@ export async function playThrough(page: Page, session: PlayerSession, mistakes =
   const button = (name: RegExp) => page.getByRole("main").getByRole("button", { name });
   const steps = session.exercises.flatMap((e) => (e.type.startsWith("MATCH_") ? [[e, -1] as const] : e.questions.map((_, i) => [e, i] as const)));
   let left = mistakes;
-  for (const [position, [exercise, index]] of steps.entries()) {
-    await expect(page.getByText(`${position + 1} / ${steps.length}`, { exact: true })).toBeVisible();
+  const missed: typeof steps = [];
+  // Missed questions come round again at the end.
+  for (let position = 0; position < steps.length + missed.length; position++) {
+    const [exercise, index] = steps[position] ?? missed[position - steps.length]!;
+    await expect(page.getByText(`${position + 1} / ${steps.length + missed.length}`, { exact: true })).toBeAttached();
     let outcome = "answered";
     let right = true;
     if (index < 0) await match(page, exercise, keys);
@@ -107,7 +110,10 @@ export async function playThrough(page: Page, session: PlayerSession, mistakes =
     if (outcome === "answered") {
       await button(/^შემოწმება$/).click();
       if (index >= 0) await expect(page.getByRole("status").filter({ hasText: right ? "სწორია!" : "არასწორია" })).toBeVisible();
-      if (!right) await expect(page.getByText("სწორი პასუხი:")).toBeVisible();
+      if (!right) {
+        await expect(page.getByText("სწორი პასუხი:")).toBeVisible();
+        if (!["WRITE_PARAGRAPH", "SPEAKING_QUESTION"].includes(exercise.type)) missed.push([exercise, index]);
+      }
     }
     await button(/^(გაგრძელება|დასრულება)$/).click();
   }

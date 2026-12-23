@@ -37,11 +37,11 @@ export function Badge({ tone = "neutral", children }: { tone?: keyof typeof TONE
   return <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[13px] font-medium ${TONES[tone]}`}>{children}</span>;
 }
 
-export function ProgressBar({ value, max = 100, label, tone = "primary" }: { value: number; max?: number; label: string; tone?: "primary" | "saffron" | "good" }) {
+export function ProgressBar({ value, max = 100, label, tone = "primary", size = "md" }: { value: number; max?: number; label: string; tone?: "primary" | "saffron" | "good"; size?: "md" | "lg" }) {
   const percent = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   const fill = { primary: "bg-primary", saffron: "bg-saffron", good: "bg-good" }[tone];
   return (
-    <div role="progressbar" aria-label={label} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="h-2 w-full overflow-hidden rounded-full bg-sunken">
+    <div role="progressbar" aria-label={label} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className={`${size === "lg" ? "h-4" : "h-2"} w-full overflow-hidden rounded-full bg-sunken`}>
       <div className={`h-full rounded-full transition-[width] duration-500 ${fill}`} style={{ width: `${percent}%` }} />
     </div>
   );

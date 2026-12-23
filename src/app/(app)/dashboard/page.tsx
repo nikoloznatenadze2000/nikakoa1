@@ -14,7 +14,7 @@ import { getLearningPath, nextStep } from "@/server/services/path";
 import { getOverview } from "@/server/services/progress";
 import { deckSummary } from "@/server/services/vocabulary";
 
-export const metadata: Metadata = { title: "მთავარი" };
+export const metadata: Metadata = { title: "მიზნები" };
 
 export default async function DashboardPage() {
   const user = await requireUser();

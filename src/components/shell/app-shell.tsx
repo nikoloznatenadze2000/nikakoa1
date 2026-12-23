@@ -1,30 +1,30 @@
 "use client";
 
-import { Flame, LayoutDashboard, LogOut, Menu, X, Zap } from "lucide-react";
+import { Flame, LayoutDashboard, LogOut, Zap } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useRef, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useToast } from "@/components/ui/toast";
-import { api, ApiError } from "@/lib/api";
-import { MOBILE_NAV, NAV, type NavItem } from "./nav";
+import { useLogout } from "@/lib/use-logout";
+import { HeartsBadge } from "./hearts-badge";
+import { isActive, NAV, PROGRESS, type NavItem } from "./nav";
 
 interface Props {
   name: string;
   level: string;
   xp: number;
   streak: number;
+  hearts: { count: number; nextAt: string | null } | null;
   isAdmin: boolean;
   children: ReactNode;
 }
 
-function NavLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
-  const active = usePathname().startsWith(item.href);
+function NavLink({ item }: { item: NavItem }) {
+  const active = isActive(item, usePathname());
   return (
     <Link
       href={item.href}
-      onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={`flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium transition-colors ${active ? "bg-white text-[#1b2f73]" : "text-cloth-ink hover:bg-white/10"}`}
     >
@@ -34,22 +34,9 @@ function NavLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
   );
 }
 
-export function AppShell({ name, level, xp, streak, isAdmin, children }: Props) {
+export function AppShell({ name, level, xp, streak, hearts, isAdmin, children }: Props) {
   const pathname = usePathname();
-  const router = useRouter();
-  const toast = useToast();
-  const menu = useRef<HTMLDialogElement>(null);
-  const closeMenu = () => menu.current?.close();
-
-  async function logout() {
-    try {
-      await api("/api/auth/logout");
-      router.replace("/login");
-      router.refresh();
-    } catch (error) {
-      toast((error as ApiError).message, "bad");
-    }
-  }
+  const logout = useLogout();
 
   const footer = (
     <div className="mt-4 space-y-1 border-t border-white/15 pt-4">
@@ -69,9 +56,9 @@ export function AppShell({ name, level, xp, streak, isAdmin, children }: Props) 
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-surface focus:p-3">მთავარ შინაარსზე გადასვლა</a>
 
       <aside className="cloth sticky top-0 hidden h-dvh flex-col overflow-y-auto p-4 lg:flex">
-        <Link href="/dashboard" className="mb-6 px-2 py-2"><Logo className="text-white" /></Link>
+        <Link href="/learn" className="mb-6 px-2 py-2"><Logo className="text-white" /></Link>
         <nav aria-label="მთავარი მენიუ" className="space-y-1">
-          {NAV.map((item) => <NavLink key={item.href} item={item} />)}
+          {[...NAV, PROGRESS].map((item) => <NavLink key={item.href} item={item} />)}
         </nav>
         <div className="mt-auto">{footer}</div>
       </aside>
@@ -79,9 +66,10 @@ export function AppShell({ name, level, xp, streak, isAdmin, children }: Props) 
       <div className="min-w-0">
         <header className="sticky top-0 z-30 border-b border-line bg-bg">
           <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:px-6">
-            <Link href="/dashboard" aria-label="LinguaPro" className="lg:hidden"><Logo className="[&]:text-[0px] sm:[&]:text-xl" /></Link>
-            <div className="ml-auto flex items-center gap-4 text-[15px] font-semibold tabular-nums">
+            <Link href="/learn" aria-label="LinguaPro" className="lg:hidden"><Logo className="[&]:text-[0px] sm:[&]:text-xl" /></Link>
+            <div className="ml-auto flex items-center gap-3.5 text-[15px] font-semibold sm:gap-5 tabular-nums">
               <span className="inline-flex items-center gap-1.5" title="დღეები ზედიზედ"><Flame className="size-5 text-saffron" aria-hidden />{streak}<span className="sr-only">დღე ზედიზედ</span></span>
+              <HeartsBadge hearts={hearts} />
               <span className="inline-flex items-center gap-1.5"><Zap className="size-5 text-primary" aria-hidden />{xp} XP</span>
               <Link href="/settings" className="hidden items-center gap-2 sm:inline-flex">
                 <span className="rounded-md bg-primary-soft px-2 py-1 text-sm text-primary">{level}</span>
@@ -95,30 +83,16 @@ export function AppShell({ name, level, xp, streak, isAdmin, children }: Props) 
       </div>
 
       <nav aria-label="სწრაფი მენიუ" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {NAV.filter((i) => MOBILE_NAV.includes(i.href)).map((item) => {
-          const active = pathname.startsWith(item.href);
+        {NAV.map((item) => {
+          const active = isActive(item, pathname);
           return (
             <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-xs leading-tight font-medium ${active ? "text-primary" : "text-muted"}`}>
               <item.icon className="size-5" aria-hidden />
-              {item.href === "/learn" ? "გზა" : item.label}
+              {item.label}
             </Link>
           );
         })}
-        <button type="button" onClick={() => menu.current?.showModal()} className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted">
-          <Menu className="size-5" aria-hidden /> მენიუ
-        </button>
       </nav>
-
-      <dialog ref={menu} aria-label="მენიუ" onClick={(e) => e.target === e.currentTarget && closeMenu()} className="cloth m-0 ml-auto h-dvh max-h-none w-[min(86vw,320px)] p-4 backdrop:bg-black/50">
-        <div className="mb-4 flex items-center justify-between">
-          <Logo className="text-white" />
-          <button type="button" onClick={closeMenu} aria-label="დახურვა" className="grid size-11 place-items-center rounded-[10px] text-white hover:bg-white/10"><X className="size-6" /></button>
-        </div>
-        <nav aria-label="სრული მენიუ" className="space-y-1">
-          {NAV.map((item) => <NavLink key={item.href} item={item} onClick={closeMenu} />)}
-        </nav>
-        {footer}
-      </dialog>
     </div>
   );
 }

@@ -9,6 +9,9 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | A1 and A2 | 20 units, 100 lessons, 20 unit exams and 2 level exams, ready to use |
 | B1 to C2 | 40 units and 200 lesson titles with objectives. Lesson exercises still have to be written in the admin panel, so these levels are hidden |
 | Library | 21 grammar topics, 12 recordings, 10 reading texts and 10 writing tasks across all levels, 222 dictionary words |
+| Learning loop | Winding path, full-screen lessons, missed questions come back, 5 hearts (one returns every 30 minutes or after practice), streaks, weekly table |
+| Films | 7 short scenes with English and Georgian subtitles, cut from two openly licensed films. More can be added in the admin panel with a video link and subtitles |
+| Tap to translate | Every word of the texts, transcripts and scenes shows its Georgian meaning and the translated sentence |
 | Audio | 602 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
 | AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
 | Premium | Limits and access work; an administrator switches the plan. There is no payment provider yet |
@@ -83,6 +86,7 @@ src/app/(app)/    Learner pages          src/app/admin/   Admin panel
 src/app/api/      Endpoints; each one goes through route() in src/server/http.ts
 src/components/   Interface parts        src/lib/         Rules shared by browser and server
 src/server/       Database, sessions, services, Claude calls, storage
+public/films/     Film scenes and posters
 storage/audio/    Seed recordings; uploads land beside them
 tests/            unit, integration, e2e
 ```
@@ -110,6 +114,10 @@ Integration and browser tests use a separate database whose name must end in `_t
 ## Making new recordings
 
 Recordings can be uploaded in the admin panel. To create them in bulk for text added under `content/`, see the notes at the top of `scripts/generate-audio.py`.
+
+## Film scenes
+
+The scenes in `public/films/` are cut from *Sintel* (2010) and *Tears of Steel* (2012), © Blender Foundation, [durian.blender.org](https://durian.blender.org) and [mango.blender.org](https://mango.blender.org), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were shortened, resized and levelled in volume. The page of each scene shows the credit. Add only films you have the right to use.
 
 ## External software
 

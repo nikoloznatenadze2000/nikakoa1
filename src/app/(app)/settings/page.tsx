@@ -1,8 +1,10 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
+import { AccountLinks } from "@/components/settings/account-links";
 import { PasswordForm, ProfileForm } from "@/components/settings/forms";
 import { Badge, PageHeader, Section } from "@/components/ui";
 import { formatDay } from "@/lib/dates";
+import { HEART_MINUTES, MAX_HEARTS } from "@/lib/hearts";
 import { PLANS } from "@/lib/plans";
 import { requireUser } from "@/server/auth/session";
 
@@ -11,8 +13,8 @@ export const metadata: Metadata = { title: "პროფილი და პა�
 const FREE = PLANS.FREE;
 const PREMIUM = PLANS.PREMIUM;
 const PLAN_CARDS = [
-  { tier: "FREE", name: "უფასო", points: [`დღეში ${FREE.lessonsPerDay} გაკვეთილი`, "A1 და A2 დონეები", "ლექსიკა და ძირითადი გრამატიკა", `დღეში ${FREE.aiSessionsPerDay} AI საუბარი და ${FREE.aiReviewsPerDay} AI შეფასება`] },
-  { tier: "PREMIUM", name: "პრემიუმი", points: ["შეუზღუდავი გაკვეთილები", "ყველა დონე A1-დან C2-მდე", "მოსმენის სრული ბიბლიოთეკა და რთული გრამატიკა", `დღეში ${PREMIUM.aiSessionsPerDay}-მდე AI საუბარი და ${PREMIUM.aiReviewsPerDay}-მდე შეფასება`, "დეტალური ანალიტიკა"] },
+  { tier: "FREE", name: "უფასო", points: [`დღეში ${FREE.lessonsPerDay} გაკვეთილი`, `${MAX_HEARTS} გული, ყოველ ${HEART_MINUTES} წუთში ერთი ბრუნდება`, "A1 და A2 დონეები", "ლექსიკა და ძირითადი გრამატიკა", `დღეში ${FREE.aiSessionsPerDay} AI საუბარი და ${FREE.aiReviewsPerDay} AI შეფასება`] },
+  { tier: "PREMIUM", name: "პრემიუმი", points: ["შეუზღუდავი გაკვეთილები და გულები", "ყველა დონე A1-დან C2-მდე", "მოსმენის სრული ბიბლიოთეკა და რთული გრამატიკა", `დღეში ${PREMIUM.aiSessionsPerDay}-მდე AI საუბარი და ${PREMIUM.aiReviewsPerDay}-მდე შეფასება`, "დეტალური ანალიტიკა"] },
 ] as const;
 
 export default async function SettingsPage() {
@@ -21,6 +23,7 @@ export default async function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-10">
       <PageHeader title="პროფილი და პარამეტრები">{user.email}</PageHeader>
+      <AccountLinks isAdmin={user.role === "ADMIN"} />
       <Section title="პროფილი და მიზნები">
         <ProfileForm initial={{ displayName: profile.displayName, currentLevel: profile.currentLevel, accent: profile.accent, timezone: profile.timezone, dailyGoalXp: profile.dailyGoalXp, weeklyGoalDays: profile.weeklyGoalDays, showOnLeaderboard: profile.showOnLeaderboard }} timezones={Intl.supportedValuesOf("timeZone")} />
       </Section>

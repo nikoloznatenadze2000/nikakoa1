@@ -4,7 +4,8 @@ import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { BUILT, DICTIONARY, SKILL_TESTS, listeningClip, wordClips } from "../content";
 import type { Clip } from "../content/audio";
-import { LESSON_FOCUS, buildGrammar, buildListening, buildReading, type AssessmentSeed, type ExerciseSeed } from "../content/build";
+import { LESSON_FOCUS, buildFilm, buildGrammar, buildListening, buildReading, type AssessmentSeed, type ExerciseSeed } from "../content/build";
+import { FILMS } from "../content/films";
 import { GRAMMAR } from "../content/grammar";
 import { LISTENING } from "../content/listening";
 import { ACHIEVEMENTS, CATEGORIES, CHALLENGES, LEVELS } from "../content/meta";
@@ -44,7 +45,7 @@ async function audioId(clip: Clip | undefined, title: string): Promise<string | 
   return row.id;
 }
 
-type Parent = Pick<Prisma.ExerciseUncheckedCreateInput, "lessonId" | "grammarTopicId" | "listeningId" | "readingId">;
+type Parent = Pick<Prisma.ExerciseUncheckedCreateInput, "lessonId" | "grammarTopicId" | "listeningId" | "readingId" | "filmId">;
 
 async function createExercise(e: ExerciseSeed, order: number, parent: Parent = {}): Promise<string> {
   const row = await db.exercise.create({
@@ -186,6 +187,18 @@ async function seedLibrary() {
         data: { kind: item.kind, cefr: item.cefr, order, titleEn: item.en, titleKa: item.ka, body: item.body, bodyKa: item.bodyKa, grammarNotesKa: item.grammar, vocabulary: wordLinks(item.words) },
       });
       await createExercise(buildReading(item), 0, { readingId: row.id });
+    }
+  }
+
+  if ((await db.filmClip.count()) === 0) {
+    for (const [order, item] of FILMS.entries()) {
+      const row = await db.filmClip.create({
+        data: {
+          cefr: item.cefr, order, titleEn: item.en, titleKa: item.ka, film: item.film, aboutKa: item.about, credit: item.credit, sourceUrl: item.source,
+          videoUrl: `/films/${item.slug}.mp4`, posterUrl: `/films/${item.slug}.jpg`, subtitles: item.lines.map((l) => l.join(" | ")).join("\n"),
+        },
+      });
+      await createExercise(buildFilm(item), 0, { filmId: row.id });
     }
   }
 

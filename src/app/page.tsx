@@ -2,16 +2,17 @@ import { redirect } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
 import { LandingDemo } from "@/components/landing-demo";
 import { Logo } from "@/components/logo";
+import { Mascot } from "@/components/mascot";
 import { getCurrentUser } from "@/server/auth/session";
 
 const POINTS = [
   { title: "გაკვეთილები დონეების მიხედვით", text: "თითო გაკვეთილი 8 წუთამდეა და ერთ კონკრეტულ მიზანს ემსახურება." },
   { title: "შეცდომების ახსნა ქართულად", text: "ხედავ არა მხოლოდ სწორ პასუხს, არამედ მიზეზსაც." },
-  { title: "სიტყვები სწორ დროს ბრუნდება", text: "გამეორების გეგმა თითოეულ სიტყვაზე ცალკე ითვლება." },
+  { title: "ფილმები და საკითხავი თარგმანით", text: "შეეხე ნებისმიერ სიტყვას და იქვე ნახავ, რას ნიშნავს ქართულად." },
 ];
 
 export default async function Home() {
-  if (await getCurrentUser()) redirect("/dashboard");
+  if (await getCurrentUser()) redirect("/learn");
   return (
     <main className="min-h-dvh">
       <div className="cloth">
@@ -28,7 +29,10 @@ export default async function Home() {
                 <ButtonLink href="/register" variant="saffron" size="lg">დაიწყე უფასოდ</ButtonLink>
               </div>
             </div>
-            <LandingDemo />
+            <div>
+              <Mascot mood="cheer" className="mx-auto -mb-3 size-32" />
+              <LandingDemo />
+            </div>
           </div>
         </div>
       </div>

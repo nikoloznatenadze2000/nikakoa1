@@ -5,7 +5,7 @@ import { Logo } from "@/components/logo";
 import { getCurrentUser } from "@/server/auth/session";
 
 export default async function AuthLayout({ children }: { children: ReactNode }) {
-  if (await getCurrentUser()) redirect("/dashboard");
+  if (await getCurrentUser()) redirect("/learn");
   return (
     <main className="grid min-h-dvh lg:grid-cols-[5fr_7fr]">
       <div className="cloth flex flex-col justify-between p-6 lg:p-10">

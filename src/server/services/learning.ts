@@ -14,11 +14,12 @@ import { db } from "../db";
 import { badRequest, conflict, locked, notFound, planLimit } from "../errors";
 import { grantAchievements, recordActivity } from "./activity";
 import { audioUrl } from "./audio-url";
+import { EARNS_HEART, earnHeart, heartsOf, loseHeart, noHearts } from "./hearts";
 import { findLesson, getLearningPath, recommendLessons } from "./path";
 import { consume, refund } from "./usage";
 
 export const startInput = z.object({
-  kind: z.enum(["LESSON", "LESSON_TEST", "GRAMMAR_PRACTICE", "GRAMMAR_TEST", "LISTENING", "READING", "ASSESSMENT", "DAILY_QUIZ", "MISTAKES", "AI_PRACTICE"]),
+  kind: z.enum(["LESSON", "LESSON_TEST", "GRAMMAR_PRACTICE", "GRAMMAR_TEST", "LISTENING", "READING", "ASSESSMENT", "DAILY_QUIZ", "MISTAKES", "AI_PRACTICE", "FILM"]),
   refId: z.string().max(64).optional(),
 });
 
@@ -87,6 +88,12 @@ async function planReading(readingId: string): Promise<Plan> {
   const text = await db.readingText.findFirst({ where: { id: readingId, isPublished: true } });
   if (!text) throw notFound("ტექსტი ვერ მოიძებნა");
   return { titleKa: text.titleKa, mode: "PRACTICE", exercises: await db.exercise.findMany({ where: { readingId }, ...ordered }) };
+}
+
+async function planFilm(filmId: string): Promise<Plan> {
+  const clip = await db.filmClip.findFirst({ where: { id: filmId, isPublished: true } });
+  if (!clip) throw notFound("მონაკვეთი ვერ მოიძებნა");
+  return { titleKa: clip.titleKa, mode: "PRACTICE", exercises: await db.exercise.findMany({ where: { filmId }, ...ordered }) };
 }
 
 async function planAssessment(user: CurrentUser, id: string): Promise<Plan> {
@@ -163,6 +170,8 @@ function plan(user: CurrentUser, kind: SessionKind, refId: string | undefined): 
       return planListening(user, refId);
     case "READING":
       return planReading(refId);
+    case "FILM":
+      return planFilm(refId);
     case "ASSESSMENT":
       return planAssessment(user, refId);
   }
@@ -225,6 +234,7 @@ async function toPlayerSession(
     titleKa: session.titleKa,
     minutes: assessment?.minutes ?? null,
     accent: user.profile.accent,
+    hearts: session.kind === "LESSON" ? (heartsOf(user)?.count ?? null) : null,
     exercises: exercises.map((e) => toPlayerExercise(e, ids)).filter((e) => e.questions.length > 0),
   };
 }
@@ -233,6 +243,7 @@ async function toPlayerSession(
 
 export async function startSession(user: CurrentUser, input: z.infer<typeof startInput>): Promise<PlayerSession> {
   const chosen = await plan(user, input.kind, input.refId);
+  if (input.kind === "LESSON" && heartsOf(user)?.count === 0) throw noHearts();
   const questionIds = chosen.questionIds ?? chosen.exercises.flatMap((e) => e.questions.map((q) => q.id));
   if (questionIds.length === 0) throw notFound("აქ სავარჯიშოები ჯერ არ არის.");
 
@@ -271,12 +282,14 @@ export const answerInput = z.object({
   questionId: z.string().max(64),
   response: z.string().max(4000),
   skipped: z.boolean().default(false),
+  /** Another go at a question missed earlier in the session. It is graded, but score and points stay as they were. */
+  retry: z.boolean().default(false),
 });
 
 export async function submitAnswer(
   user: CurrentUser,
   sessionId: string,
-  input: z.infer<typeof answerInput>,
+  input: z.input<typeof answerInput>,
 ): Promise<CheckedAnswer | { questionId: string; recorded: true }> {
   const session = await db.learningSession.findFirst({ where: { id: sessionId, userId: user.id } });
   if (!session) throw notFound("სესია ვერ მოიძებნა");
@@ -286,7 +299,18 @@ export async function submitAnswer(
   const question = await db.question.findUnique({ where: { id: input.questionId }, include: { answers: { orderBy: { order: "asc" } }, exercise: true } });
   if (!question) throw notFound("კითხვა ვერ მოიძებნა");
   const { exercise } = question;
+  if (input.retry) {
+    if (session.mode === "TEST" || isOpenEnded(exercise.type)) throw badRequest("ამ კითხვას ხელახლა ვერ უპასუხებ");
+    if (!(await db.exerciseAttempt.findUnique({ where: { sessionId_questionId: { sessionId, questionId: question.id } } }))) throw badRequest("ჯერ კითხვას პირველად უპასუხე");
+    return { questionId: question.id, skipped: false, points: 0, ...gradeAnswer(exercise.type, question, input.response) };
+  }
   if (input.skipped && !isSpoken(exercise.type)) throw badRequest("ამ სავარჯიშოს გამოტოვება არ შეიძლება");
+
+  // Hearts are at stake in lessons only. A matching board costs one heart however many pairs are wrong,
+  // and speech never does: recognition can mishear a good answer.
+  const board = isMatching(exercise.type) ? await db.exerciseAttempt.findMany({ where: { sessionId, exerciseId: exercise.id }, select: { isCorrect: true } }) : [];
+  const atStake = session.kind === "LESSON" && heartsOf(user) !== null;
+  if (atStake && board.length === 0 && heartsOf(user)!.count === 0) throw noHearts();
 
   let grade: Grade;
   if (input.skipped) {
@@ -299,7 +323,7 @@ export async function submitAnswer(
   }
   const points = input.skipped ? 0 : Math.round((exercise.points * grade.score) / 100 / (isMatching(exercise.type) ? Math.max(1, await db.question.count({ where: { exerciseId: exercise.id } })) : 1));
 
-  await db.$transaction(async (tx) => {
+  const hearts = await db.$transaction(async (tx) => {
     const { count } = await tx.exerciseAttempt.createMany({
       data: {
         userId: user.id,
@@ -317,7 +341,7 @@ export async function submitAnswer(
       skipDuplicates: true,
     });
     if (count === 0) throw conflict("ამ კითხვას უკვე უპასუხე");
-    if (input.skipped) return;
+    if (input.skipped) return undefined;
     const key = { userId_questionId: { userId: user.id, questionId: question.id } };
     if (grade.isCorrect) {
       await tx.userMistake.updateMany({ where: { userId: user.id, questionId: question.id, resolvedAt: null }, data: { resolvedAt: new Date() } });
@@ -327,11 +351,15 @@ export async function submitAnswer(
         create: { userId: user.id, questionId: question.id, response: input.response },
         update: { response: input.response, count: { increment: 1 }, lastWrongAt: new Date(), resolvedAt: null },
       });
+      if (atStake && !isSpoken(exercise.type) && board.every((a) => a.isCorrect)) return loseHeart(tx, user.id);
     }
+    return undefined;
   });
+  // A lesson cut short by the last heart does not use up one of today's lessons.
+  if (hearts === 0 && (await db.exerciseAttempt.count({ where: { sessionId } })) < session.questionIds.length) await refund(user, "lesson");
 
   if (session.mode === "TEST") return { questionId: question.id, recorded: true };
-  return { questionId: question.id, skipped: input.skipped, points, ...grade };
+  return { questionId: question.id, skipped: Boolean(input.skipped), points, hearts, ...grade };
 }
 
 export async function finishSession(user: CurrentUser, sessionId: string) {
@@ -387,6 +415,7 @@ export async function finishSession(user: CurrentUser, sessionId: string) {
       if (assessment?.kind === "LEVEL_EXAM" && passed && assessment.level) await promote(tx, user, assessment.level.cefr);
     }
     await recordActivity(tx, user.id, { xp, reason: session.kind.toLowerCase(), refId: session.refId ?? undefined, seconds, lessons: lessonDone ? 1 : 0 });
+    if (EARNS_HEART.includes(session.kind) && score >= LESSON_PASS) await earnHeart(tx, user.id);
   });
 
   return { sessionId, score, xp, achievements: await grantAchievements(user.id) };
@@ -455,5 +484,5 @@ export async function getSessionResult(user: CurrentUser, sessionId: string) {
   });
   const weak = bySkill.filter((s) => s.percent < 80).sort((a, b) => a.percent - b.percent).map((s) => s.skill);
   const path = await getLearningPath(user);
-  return { session, items, bySkill, weak, recommended: recommendLessons(path, weak), path };
+  return { session, items, bySkill, weak, recommended: recommendLessons(path, weak) };
 }

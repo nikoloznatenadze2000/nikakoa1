@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "სავარჯიშო" };
 type Kind = (typeof startInput)["shape"]["kind"]["options"][number];
 
 const EXIT: Record<Kind, (ref: string) => string> = {
-  LESSON: (ref) => `/learn/lesson/${ref}`,
+  LESSON: () => "/learn",
   LESSON_TEST: (ref) => `/learn/lesson/${ref}`,
   GRAMMAR_PRACTICE: () => "/grammar",
   GRAMMAR_TEST: () => "/grammar",
@@ -17,8 +17,9 @@ const EXIT: Record<Kind, (ref: string) => string> = {
   READING: (ref) => `/reading/${ref}`,
   ASSESSMENT: () => "/tests",
   DAILY_QUIZ: () => "/tests",
-  MISTAKES: () => "/progress",
+  MISTAKES: () => "/practice",
   AI_PRACTICE: () => "/tests",
+  FILM: (ref) => `/films/${ref}`,
 };
 
 export default async function PlayPage({ searchParams }: { searchParams: Promise<{ kind?: string; ref?: string }> }) {
