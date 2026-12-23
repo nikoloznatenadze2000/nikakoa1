@@ -5,12 +5,15 @@ export interface Clip {
   /** Storage key. A hash, so the file name never gives a listening answer away. */
   key: string;
   accent: Accent;
-  lines: { voice: string; text: string }[];
+  /** `say` corrects single words the speech model would mispronounce: word to IPA. */
+  lines: { voice: string; text: string; say?: Record<string, string> }[];
 }
 
-const VOICES: Record<Accent, { female: string; male: string; narrator: string }> = {
-  US: { female: "af_heart", male: "am_michael", narrator: "am_fenrir" },
-  GB: { female: "bf_emma", male: "bm_george", narrator: "bf_isabella" },
+// The reader says single words and letters. One speaker does both accents, from American or British sounds:
+// the British voices blur single words (a speech recogniser heard "these" as "days" and "cup" as "you cup").
+const VOICES: Record<Accent, { female: string; male: string; narrator: string; reader: string }> = {
+  US: { female: "af_heart", male: "am_michael", narrator: "am_fenrir", reader: "af_heart" },
+  GB: { female: "bf_emma", male: "bm_george", narrator: "bf_isabella", reader: "af_heart" },
 };
 
 const WOMEN = new Set([
@@ -21,7 +24,7 @@ const WOMEN = new Set([
 const SPEAKER = /^([A-Z][A-Za-z ]{0,20}):\s+(.+)$/;
 
 /** Turns a transcript into one voiced clip. Two speakers never share a voice. */
-export function clip(script: string, accent: Accent, voice?: "narrator"): Clip {
+export function clip(script: string, accent: Accent, voice?: "narrator" | "reader", say?: Record<string, string>): Clip {
   const cast = VOICES[accent];
   const parsed = script.split("\n").map((line) => {
     const match = line.match(SPEAKER);
@@ -34,7 +37,7 @@ export function clip(script: string, accent: Accent, voice?: "narrator"): Clip {
     const taken = [...voices.values()];
     voices.set(name, taken.includes(preferred) ? (preferred === cast.female ? cast.male : cast.female) : preferred);
   }
-  const lines = parsed.map((l) => ({ voice: l.speaker ? voices.get(l.speaker)! : voice ? cast[voice] : cast.female, text: l.text }));
-  const hash = createHash("sha256").update(JSON.stringify(lines)).digest("hex").slice(0, 24);
+  const lines = parsed.map((l) => ({ voice: l.speaker ? voices.get(l.speaker)! : voice ? cast[voice] : cast.female, text: l.text, ...(say && { say }) }));
+  const hash = createHash("sha256").update(JSON.stringify(lines) + (voice === "reader" && accent === "GB" ? "GB" : "")).digest("hex").slice(0, 24);
   return { key: `seed/${hash}.mp3`, accent, lines };
 }
