@@ -14,7 +14,7 @@ import { db } from "../db";
 import { badRequest, conflict, locked, notFound, planLimit } from "../errors";
 import { grantAchievements, recordActivity } from "./activity";
 import { audioUrl } from "./audio-url";
-import { EARNS_HEART, earnHeart, heartsOf, loseHeart, noHearts } from "./hearts";
+import { EARNS_HEART, earnHeart, heartsOf, loseHeart, newWordCheck, noHearts } from "./hearts";
 import { findLesson, getLearningPath, recommendLessons } from "./path";
 import { consume, refund } from "./usage";
 
@@ -307,8 +307,8 @@ export async function submitAnswer(
   if (input.skipped && !isSpoken(exercise.type)) throw badRequest("ამ სავარჯიშოს გამოტოვება არ შეიძლება");
 
   // Hearts are at stake in lessons only. A matching board costs one heart however many pairs are wrong,
-  // and speech never does: recognition can mishear a good answer.
-  const board = isMatching(exercise.type) ? await db.exerciseAttempt.findMany({ where: { sessionId, exerciseId: exercise.id }, select: { isCorrect: true } }) : [];
+  // and speech never does: recognition can mishear a good answer. Neither does a word met for the first time.
+  const board = isMatching(exercise.type) ? await db.exerciseAttempt.findMany({ where: { sessionId, exerciseId: exercise.id }, select: { isCorrect: true, question: { include: { answers: true } } } }) : [];
   const atStake = session.kind === "LESSON" && heartsOf(user) !== null;
   if (atStake && board.length === 0 && heartsOf(user)!.count === 0) throw noHearts();
 
@@ -322,6 +322,11 @@ export async function submitAnswer(
     }
   }
   const points = input.skipped ? 0 : Math.round((exercise.points * grade.score) / 100 / (isMatching(exercise.type) ? Math.max(1, await db.question.count({ where: { exerciseId: exercise.id } })) : 1));
+
+  const mistake = atStake && !input.skipped && !grade.isCorrect && !isSpoken(exercise.type);
+  const isNew = mistake ? await newWordCheck(user.id, exercise, session) : () => false;
+  const spared = mistake && isNew(question);
+  const costsHeart = mistake && !spared && board.every((a) => a.isCorrect || isNew(a.question));
 
   const hearts = await db.$transaction(async (tx) => {
     const { count } = await tx.exerciseAttempt.createMany({
@@ -351,7 +356,7 @@ export async function submitAnswer(
         create: { userId: user.id, questionId: question.id, response: input.response },
         update: { response: input.response, count: { increment: 1 }, lastWrongAt: new Date(), resolvedAt: null },
       });
-      if (atStake && !isSpoken(exercise.type) && board.every((a) => a.isCorrect)) return loseHeart(tx, user.id);
+      if (costsHeart) return loseHeart(tx, user.id);
     }
     return undefined;
   });
@@ -359,7 +364,7 @@ export async function submitAnswer(
   if (hearts === 0 && (await db.exerciseAttempt.count({ where: { sessionId } })) < session.questionIds.length) await refund(user, "lesson");
 
   if (session.mode === "TEST") return { questionId: question.id, recorded: true };
-  return { questionId: question.id, skipped: Boolean(input.skipped), points, hearts, ...grade };
+  return { questionId: question.id, skipped: Boolean(input.skipped), points, hearts, ...(spared && { spared }), ...grade };
 }
 
 export async function finishSession(user: CurrentUser, sessionId: string) {

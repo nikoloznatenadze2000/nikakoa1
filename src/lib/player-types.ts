@@ -46,4 +46,6 @@ export interface CheckedAnswer {
   feedbackKa: string;
   /** Hearts left, sent only when this answer cost one. */
   hearts?: number;
+  /** A mistake that cost no heart, because the word was new to the learner. */
+  spared?: boolean;
 }
