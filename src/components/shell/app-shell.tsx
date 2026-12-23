@@ -86,7 +86,7 @@ export function AppShell({ name, level, xp, streak, hearts, isAdmin, children }:
         {NAV.map((item) => {
           const active = isActive(item, pathname);
           return (
-            <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-xs leading-tight font-medium ${active ? "text-primary" : "text-muted"}`}>
+            <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] leading-tight font-medium min-[380px]:text-xs ${active ? "text-primary" : "text-muted"}`}>
               <item.icon className="size-5" aria-hidden />
               {item.label}
             </Link>

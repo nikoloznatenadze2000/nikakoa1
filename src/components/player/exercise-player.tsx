@@ -31,6 +31,7 @@ const toSteps = (session: PlayerSession): Step[] =>
 interface Finished {
   sessionId: string;
   xp: number;
+  earnedHeart: boolean;
   achievements: { titleKa: string }[];
 }
 
@@ -60,14 +61,15 @@ export function ExercisePlayer({ kind, refId, exitHref }: Props) {
 
   if (error?.code === "NO_HEARTS") return <OutOfHearts exitHref={exitHref} />;
   if (error) {
+    const noMistakes = kind === "MISTAKES" && error.code === "NOT_FOUND";
     return (
       <div className="mx-auto max-w-2xl px-4 py-16"><EmptyState
-        title={error.code === "PLAN_LIMIT" ? "უფასო გეგმის ლიმიტი" : "სავარჯიშო ვერ გაიხსნა"}
+        title={error.code === "PLAN_LIMIT" ? "უფასო გეგმის ლიმიტი" : noMistakes ? "შეცდომები გასწორებულია" : "სავარჯიშო ვერ გაიხსნა"}
         action={
           <div className="flex flex-wrap justify-center gap-3">
             {error.code === "PLAN_LIMIT" && <ButtonLink href="/settings#plan">ნახე გეგმები</ButtonLink>}
             {(error.code === "OFFLINE" || error.code === "INTERNAL") && <Button onClick={start}>სცადე თავიდან</Button>}
-            {kind === "MISTAKES" && error.code === "NOT_FOUND" && <ButtonLink href="/practice">სხვა ვარჯიშები</ButtonLink>}
+            {noMistakes && <ButtonLink href="/practice">სხვა ვარჯიშები</ButtonLink>}
             <ButtonLink href={exitHref} variant="secondary">უკან</ButtonLink>
           </div>
         }
@@ -129,7 +131,7 @@ function Run({ session, exitHref }: { session: PlayerSession; exitHref: string }
         const done = await api<Finished>(`/api/sessions/${session.id}/finish`);
         playSound("done");
         for (const badge of done.achievements) toast(`ახალი მიღწევა: ${badge.titleKa}`, "badge");
-        router.replace(`/results/${session.id}`);
+        router.replace(`/results/${session.id}${done.earnedHeart ? "?heart=1" : ""}`);
         router.refresh();
         // Keep the button busy until the results page takes over.
         await new Promise(() => {});

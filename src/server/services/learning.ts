@@ -245,7 +245,7 @@ export async function startSession(user: CurrentUser, input: z.infer<typeof star
   const chosen = await plan(user, input.kind, input.refId);
   if (input.kind === "LESSON" && heartsOf(user)?.count === 0) throw noHearts();
   const questionIds = chosen.questionIds ?? chosen.exercises.flatMap((e) => e.questions.map((q) => q.id));
-  if (questionIds.length === 0) throw notFound("აქ სავარჯიშოები ჯერ არ არის.");
+  if (questionIds.length === 0) throw notFound(input.kind === "MISTAKES" ? "გასასწორებელი შეცდომა არ გაქვს. ყოჩაღ!" : "აქ სავარჯიშოები ჯერ არ არის.");
 
   if (input.kind === "LESSON") await consume(user, "lesson");
   try {
@@ -365,7 +365,7 @@ export async function submitAnswer(
 export async function finishSession(user: CurrentUser, sessionId: string) {
   const session = await db.learningSession.findFirst({ where: { id: sessionId, userId: user.id }, include: { attempts: true } });
   if (!session) throw notFound("სესია ვერ მოიძებნა");
-  if (session.completedAt) return { sessionId, score: session.score ?? 0, xp: session.xp, achievements: [] };
+  if (session.completedAt) return { sessionId, score: session.score ?? 0, xp: session.xp, earnedHeart: false, achievements: [] };
 
   const { attempts } = session;
   // An editor may have removed a question after the session began, so only existing ones are expected.
@@ -389,6 +389,7 @@ export async function finishSession(user: CurrentUser, sessionId: string) {
   const passed = score >= (assessment?.passScore ?? TEST_PASS);
   const lessonDone = session.kind === "LESSON" && counted > 0 && score >= LESSON_PASS;
 
+  let earnedHeart = false;
   await db.$transaction(async (tx) => {
     const { count } = await tx.learningSession.updateMany({ where: { id: sessionId, completedAt: null }, data: { completedAt: now, seconds, score, xp } });
     if (count === 0) throw conflict("ეს სესია უკვე დასრულებულია");
@@ -415,10 +416,14 @@ export async function finishSession(user: CurrentUser, sessionId: string) {
       if (assessment?.kind === "LEVEL_EXAM" && passed && assessment.level) await promote(tx, user, assessment.level.cefr);
     }
     await recordActivity(tx, user.id, { xp, reason: session.kind.toLowerCase(), refId: session.refId ?? undefined, seconds, lessons: lessonDone ? 1 : 0 });
-    if (EARNS_HEART.includes(session.kind) && score >= LESSON_PASS) await earnHeart(tx, user.id);
+    if (EARNS_HEART.includes(session.kind) && score >= LESSON_PASS) {
+      const before = heartsOf(user);
+      const after = await earnHeart(tx, user.id);
+      earnedHeart = before !== null && after > before.count;
+    }
   });
 
-  return { sessionId, score, xp, achievements: await grantAchievements(user.id) };
+  return { sessionId, score, xp, earnedHeart, achievements: await grantAchievements(user.id) };
 }
 
 /** Words met in a finished lesson join the review deck. */
