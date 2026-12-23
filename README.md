@@ -32,7 +32,7 @@ npm run dev                     # http://localhost:3000
 
 `admin:create` asks for a password. For an existing account it only adds the administrator role. The panel is at `/admin`.
 
-`db:seed` can be repeated: it adds what is missing and never overwrites edits made in the admin panel.
+`db:seed` can be repeated: it fills lessons that have no exercises yet, adds missing library items by title, and never overwrites edits made in the admin panel. An item deleted there comes back at the next seed; unpublish it instead.
 
 ### Or with Docker
 
@@ -113,7 +113,7 @@ Integration and browser tests use a separate database whose name must end in `_t
 
 ## Making new recordings
 
-Recordings can be uploaded in the admin panel. To create them in bulk for text added under `content/`, see the notes at the top of `scripts/generate-audio.py`.
+Recordings can be uploaded in the admin panel. To create them in bulk for text added under `content/`, see the notes at the top of `scripts/generate-audio.py`. When two branches both add recordings, `storage/audio/seed/index.json` conflicts: keep either side and run the script once more without `--shard` to rebuild it.
 
 ## Film scenes
 
