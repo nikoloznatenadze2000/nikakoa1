@@ -10,6 +10,7 @@ then once more without --shard to write storage/audio/seed/index.json.
 
 import argparse
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -20,13 +21,28 @@ import soundfile as sf
 PAUSE_SECONDS = 0.45
 
 
+def phonemes(engine, text, lang, say):
+    """The sounds of a text, with the corrected words swapped in."""
+    sounds = engine.tokenizer.phonemize(text, lang)
+    for word, wanted in say.items():
+        # Stress can differ between a word alone and the same word in a sentence.
+        usual = engine.tokenizer.phonemize(word, lang).strip().replace("ˈ", "").replace("ˌ", "")
+        letters = "[ˈˌ]?".join(map(re.escape, usual))
+        sounds, found = re.subn(rf"(?<!\S)[ˈˌ]?{letters}(?=[\s.,!?]|$)", wanted, sounds)
+        if not found:
+            raise ValueError(f"'{word}' ({usual}) not found in '{text}' ({sounds})")
+    return sounds
+
+
 def synthesize(engine, clip):
     lang = "en-gb" if clip["accent"] == "GB" else "en-us"
     parts, rate = [], 24000
     for line in clip["lines"]:
         # A lone word is clipped at the edges unless it ends like a sentence.
         text = line["text"] if line["text"][-1] in ".!?" else line["text"] + "."
-        samples, rate = engine.create(text, voice=line["voice"], lang=lang, speed=0.92)
+        say = line.get("say")
+        spoken = phonemes(engine, text, lang, say) if say else text
+        samples, rate = engine.create(spoken, voice=line["voice"], lang=lang, speed=0.92, is_phonemes=bool(say))
         if parts:
             parts.append(np.zeros(int(rate * PAUSE_SECONDS), dtype=np.float32))
         parts.append(samples)
