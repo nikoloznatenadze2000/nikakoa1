@@ -10,6 +10,10 @@ import { PrismaClient } from "../src/generated/prisma/client";
 
 async function main() {
   const email = (process.argv[2] ?? process.env.ADMIN_EMAIL)?.trim().toLowerCase();
+  if (!email && !process.stdin.isTTY) {
+    console.log("ADMIN_EMAIL is not set, so no administrator was created.");
+    return;
+  }
   if (!email?.includes("@")) throw new Error("Usage: npm run admin:create -- you@example.com");
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
@@ -21,6 +25,10 @@ async function main() {
       return;
     }
     let password = process.env.ADMIN_PASSWORD;
+    if (!password && !process.stdin.isTTY) {
+      console.log(`There is no account for ${email} yet. Register it on the site or set ADMIN_PASSWORD, then run this again.`);
+      return;
+    }
     if (!password) {
       const prompt = createInterface({ input: process.stdin, output: process.stdout });
       password = await prompt.question("Password (at least 8 characters, shown while typing): ");
