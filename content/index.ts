@@ -4,6 +4,7 @@ import { A2 } from "./a2";
 import { clip, type Clip } from "./audio";
 import { buildLessons, buildLevelExam, buildUnitExam, buildVocabularyTest, buildWritingTest, type AssessmentSeed } from "./build";
 import { LISTENING } from "./listening";
+import { LEVELS } from "./meta";
 import type { Word } from "./types";
 import { TOPIC_WORDS } from "./vocabulary";
 
@@ -15,10 +16,10 @@ export const FULL_LEVELS: { cefr: Cefr; units: typeof A1 }[] = [
 /** Odd units speak American English, even units British. */
 export const unitAccent = (index: number): Accent => (index % 2 === 0 ? "US" : "GB");
 
-export const BUILT = FULL_LEVELS.map(({ cefr, units }, level) => ({
+export const BUILT = FULL_LEVELS.map(({ cefr, units }) => ({
   cefr,
   units: units.map((unit, i) => {
-    const seed = level * 100 + i + 1;
+    const seed = LEVELS.findIndex((l) => l.cefr === cefr) * 100 + i + 1;
     return { unit, lessons: buildLessons(unit, seed, unitAccent(i)), exam: buildUnitExam(unit, seed, unitAccent(i)) };
   }),
   exam: buildLevelExam(cefr, units),

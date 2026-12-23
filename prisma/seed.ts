@@ -128,30 +128,50 @@ async function seedCourse() {
       create: { courseId: course.id, cefr, order, titleKa: ka, descriptionKa: about },
       include: { _count: { select: { units: true } } },
     });
-    if (level._count.units > 0) continue;
-
     const built = BUILT.find((l) => l.cefr === cefr);
-    if (built) {
-      for (const [unitOrder, { unit, lessons, exam }] of built.units.entries()) {
-        const unitRow = await db.unit.create({ data: { levelId: level.id, order: unitOrder, titleEn: unit.en, titleKa: unit.ka, descriptionKa: unit.about } });
-        for (const [i, [titleEn, titleKa, objectiveKa]] of unit.lessons.entries()) {
-          const lesson = await db.lesson.create({
-            data: { unitId: unitRow.id, order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, minutes: i === 4 ? 12 : 8, isPublished: true, vocabulary: i === 0 ? wordLinks(unit.words.map((w) => w[0])) : undefined },
-          });
-          await createExercises(lessons[i]!, { lessonId: lesson.id });
-        }
-        await createAssessment(exam, await createExercises(exam.exercises), { unitId: unitRow.id });
-      }
-      await createAssessment(built.exam, await createExercises(built.exam.exercises), { levelId: level.id });
-    } else {
-      for (const [unitOrder, unit] of OUTLINE[cefr as keyof typeof OUTLINE].entries()) {
+    const units = built?.units.map((u) => u.unit) ?? OUTLINE[cefr as keyof typeof OUTLINE];
+    if (level._count.units === 0) {
+      for (const [unitOrder, unit] of units.entries()) {
         await db.unit.create({
           data: {
             levelId: level.id, order: unitOrder, titleEn: unit.en, titleKa: unit.ka, descriptionKa: unit.about,
-            lessons: { create: unit.lessons.map(([titleEn, titleKa, objectiveKa], i) => ({ order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, isPublished: false })) },
+            lessons: { create: unit.lessons.map(([titleEn, titleKa, objectiveKa], i) => ({ order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, minutes: i === 4 ? 12 : 8, isPublished: false })) },
           },
         });
       }
+    }
+    if (built) await fillLevel(level.id, built);
+  }
+}
+
+/**
+ * Gives a level's empty lessons their exercises and opens them, also when the site already had the bare titles.
+ * A lesson that is open or has any exercise is left as the administrator made it.
+ */
+async function fillLevel(levelId: string, built: (typeof BUILT)[number]) {
+  const rows = await db.unit.findMany({
+    where: { levelId },
+    include: { assessments: { select: { id: true } }, lessons: { where: { isPublished: false, exercises: { none: {} } } } },
+  });
+  const jobs = built.units.flatMap((content) => {
+    const row = rows.find((r) => r.titleEn === content.unit.en);
+    return row && row.lessons.length > 0 ? [{ row, ...content }] : [];
+  });
+  if (jobs.length === 0) return;
+
+  // Exams come first, so a run that stops halfway is completed by the next one.
+  if (!(await db.assessment.findFirst({ where: { levelId, unitId: null } }))) await createAssessment(built.exam, await createExercises(built.exam.exercises), { levelId });
+  for (const { row, unit, lessons, exam } of jobs) {
+    if (row.assessments.length === 0) await createAssessment(exam, await createExercises(exam.exercises), { unitId: row.id });
+    for (const lesson of row.lessons) {
+      const i = unit.lessons.findIndex(([titleEn]) => titleEn === lesson.titleEn);
+      if (i < 0) continue;
+      // Attached in one step: a lesson never opens with only some of its exercises.
+      const ids = await createExercises(lessons[i]!);
+      await db.lesson.update({
+        where: { id: lesson.id },
+        data: { isPublished: true, exercises: { connect: ids.map((id) => ({ id })) }, vocabulary: i === 0 ? { deleteMany: {}, ...wordLinks(unit.words.map((w) => w[0])) } : undefined },
+      });
     }
   }
 }
