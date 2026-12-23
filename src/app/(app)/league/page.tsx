@@ -22,7 +22,7 @@ export default async function LeaguePage() {
         <Mascot mood={me && me.place <= 3 ? "cheer" : "happy"} className="size-24 shrink-0" />
         <div>
           <h1 className="text-2xl font-bold text-white">კვირის რეიტინგი</h1>
-          <p className="mt-1">{me ? `შენ ${me.place} ადგილზე ხარ.` : "დაასრულე გაკვეთილი და გამოჩნდები სიაში."} {left === 1 ? "დღეს ბოლო დღეა." : `დარჩა ${left} დღე.`}</p>
+          <p className="mt-1">{me ? `შენ ${me.place === 1 ? "პირველ" : `მე-${me.place}`} ადგილზე ხარ.` : "დაასრულე გაკვეთილი და გამოჩნდები სიაში."} {left === 1 ? "დღეს ბოლო დღეა." : `დარჩა ${left} დღე.`}</p>
         </div>
       </header>
       {board.length === 0 ? (

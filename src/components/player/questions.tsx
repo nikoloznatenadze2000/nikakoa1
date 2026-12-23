@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Mic, Square, X } from "lucide-react";
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { SayButton } from "@/components/audio/say-button";
 import { useSpeechInput } from "@/components/speech/speech-provider";
 import { Button } from "@/components/ui/button";
@@ -40,10 +40,17 @@ export function ChoiceQuestion({ question, value, onChange, result, disabled }: 
   );
 }
 
+/** Enter checks the answer, as it does in a one-line field. */
+function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+  if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+  event.preventDefault();
+  event.currentTarget.form?.requestSubmit();
+}
+
 export function TypedQuestion({ question, value, onChange, disabled, long }: QuestionProps & { long: boolean }) {
   const shared = { value, disabled, spellCheck: false, autoCapitalize: "off", autoComplete: "off", "aria-label": question.prompt || "შენი პასუხი", placeholder: "დაწერე პასუხი" };
   return long ? (
-    <Textarea {...shared} rows={2} onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))} className="text-lg" />
+    <Textarea {...shared} rows={2} enterKeyHint="done" onKeyDown={submitOnEnter} onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))} className="text-lg" />
   ) : (
     <Input {...shared} onChange={(e) => onChange(e.target.value)} className="max-w-sm text-lg" />
   );
@@ -162,12 +169,12 @@ export function SpokenQuestion({ exercise, question, value, onChange, disabled, 
   const listening = input.state === "listening";
   return (
     <div className="space-y-4">
-      {!disabled && input.supported && (
+      {!disabled && (input.supported || isPronunciation) && (
         <div className="flex flex-wrap items-center gap-3">
-          <Button size="lg" variant={listening ? "danger" : "primary"} busy={input.state === "working"} onClick={listening ? input.stop : input.start}>
+          {input.supported && <Button size="lg" variant={listening ? "danger" : "primary"} busy={input.state === "working"} onClick={listening ? input.stop : input.start}>
             {listening ? <Square className="size-5" aria-hidden /> : <Mic className="size-5" aria-hidden />}
             {listening ? "დაასრულე" : value ? "თქვი თავიდან" : "დააჭირე და ილაპარაკე"}
-          </Button>
+          </Button>}
           {isPronunciation && <SayButton text={question.prompt} audioUrl={exercise.audioUrl} label="მოუსმინე ნიმუშს" />}
           {listening && <span role="status" className="text-muted">გისმენ…</span>}
         </div>
