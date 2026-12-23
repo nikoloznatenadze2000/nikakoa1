@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         name={profile.displayName}
         level={profile.currentLevel}
         xp={profile.xp}
-        streak={visibleStreak(profile.streak, profile.lastActiveDay, localDay(profile.timezone))}
+        streak={visibleStreak(profile, localDay(profile.timezone))}
         hearts={hearts && { count: hearts.count, nextAt: hearts.nextAt?.toISOString() ?? null }}
         isAdmin={user.role === "ADMIN"}
       >

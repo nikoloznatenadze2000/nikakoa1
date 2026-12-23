@@ -5,16 +5,24 @@ import { ActivityChart, Ring, SkillBars } from "@/components/charts";
 import { ClaimButton } from "@/components/dashboard/claim-button";
 import { Badge, ProgressBar, Section } from "@/components/ui";
 import { ButtonLink } from "@/components/ui/button";
-import { formatDuration } from "@/lib/dates";
+import { addDays, formatDay, formatDuration, localDay, SHIELD_DAYS, shieldReady, streakAtRisk } from "@/lib/dates";
 import { CEFR_KA, SKILL_KA } from "@/lib/labels";
 import { rankFor } from "@/lib/xp";
-import { requireUser } from "@/server/auth/session";
+import { requireUser, type CurrentUser } from "@/server/auth/session";
 import { listAchievements, listChallenges } from "@/server/services/activity";
 import { getLearningPath, nextStep } from "@/server/services/path";
 import { getOverview } from "@/server/services/progress";
 import { deckSummary } from "@/server/services/vocabulary";
 
 export const metadata: Metadata = { title: "მიზნები" };
+
+/** What a missed day would do to the streak right now. */
+function shieldNote(profile: CurrentUser["profile"], streak: number) {
+  if (streak === 0) return null;
+  const today = localDay(profile.timezone);
+  if (streakAtRisk(profile, today)) return "ისწავლე დღეს, რომ არ დაკარგო";
+  return shieldReady(profile, today) ? "ერთი დღე დაცულია" : `დაცვა აღდგება ${formatDay(addDays(profile.streakSavedDay!, SHIELD_DAYS))}`;
+}
 
 export default async function DashboardPage() {
   const user = await requireUser();
@@ -33,7 +41,7 @@ export default async function DashboardPage() {
 
   const stats = [
     { label: "დონე", value: user.profile.currentLevel, note: CEFR_KA[user.profile.currentLevel] },
-    { label: "დღე ზედიზედ", value: overview.streak, note: `რეკორდი: ${user.profile.longestStreak}` },
+    { label: "დღე ზედიზედ", value: overview.streak, note: shieldNote(user.profile, overview.streak) ?? `რეკორდი: ${user.profile.longestStreak}` },
     { label: "დასრულებული გაკვეთილი", value: overview.lessonsDone, note: level ? `${level.cefr}: ${level.done} / ${level.total}` : "" },
     { label: "ნასწავლი სიტყვა", value: overview.wordsLearned, note: `გასამეორებელი: ${deck.due}` },
     { label: "სწავლის დრო", value: formatDuration(overview.totalSeconds), note: `რანგი ${rank.rank}` },

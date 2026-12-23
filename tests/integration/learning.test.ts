@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, it } from "vitest";
+import { addDays, localDay } from "@/lib/dates";
 import type { CurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { claimChallenge, listChallenges, weeklyLeaderboard } from "@/server/services/activity";
+import { claimChallenge, listChallenges, recordActivity, weeklyLeaderboard } from "@/server/services/activity";
 import { glossesFor } from "@/server/services/gloss";
 import { finishSession, getSessionResult, startSession, submitAnswer } from "@/server/services/learning";
 import { getLearningPath } from "@/server/services/path";
@@ -20,6 +21,19 @@ async function play(user: CurrentUser, start: Start, correct: (index: number) =>
 }
 
 const firstUnit = async (user: CurrentUser) => (await getLearningPath(user))!.levels[0]!.units[0]!;
+
+describe("the streak", () => {
+  it("survives one missed day and stores which day was forgiven", async () => {
+    const user = await createLearner();
+    const today = localDay(user.profile.timezone);
+    await db.userProfile.update({ where: { userId: user.id }, data: { streak: 6, longestStreak: 6, lastActiveDay: addDays(today, -2) } });
+    const study = () => db.$transaction((tx) => recordActivity(tx, user.id, { xp: 5, reason: "test" }));
+    await study();
+    await study();
+    const profile = await db.userProfile.findUniqueOrThrow({ where: { userId: user.id } });
+    expect(profile).toMatchObject({ streak: 7, longestStreak: 7, lastActiveDay: today, streakSavedDay: addDays(today, -1) });
+  });
+});
 
 describe("a lesson from start to finish", () => {
   it("hides the answers, grades on the server and opens the next lesson", async () => {

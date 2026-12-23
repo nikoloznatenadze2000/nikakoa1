@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localDay, nextStreak, visibleStreak, weekStart } from "@/lib/dates";
+import { localDay, nextStreak, streakAtRisk, visibleStreak, weekStart, type StreakState } from "@/lib/dates";
 import { effectiveTier } from "@/lib/plans";
 import { review } from "@/lib/srs";
 import { computeUnlocks, type LevelState } from "@/lib/unlock";
@@ -18,15 +18,28 @@ describe("dates and streaks", () => {
     expect(weekStart(day("2026-03-01"))).toEqual(day("2026-02-23"));
     expect(weekStart(day("2026-03-02"))).toEqual(day("2026-03-02"));
   });
-  it("grows on the next day, holds on the same day, restarts after a gap", () => {
-    expect(nextStreak(4, day("2026-03-01"), day("2026-03-02"))).toBe(5);
-    expect(nextStreak(4, day("2026-03-02"), day("2026-03-02"))).toBe(4);
-    expect(nextStreak(4, day("2026-02-27"), day("2026-03-02"))).toBe(1);
-    expect(nextStreak(0, null, day("2026-03-02"))).toBe(1);
+  const state = (streak: number, last: string | null, saved: string | null = null): StreakState => ({ streak, lastActiveDay: last ? day(last) : null, streakSavedDay: saved ? day(saved) : null });
+  const today = day("2026-03-12");
+  it("grows on the next day and holds on the same day", () => {
+    expect(nextStreak(state(4, "2026-03-11"), today)).toEqual({ streak: 5, streakSavedDay: null });
+    expect(nextStreak(state(4, "2026-03-12"), today)).toEqual({ streak: 4, streakSavedDay: null });
+    expect(nextStreak(state(0, null), today)).toEqual({ streak: 1, streakSavedDay: null });
   });
-  it("hides a streak that has already been lost", () => {
-    expect(visibleStreak(9, day("2026-03-01"), day("2026-03-02"))).toBe(9);
-    expect(visibleStreak(9, day("2026-02-28"), day("2026-03-02"))).toBe(0);
+  it("forgives one missed day and remembers which", () => {
+    expect(nextStreak(state(4, "2026-03-10"), today)).toEqual({ streak: 5, streakSavedDay: day("2026-03-11") });
+    expect(nextStreak(state(4, "2026-03-10", "2026-03-04"), today)).toEqual({ streak: 5, streakSavedDay: day("2026-03-11") });
+  });
+  it("restarts after two missed days or a second one within a week", () => {
+    expect(nextStreak(state(4, "2026-03-09"), today).streak).toBe(1);
+    expect(nextStreak(state(4, "2026-03-10", "2026-03-05"), today)).toEqual({ streak: 1, streakSavedDay: day("2026-03-05") });
+  });
+  it("hides a streak that has already been lost, but not one that can still be saved", () => {
+    expect(visibleStreak(state(9, "2026-03-11"), today)).toBe(9);
+    expect(streakAtRisk(state(9, "2026-03-11"), today)).toBe(false);
+    expect(visibleStreak(state(9, "2026-03-10"), today)).toBe(9);
+    expect(streakAtRisk(state(9, "2026-03-10"), today)).toBe(true);
+    expect(visibleStreak(state(9, "2026-03-10", "2026-03-05"), today)).toBe(0);
+    expect(visibleStreak(state(9, "2026-03-09"), today)).toBe(0);
   });
 });
 
