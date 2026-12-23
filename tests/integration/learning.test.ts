@@ -5,6 +5,7 @@ import { claimChallenge, listChallenges, weeklyLeaderboard } from "@/server/serv
 import { glossesFor } from "@/server/services/gloss";
 import { finishSession, getSessionResult, startSession, submitAnswer } from "@/server/services/learning";
 import { getLearningPath } from "@/server/services/path";
+import { listTopics, searchWords, studyTopic } from "@/server/services/vocabulary";
 import { answerFor, createLearner, removeLearners } from "../support/learner";
 
 afterAll(removeLearners);
@@ -269,5 +270,21 @@ describe("hearts and second tries", () => {
     const glosses = await glossesFor(user, ["Good night, villages"]);
     expect(glosses["good night"]?.ka).toContain("ღამე");
     expect(glosses["villages"]?.word?.word).toBe("village");
+  });
+});
+
+describe("vocabulary topics", () => {
+  it("adds the next ten unseen words of a topic to the deck", async () => {
+    const user = await createLearner();
+    expect((await listTopics(user.id)).find((t) => t.slug === "basics")).toMatchObject({ met: 0 });
+    expect(await studyTopic(user, { category: "basics" })).toEqual({ added: 10 });
+    expect(await studyTopic(user, { category: "basics", level: "A2" })).toEqual({ added: 1 });
+    const topic = (await listTopics(user.id)).find((t) => t.slug === "basics")!;
+    expect(topic.met).toBe(11);
+
+    const { words } = await searchWords(user, { category: "basics", page: 1 });
+    expect(words.slice(0, 3).map((w) => w.word)).toEqual(["one", "two", "three"]);
+    expect(words[0]).toMatchObject({ status: "NEW", audioUrl: expect.any(String) });
+    expect(await studyTopic(user, { category: "no-such-topic" })).toEqual({ added: 0 });
   });
 });

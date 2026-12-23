@@ -9,6 +9,7 @@ import { LISTENING } from "../../content/listening";
 import { CATEGORIES } from "../../content/meta";
 import { OUTLINE } from "../../content/outline";
 import { READINGS } from "../../content/readings";
+import { LIBRARY_WORDS } from "../../content/words";
 import { exerciseProblem } from "@/lib/admin/exercise-rules";
 import { plain, toPieces } from "@/lib/gloss";
 import { gradeAnswer } from "@/lib/grading";
@@ -78,6 +79,17 @@ describe("shipped content", () => {
     expect(new Set(LISTENING.map((r) => r.kind)).size).toBe(6);
     const used = new Set(DICTIONARY.map((d) => d.category));
     for (const [slug] of CATEGORIES) expect(used.has(slug), slug).toBe(true);
+  });
+
+  it("lists every topic word once, complete and in both languages", () => {
+    const words = LIBRARY_WORDS.map(([, , w]) => w);
+    expect(new Set(words.map((w) => w[0].toLowerCase())).size).toBe(words.length);
+    const topics = new Set(CATEGORIES.map(([slug]) => slug));
+    for (const [category] of LIBRARY_WORDS) expect(topics.has(category), category).toBe(true);
+    for (const [word, ka, part, ipa, , definition, example, exampleKa] of words) {
+      for (const english of [word, part, ipa, definition, example]) expect(english, word).toMatch(/^[^ა-ჰ]+$/);
+      for (const georgian of [ka, exampleKa]) expect(georgian, word).toMatch(/^[^a-z]*[ა-ჰ][^a-z]*$/i);
+    }
   });
 
   it("keeps translations aligned with the original, line by line", () => {

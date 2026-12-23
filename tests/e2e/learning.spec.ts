@@ -106,6 +106,15 @@ test("vocabulary: add an own word, find it, review it, delete it", async ({ page
   await expect(page.getByText("სიტყვა ვერ მოიძებნა")).toBeVisible();
 });
 
+test("vocabulary: pick a topic and study its first words", async ({ page }) => {
+  await register(page);
+  await page.goto("/vocabulary");
+  await page.getByRole("link", { name: /იდიომები/ }).click();
+  await expect(page.getByRole("heading", { name: "a piece of cake" })).toBeVisible();
+  await page.getByRole("button", { name: "ისწავლე 10 ახალი სიტყვა" }).click();
+  await expect(page.getByText("1 / 10")).toBeVisible();
+});
+
 test("a grammar quiz and a skill test end with a report", async ({ page }) => {
   await register(page);
   await page.goto("/grammar/articles");
