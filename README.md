@@ -10,7 +10,7 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | B1 to C2 | 40 units and 200 lesson titles with objectives. Lesson exercises still have to be written in the admin panel, so these levels are hidden |
 | Library | 21 grammar topics, 35 recordings, 10 reading texts and 10 writing tasks across all levels, 222 dictionary words |
 | Learning loop | Winding path, full-screen lessons, missed questions come back, 5 hearts (one returns every 30 minutes or after practice), streaks, weekly table |
-| Films | 7 short scenes with English and Georgian subtitles, cut from two openly licensed films. More can be added in the admin panel with a video link and subtitles |
+| Films | 21 short scenes with English and Georgian subtitles, cut from four openly licensed films and two public domain classics. More can be added in the admin panel with a video link and subtitles |
 | Tap to translate | Every word of the texts, transcripts and scenes shows its Georgian meaning and the translated sentence |
 | Audio | 625 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
 | AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
@@ -117,7 +117,14 @@ Recordings can be uploaded in the admin panel. To create them in bulk for text a
 
 ## Film scenes
 
-The scenes in `public/films/` are cut from *Sintel* (2010) and *Tears of Steel* (2012), © Blender Foundation, [durian.blender.org](https://durian.blender.org) and [mango.blender.org](https://mango.blender.org), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were shortened, resized and levelled in volume. The page of each scene shows the credit. Add only films you have the right to use.
+The scenes in `public/films/` were shortened, resized and levelled in volume. The page of each scene shows the credit. Add only films you have the right to use.
+
+| Film | Rights |
+| --- | --- |
+| *Sintel* (2010), *Tears of Steel* (2012) | © Blender Foundation, [durian.blender.org](https://durian.blender.org), [mango.blender.org](https://mango.blender.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| *Elephants Dream* (2006) | © Blender Foundation, Netherlands Media Art Institute, elephantsdream.org, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
+| *Sprite Fright* (2021) | (CC) Blender Foundation, [studio.blender.org](https://studio.blender.org/films/sprite-fright/), CC BY |
+| *Charade* (1963), *His Girl Friday* (1940) | Public domain in the United States: no valid copyright notice, and copyright not renewed. Other countries may count differently, so check before relying on them in a paid product |
 
 ## External software
 
