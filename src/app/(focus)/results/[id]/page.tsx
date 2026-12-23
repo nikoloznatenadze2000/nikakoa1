@@ -15,7 +15,7 @@ import { getSessionResult, LESSON_PASS } from "@/server/services/learning";
 
 export const metadata: Metadata = { title: "შედეგი" };
 
-export default async function ResultPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ResultPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ heart?: string }> }) {
   const user = await requireUser();
   const result = await getSessionResult(user, (await params).id);
   if (!result) notFound();
@@ -25,7 +25,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   const right = items.filter((i) => i.isCorrect);
   const score = session.score ?? 0;
   const streak = visibleStreak(user.profile.streak, user.profile.lastActiveDay, localDay(user.profile.timezone));
-  const earned = EARNS_HEART.includes(session.kind) && score >= LESSON_PASS && user.tier === "FREE";
+  const earned = (await searchParams).heart === "1" && EARNS_HEART.includes(session.kind) && score >= LESSON_PASS && user.tier === "FREE";
   const heading = session.kind === "LESSON" ? (score >= LESSON_PASS ? "გაკვეთილი დასრულდა!" : "თითქმის გამოგივიდა") : test ? "ტესტი დასრულდა" : "ვარჯიში დასრულდა!";
   const failedLesson = session.kind === "LESSON" && score < LESSON_PASS;
   const again = `/play?kind=${session.kind}${session.refId ? `&ref=${session.refId}` : ""}`;

@@ -43,12 +43,14 @@ const CONTRACTIONS: [RegExp, string][] = [
   [/'re\b/g, " are"],
   [/'ve\b/g, " have"],
   [/'ll\b/g, " will"],
+  // 'd is also "had", so only before words that follow "would".
+  [/'d (?=(like|love|prefer|rather|be|help|go)\b)/g, " would "],
   [/\b(he|she|it|that|what|where|who|how|there|here)'s\b/g, "$1 is"],
 ];
 
-/** Reduces an answer to what matters: case, punctuation and contractions are ignored. */
+/** Reduces an answer to what matters: case, accents (café), punctuation and contractions are ignored. */
 export function normalizeAnswer(text: string): string {
-  let out = text.normalize("NFC").toLowerCase().replace(/[‘’`´]/g, "'");
+  let out = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[‘’`´]/g, "'");
   for (const [pattern, replacement] of CONTRACTIONS) out = out.replace(pattern, replacement);
   return out
     .replace(/[^\p{L}\p{N}'\s]/gu, " ")

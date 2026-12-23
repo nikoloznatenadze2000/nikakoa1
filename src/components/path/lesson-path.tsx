@@ -72,7 +72,7 @@ export function LessonPath({ nodes }: { nodes: PathNode[] }) {
   }, [openId]);
 
   return (
-    <div ref={root} className="relative mx-auto" style={{ width: WIDTH }}>
+    <div ref={root} className="relative mx-auto max-[355px]:[zoom:0.84]" style={{ width: WIDTH }}>
       <svg aria-hidden viewBox={`0 0 ${WIDTH} ${nodes.length * ROW}`} className="absolute inset-0" fill="none" strokeLinecap="round" strokeWidth="5">
         <path d={thread(0, nodes.length - 1)} stroke="var(--line)" strokeDasharray="11 12" />
         {done > 0 && <path d={thread(0, Math.min(done, nodes.length - 1))} stroke="var(--saffron)" strokeDasharray="11 12" />}

@@ -72,15 +72,15 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
         <div className="mb-5 flex items-center gap-3">
           <Mascot mood={left === 0 ? "cheer" : "happy"} className="size-20 shrink-0" />
           <p className="card relative px-4 py-3 text-[17px] font-medium">
-            {level.done === 0 && xp === 0 ? `გამარჯობა, ${profile.displayName}! მე ჯიკო ვარ. დავიწყოთ პირველი გაკვეთილით.` : left === 0 ? "დღევანდელი მიზანი შესრულებულია. ყოჩაღ!" : `დღის მიზნამდე ${left} XP დარჩა. წავედით!`}
+            {level.total === 0 ? "ამ დონის გაკვეთილებს ჯერ ვამზადებ. მალე დავიწყებთ!" : level.done === 0 && xp === 0 ? `გამარჯობა, ${profile.displayName}! მე ჯიკო ვარ. დავიწყოთ პირველი გაკვეთილით.` : left === 0 ? "დღევანდელი მიზანი შესრულებულია. ყოჩაღ!" : `დღის მიზნამდე ${left} XP დარჩა. წავედით!`}
           </p>
         </div>
         <FilterLinks label="დონეები" items={path.levels.map((l) => ({ href: `/learn?level=${l.cefr}`, label: l.cefr, active: l.cefr === level.cefr }))} />
-        <div className="mt-4 mb-6 flex items-center gap-4">
+        {level.total > 0 ? <div className="mt-4 mb-6 flex items-center gap-4">
           <ProgressBar value={level.done} max={level.total} label={`${level.cefr} პროგრესი`} tone="saffron" />
           <span className="shrink-0 text-sm text-muted tabular-nums">{level.done} / {level.total} გაკვეთილი</span>
-        </div>
-        {level.needsPremium && <div className="mb-6"><Notice tone="saffron">ეს დონე პრემიუმ გეგმაშია. <Link href="/settings#plan" className="font-semibold underline">ნახე გეგმები</Link></Notice></div>}
+        </div> : <div className="mt-4" />}
+        {level.needsPremium && level.total > 0 && <div className="mb-6"><Notice tone="saffron">ეს დონე პრემიუმ გეგმაშია. <Link href="/settings#plan" className="font-semibold underline">ნახე გეგმები</Link></Notice></div>}
         {level.total === 0 && <div className="mb-6"><Notice>ამ დონის გაკვეთილები მზადდება. მანამდე ივარჯიშე <Link href={`/grammar?level=${level.cefr}`} className="font-semibold underline">გრამატიკაში</Link> და <Link href={`/reading?level=${level.cefr}`} className="font-semibold underline">კითხვაში</Link>.</Notice></div>}
 
         {level.units.map((unit) => (
