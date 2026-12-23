@@ -24,7 +24,7 @@ export const B1 = withOutline("B1", [
       ["I was reading when somebody ___ on the door. (knock)", ["knocked"], "ვკითხულობდი, როცა ვიღაცამ კარზე დააკაკუნა.", "დაკაკუნება ერთჯერადი მოქმედებაა, რომელმაც კითხვა შეწყვიტა: Past Simple."],
     ],
     fix: [
-      ["I was breaking my leg when I was skiing.", "I broke my leg when I was skiing.", "ფეხის მოტეხვა ერთ წამში მოხდა, ამიტომ Past Simple-ია საჭირო: broke."],
+      ["I was breaking my leg when I was skiing.", "I broke my leg when I was skiing.", "ფეხის მოტეხვა ერთ წამში მოხდა, ამიტომ Past Simple-ია საჭირო: broke.", ["I broke my leg while I was skiing.", "I broke my leg when skiing."]],
       ["They was living in Rustavi in 2010.", "They were living in Rustavi in 2010.", "they-სთან იხმარება were."],
     ],
     pairs: [
@@ -75,8 +75,8 @@ export const B1 = withOutline("B1", [
       ["He hasn't slept ___ yesterday morning.", ["since"], "მას გუშინდელი დილის შემდეგ არ სძინებია.", "yesterday morning საწყისი მომენტია, ამიტომ since."],
     ],
     fix: [
-      ["I know him for ten years.", "I have known him for ten years.", "ნაცნობობა წარსულში დაიწყო და გრძელდება: Present Perfect."],
-      ["She has worked here since two months.", "She has worked here for two months.", "two months ხანგრძლივობაა, ამიტომ for."],
+      ["I know him for ten years.", "I have known him for ten years.", "ნაცნობობა წარსულში დაიწყო და გრძელდება: Present Perfect.", ["I have known him for 10 years."]],
+      ["She has worked here since two months.", "She has worked here for two months.", "two months ხანგრძლივობაა, ამიტომ for.", ["She has been working here for two months."]],
     ],
     pairs: [
       ["I have studied English for two years.", "ორი წელია ინგლისურს ვსწავლობ.", ["I have learned English for two years."]],
@@ -126,8 +126,8 @@ export const B1 = withOutline("B1", [
       ["It ___ raining since morning.", ["has been", "'s been"], "დილიდან წვიმს.", "it-თან იხმარება has: has been raining."],
     ],
     fix: [
-      ["She has been work here for five years.", "She has been working here for five years.", "has been-ის შემდეგ ზმნას -ing სჭირდება: working."],
-      ["She has been knowing him for years.", "She has known him for years.", "know მდგომარეობის ზმნაა და -ing ფორმაში არ იხმარება."],
+      ["She has been work here for five years.", "She has been working here for five years.", "has been-ის შემდეგ ზმნას -ing სჭირდება: working.", ["She has worked here for five years."]],
+      ["She has been knowing him for years.", "She has known him for years.", "know მდგომარეობის ზმნაა და -ing ფორმაში არ იხმარება.", ["She has known him for many years."]],
     ],
     pairs: [
       ["I have been waiting for an hour.", "ერთი საათია ველოდები.", ["I've been waiting for one hour."]],
@@ -279,8 +279,8 @@ export const B1 = withOutline("B1", [
       ["She isn't here. She might ___ at work. (be)", ["be"], "აქ არ არის. შეიძლება სამსახურშია.", "მოდალურ ზმნას მოსდევს საწყისი ფორმა to-ს გარეშე."],
     ],
     fix: [
-      ["It might to snow tomorrow.", "It might snow tomorrow.", "might-ის შემდეგ to არ იწერება."],
-      ["He mustn't be at home; his car isn't here.", "He can't be at home; his car isn't here.", "უარყოფითი დასკვნა can't-ით გამოიხატება. mustn't აკრძალვაა."],
+      ["It might to snow tomorrow.", "It might snow tomorrow.", "might-ის შემდეგ to არ იწერება.", ["It may snow tomorrow.", "It could snow tomorrow."]],
+      ["He mustn't be at home; his car isn't here.", "He can't be at home; his car isn't here.", "უარყოფითი დასკვნა can't-ით გამოიხატება. mustn't აკრძალვაა.", ["He can't be home; his car isn't here."]],
     ],
     pairs: [
       ["This river must be very old.", "ეს მდინარე ძალიან ძველი უნდა იყოს."],
@@ -331,7 +331,7 @@ export const B1 = withOutline("B1", [
     ],
     fix: [
       ["My aunt, which lives in Gori, is a nurse.", "My aunt, who lives in Gori, is a nurse.", "ადამიანზე which არ იხმარება: who."],
-      ["This is the song that I love it.", "This is the song that I love.", "that უკვე ცვლის song-ს, ამიტომ it ზედმეტია."],
+      ["This is the song that I love it.", "This is the song that I love.", "that უკვე ცვლის song-ს, ამიტომ it ზედმეტია.", ["This is the song I love.", "This is the song which I love."]],
     ],
     pairs: [
       ["This is the house where I was born.", "ეს ის სახლია, სადაც დავიბადე."],
@@ -382,7 +382,7 @@ export const B1 = withOutline("B1", [
     ],
     fix: [
       ["She takes after to her mother.", "She takes after her mother.", "take after-ს პირდაპირ მოსდევს ადამიანი, to-ს გარეშე."],
-      ["I fell out my best friend.", "I fell out with my best friend.", "ვისთან იჩხუბე, with-ით ვამბობთ: fall out with."],
+      ["I fell out my best friend.", "I fell out with my best friend.", "ვისთან იჩხუბე, with-ით ვამბობთ: fall out with.", ["My best friend and I fell out."]],
     ],
     pairs: [
       ["I get on well with my sister.", "დასთან კარგი ურთიერთობა მაქვს.", ["I get along well with my sister."]],
@@ -432,7 +432,7 @@ export const B1 = withOutline("B1", [
       ["\"I will call you.\" She said she ___ call me.", ["would"], "მან თქვა, რომ დამირეკავდა.", "ირიბ მეტყველებაში will იქცევა would-ად."],
     ],
     fix: [
-      ["He said me that he was busy.", "He told me that he was busy.", "როცა ვასახელებთ, ვის უთხრა, ვიყენებთ told-ს."],
+      ["He said me that he was busy.", "He told me that he was busy.", "როცა ვასახელებთ, ვის უთხრა, ვიყენებთ told-ს.", ["He said that he was busy.", "He said to me that he was busy.", "He told me he was busy."]],
       ["She asked me what did I want.", "She asked me what I wanted.", "ირიბ კითხვაში did არ იხმარება."],
     ],
     pairs: [
@@ -483,8 +483,8 @@ export const B1 = withOutline("B1", [
       ["He was sad because he ___ lost his passport.", ["had", "'d"], "მოწყენილი იყო, რადგან პასპორტი დაკარგული ჰქონდა.", "დაკარგვა უფრო ადრე მოხდა: had + lost."],
     ],
     fix: [
-      ["After we had ate, we went to the beach.", "After we had eaten, we went to the beach.", "had-ის შემდეგ მესამე ფორმაა საჭირო: eaten."],
-      ["The bus has gone when I arrived.", "The bus had gone when I arrived.", "წარსულ მოქმედებაზე უფრო ადრე მომხდარი: had gone."],
+      ["After we had ate, we went to the beach.", "After we had eaten, we went to the beach.", "had-ის შემდეგ მესამე ფორმაა საჭირო: eaten.", ["After we ate, we went to the beach."]],
+      ["The bus has gone when I arrived.", "The bus had gone when I arrived.", "წარსულ მოქმედებაზე უფრო ადრე მომხდარი: had gone.", ["The bus had already gone when I arrived."]],
     ],
     pairs: [
       ["The plane had already left when we arrived.", "როცა მივედით, თვითმფრინავი უკვე გაფრენილი იყო."],
