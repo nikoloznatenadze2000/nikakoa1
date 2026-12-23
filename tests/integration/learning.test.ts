@@ -117,6 +117,14 @@ describe("tests and exams", () => {
     await db.userProgress.createMany({ data: lessonIds.map((lessonId) => ({ userId: user.id, lessonId, status: "COMPLETED" as const, bestScore: 90, completions: 1, completedAt: new Date() })) });
   }
 
+  it("opens B1 on the free plan and keeps B2 for premium", async () => {
+    const levels = (await getLearningPath(await createLearner({ level: "B2" })))!.levels;
+    const b1 = levels.find((l) => l.cefr === "B1")!;
+    expect(b1.needsPremium).toBe(false);
+    expect(b1.units[0]!.lessons[0]!.state).toBe("open");
+    expect(levels.find((l) => l.cefr === "B2")!.needsPremium).toBe(true);
+  });
+
   it("a unit exam opens after its lessons, keeps results secret until the end and unlocks the next unit", async () => {
     const user = await createLearner();
     const unit = await firstUnit(user);
