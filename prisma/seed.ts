@@ -47,32 +47,32 @@ async function audioId(clip: Clip | undefined, title: string): Promise<string | 
 
 type Parent = Pick<Prisma.ExerciseUncheckedCreateInput, "lessonId" | "grammarTopicId" | "listeningId" | "readingId" | "filmId">;
 
-async function createExercise(e: ExerciseSeed, order: number, parent: Parent = {}): Promise<string> {
-  const row = await db.exercise.create({
-    data: {
-      ...parent,
-      order,
-      type: e.type,
-      skill: e.skill,
-      purpose: e.purpose,
-      instructionKa: e.instructionKa,
-      passage: e.passage,
-      points: e.points,
-      audioId: await audioId(e.audio, e.questions[0]!.right[0]!),
-      questions: {
-        create: e.questions.map((q, i) => ({
-          order: i,
-          prompt: q.prompt,
-          promptKa: q.promptKa,
-          emoji: q.emoji || null,
-          explanationKa: q.why ?? "",
-          minWords: q.minWords,
-          answers: { create: [...q.right.map((text) => ({ text, isCorrect: true })), ...(q.wrong ?? []).map((text) => ({ text, isCorrect: false }))].map((a, n) => ({ ...a, order: n })) },
-        })),
-      },
+async function exerciseData(e: ExerciseSeed, order: number) {
+  return {
+    order,
+    type: e.type,
+    skill: e.skill,
+    purpose: e.purpose,
+    instructionKa: e.instructionKa,
+    passage: e.passage,
+    points: e.points,
+    audioId: await audioId(e.audio, e.questions[0]!.right[0]!),
+    questions: {
+      create: e.questions.map((q, i) => ({
+        order: i,
+        prompt: q.prompt,
+        promptKa: q.promptKa,
+        emoji: q.emoji || null,
+        explanationKa: q.why ?? "",
+        minWords: q.minWords,
+        answers: { create: [...q.right.map((text) => ({ text, isCorrect: true })), ...(q.wrong ?? []).map((text) => ({ text, isCorrect: false }))].map((a, n) => ({ ...a, order: n })) },
+      })),
     },
-  });
-  return row.id;
+  };
+}
+
+async function createExercise(e: ExerciseSeed, order: number, parent: Parent = {}): Promise<string> {
+  return (await db.exercise.create({ data: { ...parent, ...(await exerciseData(e, order)) } })).id;
 }
 
 async function createAssessment(a: Omit<AssessmentSeed, "exercises">, exerciseIds: string[], parent: { unitId?: string; levelId?: string } = {}) {
@@ -128,30 +128,50 @@ async function seedCourse() {
       create: { courseId: course.id, cefr, order, titleKa: ka, descriptionKa: about },
       include: { _count: { select: { units: true } } },
     });
-    if (level._count.units > 0) continue;
-
     const built = BUILT.find((l) => l.cefr === cefr);
-    if (built) {
-      for (const [unitOrder, { unit, lessons, exam }] of built.units.entries()) {
-        const unitRow = await db.unit.create({ data: { levelId: level.id, order: unitOrder, titleEn: unit.en, titleKa: unit.ka, descriptionKa: unit.about } });
-        for (const [i, [titleEn, titleKa, objectiveKa]] of unit.lessons.entries()) {
-          const lesson = await db.lesson.create({
-            data: { unitId: unitRow.id, order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, minutes: i === 4 ? 12 : 8, isPublished: true, vocabulary: i === 0 ? wordLinks(unit.words.map((w) => w[0])) : undefined },
-          });
-          await createExercises(lessons[i]!, { lessonId: lesson.id });
-        }
-        await createAssessment(exam, await createExercises(exam.exercises), { unitId: unitRow.id });
-      }
-      await createAssessment(built.exam, await createExercises(built.exam.exercises), { levelId: level.id });
-    } else {
-      for (const [unitOrder, unit] of OUTLINE[cefr as keyof typeof OUTLINE].entries()) {
+
+    if (level._count.units === 0) {
+      const units = built ? built.units.map((u) => u.unit) : OUTLINE[cefr as keyof typeof OUTLINE];
+      for (const [unitOrder, unit] of units.entries()) {
         await db.unit.create({
           data: {
             levelId: level.id, order: unitOrder, titleEn: unit.en, titleKa: unit.ka, descriptionKa: unit.about,
-            lessons: { create: unit.lessons.map(([titleEn, titleKa, objectiveKa], i) => ({ order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, isPublished: false })) },
+            lessons: { create: unit.lessons.map(([titleEn, titleKa, objectiveKa], i) => ({ order: i, titleEn, titleKa, objectiveKa, focus: LESSON_FOCUS[i]!, minutes: i === 4 ? 12 : 8, isPublished: false })) },
           },
         });
       }
+    }
+    if (built) await fillLevel(level.id, built);
+  }
+}
+
+/**
+ * Writes the exercises of lessons that so far have only a title, and publishes them. A site that was
+ * seeded before a level was written gets its lessons this way. Exams come first and each lesson is
+ * one write, so an interrupted run picks up where it stopped.
+ */
+async function fillLevel(levelId: string, built: (typeof BUILT)[number]) {
+  const empty = await db.lesson.findMany({ where: { unit: { levelId }, isPublished: false, exercises: { none: {} } }, include: { unit: { select: { titleEn: true } } } });
+  if (empty.length === 0) return;
+
+  if (!(await db.assessment.findFirst({ where: { levelId, unitId: null, kind: "LEVEL_EXAM" } }))) {
+    await createAssessment(built.exam, await createExercises(built.exam.exercises), { levelId });
+  }
+  for (const { unit, lessons, exam } of built.units) {
+    const waiting = empty.filter((l) => l.unit.titleEn === unit.en);
+    if (waiting.length === 0) continue;
+    const unitId = waiting[0]!.unitId;
+    if (!(await db.assessment.findFirst({ where: { unitId, kind: "UNIT_EXAM" } }))) await createAssessment(exam, await createExercises(exam.exercises), { unitId });
+
+    for (const [i, [titleEn]] of unit.lessons.entries()) {
+      const lesson = waiting.find((l) => l.titleEn === titleEn);
+      if (!lesson) continue;
+      const exercises = [];
+      for (const [order, e] of lessons[i]!.entries()) exercises.push(await exerciseData(e, order));
+      await db.lesson.update({
+        where: { id: lesson.id },
+        data: { isPublished: true, minutes: i === 4 ? 12 : 8, exercises: { create: exercises }, vocabulary: i === 0 ? wordLinks(unit.words.map((w) => w[0])) : undefined },
+      });
     }
   }
 }
