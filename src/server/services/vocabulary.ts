@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Accent } from "@/generated/prisma/enums";
+import { CEFR_ORDER } from "@/lib/labels";
 import { review } from "@/lib/srs";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
@@ -12,6 +13,7 @@ import { audioUrl } from "./audio-url";
 export const XP_PER_REVIEW = 2;
 const REVIEW_BATCH = 20;
 export const PAGE_SIZE = 24;
+export const STUDY_BATCH = 10;
 
 type Row = Prisma.VocabularyGetPayload<{ include: { category: true; learners: true } }>;
 
@@ -41,6 +43,9 @@ export function toWord(row: Row, accent: Accent) {
 }
 export type Word = ReturnType<typeof toWord>;
 
+/** Ids grow with time, so this keeps the order of the course: Monday before Tuesday, one before two. */
+const IN_COURSE_ORDER = { id: "asc" } as const;
+
 const includeFor = (userId: string) => ({ category: true, learners: { where: { userId } } });
 const visibleTo = (userId: string): Prisma.VocabularyWhereInput => ({ OR: [{ ownerId: null }, { ownerId: userId }] });
 
@@ -56,7 +61,7 @@ export async function searchWords(user: CurrentUser, filter: { q?: string; categ
   };
   const [total, rows] = await Promise.all([
     db.vocabulary.count({ where }),
-    db.vocabulary.findMany({ where, include: includeFor(user.id), orderBy: [{ cefr: "asc" }, { word: "asc" }], skip: (filter.page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
+    db.vocabulary.findMany({ where, include: includeFor(user.id), orderBy: [{ cefr: "asc" }, filter.category ? IN_COURSE_ORDER : { word: "asc" }], skip: (filter.page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
   ]);
   return { total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)), words: rows.map((r) => toWord(r, user.profile.accent)) };
 }
@@ -85,6 +90,31 @@ export async function dueWords(user: CurrentUser) {
     include: { vocabulary: { include: includeFor(user.id) } },
   });
   return rows.map((r) => toWord(r.vocabulary, user.profile.accent));
+}
+
+/** Every topic with its size and how many of its words the learner has already met. */
+export async function listTopics(userId: string) {
+  const [topics, met] = await Promise.all([
+    db.vocabularyCategory.findMany({ orderBy: { order: "asc" }, include: { _count: { select: { words: { where: { ownerId: null } } } } } }),
+    db.vocabulary.groupBy({ by: ["categoryId"], where: { ownerId: null, learners: { some: { userId } } }, _count: true }),
+  ]);
+  const metBy = new Map(met.map((m) => [m.categoryId, m._count]));
+  return topics.map((t) => ({ slug: t.slug, titleKa: t.titleKa, emoji: t.emoji, total: t._count.words, met: metBy.get(t.id) ?? 0 }));
+}
+
+export const studyInput = z.object({ category: z.string().min(1).max(80), level: z.enum(CEFR_ORDER).optional() });
+
+const newWords = (userId: string, { category, level }: z.infer<typeof studyInput>): Prisma.VocabularyWhereInput => ({
+  ownerId: null, category: { slug: category }, cefr: level, learners: { none: { userId } },
+});
+
+export const countNewWords = (userId: string, input: z.infer<typeof studyInput>) => db.vocabulary.count({ where: newWords(userId, input) });
+
+/** Adds the next unseen words of a topic to the review deck, easiest first. */
+export async function studyTopic(user: CurrentUser, input: z.infer<typeof studyInput>) {
+  const rows = await db.vocabulary.findMany({ where: newWords(user.id, input), orderBy: [{ cefr: "asc" }, IN_COURSE_ORDER], take: STUDY_BATCH, select: { id: true } });
+  await db.userVocabulary.createMany({ data: rows.map((r) => ({ userId: user.id, vocabularyId: r.id })), skipDuplicates: true });
+  return { added: rows.length };
 }
 
 async function visibleWord(userId: string, id: string) {

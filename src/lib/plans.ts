@@ -18,7 +18,7 @@ export const PLANS: Record<PlanTier, PlanLimits> = {
     aiSessionsPerDay: 2,
     aiMessagesPerDay: 20,
     aiReviewsPerDay: 3,
-    levels: ["A1", "A2"],
+    levels: ["A1", "A2", "B1"],
     premiumContent: false,
     detailedAnalytics: false,
   },

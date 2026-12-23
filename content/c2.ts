@@ -1,4 +1,586 @@
 import { withOutline } from "./outline";
+import type { Pair } from "./types";
 
-/** Material for the ten units of C2 in outline.ts, in the same order. The level opens once all ten are here. */
-export const C2 = withOutline("C2", []);
+/** Writes out every version of "{However|No matter how} hard we try". The first one is the model answer. */
+function say(pattern: string, ka: string): Pair {
+  const versions = pattern.split(/[{}]/).reduce<string[]>((done, part, i) => {
+    const options = i % 2 ? part.split("|") : [part];
+    return done.flatMap((start) => options.map((o) => start + o));
+  }, [""]);
+  const [en, ...also] = [...new Set(versions)];
+  return [en!, ka, also];
+}
+
+/** Material for the ten units of C2 in outline.ts, in the same order. */
+export const C2 = withOutline("C2", [
+  {
+    category: "communication",
+    words: [
+      ["register", "რეგისტრი (ენის სტილი)", "noun", "ˈredʒɪstər", "", "the level of formality that suits a situation", "The letter mixes a legal register with street slang.", "წერილში იურიდიული სტილი ქუჩის ჟარგონშია არეული.", ["style"]],
+      ["nuance", "ნიუანსი", "noun", "ˈnuːɑːns", "", "a very small difference in meaning or feeling", "Every nuance of the original was lost in translation.", "თარგმანში ორიგინალის ყველა ნიუანსი დაიკარგა.", ["subtlety"]],
+      ["blunt", "პირდაპირი, მოურიდებელი", "adjective", "blʌnt", "🔨", "saying what you think without trying to be polite", "To be blunt, the plan is a disaster.", "პირდაპირ რომ ვთქვა, გეგმა კატასტროფაა.", ["outspoken"], ["tactful"]],
+      ["verbose", "მრავალსიტყვიანი", "adjective", "vɜːrˈboʊs", "", "using more words than are needed", "His verbose reports ran to fifty pages.", "მისი გაწელილი ანგარიშები ორმოცდაათ გვერდს აღწევდა.", ["wordy"], ["concise"]],
+      ["succinct", "ლაკონური", "adjective", "səkˈsɪŋkt", "✂️", "expressed clearly in very few words", "Her succinct summary fitted on a single card.", "მისი ლაკონური შეჯამება ერთ ბარათზე დაეტია.", ["concise"], ["verbose"]],
+      ["understatement", "შერბილებული ნათქვამი", "noun", "ˈʌndərsteɪtmənt", "🤏", "a statement that makes something seem less than it is", "Calling the hurricane 'a bit of wind' was an understatement.", "ქარიშხალს „ცოტა ნიავი“ რომ უწოდა, ეს ძალიან რბილად ნათქვამი იყო.", [], ["exaggeration"]],
+      ["tongue-in-cheek", "ხუმრობით ნათქვამი", "adjective", "ˌtʌŋ ɪn ˈtʃiːk", "😜", "meant as a joke although it sounds serious", "It was a tongue-in-cheek remark, so nobody took offence.", "შენიშვნა ხუმრობით იყო ნათქვამი, ამიტომ არავის სწყენია.", ["ironic"], ["earnest"]],
+      ["connote", "ასოციაციის გამოწვევა", "verb", "kəˈnoʊt", "", "to suggest an idea beyond the basic meaning of a word", "The word 'cheap' can connote poor quality.", "სიტყვა cheap შეიძლება დაბალ ხარისხზე მიანიშნებდეს.", ["imply"]],
+    ],
+    choose: [
+      ["___ his tone, not his words, that offended her.", "It was", "There was", "That was", "აქცენტის კონსტრუქცია: It was + გამოსაყოფი ნაწილი + that."],
+      ["What I object to ___ the way it was announced.", "is", "are", "being", "What-ით დაწყებული ქვემდებარე მხოლობითია: What I object to is..."],
+      ["I ___ warn you, but you chose not to listen.", "did", "was", "have", "დადებით წინადადებაში did + საწყისი ფორმა აზრს აძლიერებს: did warn."],
+      ["___ I admire most is her restraint.", "What", "That", "Which", "აქ What ნიშნავს „ის, რაც“."],
+      ["Not until the final page ___ who the narrator was.", "did I realise", "I realised", "I did realise", "წინ გატანილი Not until-ის შემდეგ მთავარ წინადადებაში ინვერსიაა: did I realise."],
+    ],
+    fill: [
+      ["All I ___ was ask a simple question. (do)", ["did"], "მე მხოლოდ მარტივი კითხვა დავსვი.", "All I did was + ზმნის საწყისი ფორმა: „მხოლოდ ის გავაკეთე, რომ...“"],
+      ["It is precisely this ambiguity ___ makes the line memorable.", ["that", "which"], "სწორედ ეს ორაზროვნება ხდის ფრაზას დასამახსოვრებელს.", "It is ... that: that იწყებს წინადადების მეორე ნაწილს."],
+      ["___ matters is not what you say but how you say it.", ["What"], "მნიშვნელოვანია არა ის, რას ამბობ, არამედ როგორ ამბობ.", "What matters = the thing that matters."],
+    ],
+    fix: [
+      ["It is the tone who makes it rude.", "It is the tone that makes it rude.", "who მხოლოდ ადამიანზე ითქმის. აქცენტის კონსტრუქციაში საჭიროა that."],
+      ["What he needs it is a good editor.", "What he needs is a good editor.", "What he needs უკვე ქვემდებარეა, it ზედმეტია."],
+      ["Little he knew that the letter was a joke.", "Little did he know that the letter was a joke.", "წინ გატანილი Little ინვერსიას ითხოვს: Little did he know."],
+    ],
+    pairs: [
+      say("It was her silence that alarmed me.", "სწორედ მისმა დუმილმა შემაშფოთა."),
+      say("What he lacks is {tact|subtlety}.", "რაც მას აკლია, ტაქტია."),
+      say("I {do|really do} appreciate your {honesty|frankness|sincerity}.", "მე მართლა ვაფასებ თქვენს გულწრფელობას."),
+      say("{That is|It is|This is} putting it mildly.", "ეს რბილად ნათქვამია."),
+      say("The shorter version is far more powerful.", "მოკლე ვერსია გაცილებით ძლიერია."),
+      say("Every word {must|has to|should} earn its place.", "ყოველმა სიტყვამ თავისი ადგილი უნდა დაიმსახუროს."),
+    ],
+    dialogue: {
+      lines: "Sophie: So, how was the opening night?\nOliver: Well, the building is still standing.\nSophie: That bad?\nOliver: Let's say the audience was not entirely gripped. By the interval, I had a row to myself.\nSophie: And the leading man?\nOliver: He knew most of his lines, and he delivered several of them in the right order.\nSophie: Ouch. What will you put in the review?\nOliver: That it was an evening I shall not forget. He can quote that on the poster if he likes.\nSophie: He probably will, you know. He'll think you loved it.\nOliver: That, my dear Sophie, is the beauty of it.",
+      gaps: [
+        ["Sophie: How was the opening night?\nOliver: ___", "Well, the building is still standing.", "I built a theatre last year.", "It opens at half past seven.", "ირონია: თუ საქებარი მხოლოდ ისაა, რომ შენობა არ დანგრეულა, სპექტაკლი ცუდი იყო."],
+        ["Sophie: That bad?\nOliver: ___", "Let's say the audience was not entirely gripped.", "Yes, it was the best play of the year.", "No, the seats were far too expensive.", "not entirely gripped შერბილებაა. სინამდვილეში მაყურებელი მოიწყინა და დარბაზი დაცარიელდა."],
+        ["Sophie: He'll think you loved it.\nOliver: ___", "That is the beauty of it.", "I did love it, honestly.", "Then I must apologise to him.", "ოლივერს სიამოვნებს, რომ მისი ფრაზა ორაზროვანია."],
+      ],
+    },
+    reading: {
+      text: "On the afternoon of 7 December 1941, Franklin Roosevelt dictated a short speech to his secretary. The attack on Pearl Harbor was only hours old. In the first typed draft, the opening sentence called the day 'a date which will live in world history'. It was grammatical, dignified and entirely forgettable.\n\nThen the president picked up a pencil. He crossed out 'world history' and wrote a single word above it: 'infamy'.\n\nConsider what the change achieves. 'World history' is neutral ground; coronations live there, and so do treaties. It tells listeners that the event is large, which they already knew. 'Infamy' passes judgment. It is a rare word with a biblical chill about it, and because it is rare, the ear stops there. The sentence also gains in rhythm, since the stress now falls near the end and nothing dilutes it.\n\nWhat the edit does not do is just as instructive. Roosevelt did not add an adjective, raise his voice or explain how angry he was. He removed two safe words and trusted one dangerous one. Most of us revise by addition, piling up qualifications until nobody could possibly misunderstand us, or remember us either.",
+      questions: [
+        ["What is the writer's opinion of the first draft?", "It was correct but unremarkable.", "It contained grammatical errors.", "It was too emotional.", "It was grammatical, dignified and entirely forgettable: გამართული, მაგრამ დაუმახსოვრებელი."],
+        ["Why does the writer mention coronations and treaties?", "to show that 'world history' carries no judgment", "to praise Roosevelt's knowledge of the past", "to compare the attack with other wars", "World history ნეიტრალურია: იქ კარგიც ხვდება და ცუდიც."],
+        ["According to the text, why does the ear stop at 'infamy'?", "because the word is uncommon", "because it is hard to pronounce", "because it was said loudly", "because it is rare, the ear stops there."],
+        ["What does the last sentence imply about most people's revisions?", "They become safe at the cost of being memorable.", "They are usually too short.", "They introduce dangerous ideas.", "დამატებული დაზუსტებები ტექსტს გასაგებს, მაგრამ დაუმახსოვრებელს ხდის."],
+      ],
+    },
+    speak: { question: "When is it better to be blunt, and when is it wiser to understate? Give an example of each.", ka: "როდის ჯობს პირდაპირობა და როდის არის უფრო გონივრული შერბილება? მოიყვანე თითო მაგალითი.", sample: "I would say bluntness is a form of respect when something is at stake. If a colleague's calculation could bring down a bridge, 'I have a small concern' is not politeness, it is negligence. Understatement, on the other hand, works where the facts already speak for themselves. When a friend has just run a marathon in the rain, 'not a bad morning's work' says more than ten superlatives, because it leaves room for a smile." },
+    write: { prompt: "Your neighbour plays the drums at midnight. Write three versions of the same message: a formal letter, a friendly note, and an ironic one.", ka: "მეზობელი შუაღამისას დოლზე უკრავს. დაწერე ერთი და იმავე შეტყობინების სამი ვერსია: ოფიციალური წერილი, მეგობრული ბარათი და ირონიული ტექსტი.", min: 120, sample: "Formal: Dear Mr Lomidze, I am writing with regard to the noise coming from your flat after midnight on several occasions this month. I should be grateful if you would refrain from playing the drums between eleven in the evening and eight in the morning, in accordance with the rules of the building. Yours sincerely, A. Kiknadze. Friendly: Hi Levan! You're getting really good on those drums, but our walls are thinner than you'd think and I'm up at six. Any chance you could stop by eleven? I owe you a coffee. Ana. Ironic: Dear Maestro, what a privilege it is to live beneath a concert hall and never pay for a ticket. Last night's performance was so moving that I moved to the kitchen. I would hate to see such a talent wasted on people who are merely trying to sleep. Might I suggest a matinee? Your most wakeful admirer." },
+  },
+  {
+    category: "education",
+    words: [
+      ["premise", "წანამძღვარი", "noun", "ˈpremɪs", "", "a statement on which an argument is built", "If the premise is false, the conclusion collapses.", "თუ წანამძღვარი მცდარია, დასკვნაც ინგრევა.", ["assumption"], ["conclusion"]],
+      ["free will", "ნების თავისუფლება", "noun", "ˌfriː ˈwɪl", "🕊️", "the power to make your own choices", "Without free will, praise and blame make little sense.", "ნების თავისუფლების გარეშე ქებასა და გაკიცხვას აზრი ეკარგება.", [], ["determinism"]],
+      ["dilemma", "დილემა", "noun", "dɪˈlemə", "🔀", "a choice between two options that are equally difficult", "She faced a dilemma: betray a friend or break the law.", "ის დილემის წინაშე იდგა: მეგობარი გაეყიდა თუ კანონი დაერღვია."],
+      ["refute", "უარყოფა (მტკიცებით)", "verb", "rɪˈfjuːt", "", "to prove that a statement is wrong", "Nobody has managed to refute her argument.", "მისი არგუმენტის გაბათილება ვერავინ შეძლო.", ["disprove"], ["confirm"]],
+      ["paradox", "პარადოქსი", "noun", "ˈpærədɑːks", "♾️", "a statement that seems to contradict itself but may be true", "It is a paradox that chasing happiness drives it away.", "პარადოქსია, რომ ბედნიერების დევნა მას გვაშორებს."],
+      ["accountable", "პასუხისმგებელი", "adjective", "əˈkaʊntəbl", "⚖️", "expected to explain and answer for what you do", "Leaders must be accountable for their decisions.", "ლიდერებმა თავიანთ გადაწყვეტილებებზე პასუხი უნდა აგონ.", ["answerable"]],
+      ["tenuous", "სუსტი, საეჭვო", "adjective", "ˈtenjuəs", "", "so weak that it hardly exists", "The link between the two events is tenuous at best.", "ამ ორ მოვლენას შორის კავშირი, უკეთეს შემთხვევაში, სუსტია.", ["flimsy"], ["solid"]],
+      ["contend", "მტკიცება", "verb", "kənˈtend", "", "to argue that something is true", "Some philosophers contend that time is an illusion.", "ზოგი ფილოსოფოსი ამტკიცებს, რომ დრო ილუზიაა.", ["maintain"]],
+    ],
+    choose: [
+      ["___ I admire his courage, I cannot accept his conclusion.", "Much as", "As much", "Even", "Much as + ქვემდებარე + ზმნა: „როგორც არ უნდა...“, „თუმცა ძალიან...“."],
+      ["The theory is elegant, ___ incomplete.", "albeit", "despite", "however", "albeit ზედსართავს აკავშირებს: elegant, albeit incomplete."],
+      ["Convincing ___ the argument seems, it rests on a false premise.", "as", "that", "so", "ზედსართავი + as + ქვემდებარე + ზმნა დათმობას გამოხატავს."],
+      ["___ all its flaws, the essay deserves to be read.", "For", "Despite of", "In spite", "For all its flaws = in spite of its flaws. Despite არ ითხოვს of-ს, in spite კი ითხოვს."],
+      ["You may be right; ___, the evidence is thin.", "that said", "although", "whereas", "წერტილ-მძიმისა და მძიმის შორის დგას დამოუკიდებელი გამოთქმა that said. although და whereas კავშირებია."],
+    ],
+    fill: [
+      ["___ hard we try, some questions remain open.", ["However", "No matter how"], "რაც არ უნდა ვეცადოთ, ზოგი კითხვა ღიად რჩება.", "However + ზმნიზედა ან ზედსართავი = „რაც არ უნდა“."],
+      ["Try ___ he might, he could not refute the claim.", ["as"], "რამდენიც არ ეცადა, მტკიცება ვერ გააბათილა.", "Try as he might მყარი დათმობითი კონსტრუქციაა."],
+      ["Granted ___ freedom has limits, we still choose within them.", ["that"], "დავუშვათ, რომ თავისუფლებას საზღვრები აქვს, მათ შიგნით მაინც ვირჩევთ.", "Granted that = „დავუშვათ, რომ“, „ვაღიარებ, რომ“."],
+    ],
+    fix: [
+      ["Much as I admire him, but I cannot agree.", "Much as I admire him, I cannot agree.", "Much as უკვე გამოხატავს დათმობას, ამიტომ but ზედმეტია."],
+      ["Strange as if it may sound, I agree with both sides.", "Strange as it may sound, I agree with both sides.", "Strange as it may sound: ზედსართავი + as, if-ის გარეშე."],
+      ["However hard did he try, he failed.", "However hard he tried, he failed.", "However hard-ის შემდეგ ჩვეულებრივი სიტყვათა რიგია: he tried."],
+    ],
+    pairs: [
+      say("Strange as it may {seem|sound}, freedom frightens people.", "რაც არ უნდა უცნაურად ჩანდეს, თავისუფლება ადამიანებს აშინებს."),
+      say("Your argument is convincing, albeit incomplete.", "თქვენი არგუმენტი დამაჯერებელია, თუმცა არასრული."),
+      say("I {see|understand} your point, but I disagree{| with it}.", "თქვენი აზრი მესმის, მაგრამ არ გეთანხმებით."),
+      say("The premise itself is false.", "თავად წანამძღვარია მცდარი."),
+      say("Nobody can be free without being responsible.", "ვერავინ იქნება თავისუფალი პასუხისმგებლობის გარეშე."),
+      say("{However|No matter how} hard I try, I cannot refute {it|this}.", "რამდენიც არ უნდა ვეცადო, ამას ვერ ვაბათილებ."),
+    ],
+    dialogue: {
+      lines: "Nia: Imagine a machine that could give you any experience you wanted. You would write a great novel, fall in love, win the Nobel Prize. All the while, you would be floating in a tank with wires attached to your brain.\nLuke: Would I know I was in the tank?\nNia: No. Once you were plugged in, you would believe it was all real. So, would you do it?\nLuke: My instinct says no. But I'm struggling to explain why.\nNia: That is exactly what Robert Nozick was after. If pleasure were all that mattered, refusing would be irrational.\nLuke: Unless I'm simply afraid the machine might break down.\nNia: Then assume it never does. The hesitation remains, doesn't it?\nLuke: It does. I suppose I want to have done things, not merely to feel as though I had.\nNia: Then you have just conceded that something other than experience has value.\nLuke: Perhaps. Or perhaps I'm just attached to the life I already know. Suppose I learned I was in the tank now. I'm not sure I would want to leave.",
+      gaps: [
+        ["Nia: Once you were plugged in, you would believe it was all real. Would you do it?\nLuke: ___", "My instinct says no, but I'm struggling to explain why.", "Yes, I plugged it in this morning.", "I have never repaired a machine.", "ლუკს ინტუიცია „არას“ ეუბნება, მაგრამ მიზეზს ჯერ ვერ აყალიბებს."],
+        ["Nia: The hesitation remains, doesn't it?\nLuke: ___", "It does. I want to have done things, not merely to feel as though I had.", "It doesn't, because machines always break.", "It is. I won the Nobel Prize last year.", "remains-ზე პასუხია It does. ლუკს რეალური მოქმედება სურს და არა მხოლოდ განცდა."],
+        ["Nia: Then something other than experience has value.\nLuke: ___", "Perhaps. Or perhaps I'm just attached to the life I already know.", "Certainly not. I love swimming in tanks.", "You are right, let us buy the machine.", "ლუკი დასკვნას ეჭვქვეშ აყენებს: იქნებ უბრალოდ ნაცნობ ცხოვრებას ვართ მიჯაჭვული."],
+      ],
+    },
+    reading: {
+      text: "Ask people what they want for their children and most will answer, without hesitation, that they want them to be happy. Press them a little and the certainty dissolves. Would they be content with a child who was cheerful but cruel? With one kept in permanent good humour by a pill? It turns out that happiness was shorthand for something longer and harder to say.\n\nThe Greeks had a word for the longer thing. Aristotle's eudaimonia is usually rendered as 'happiness', but the translation misleads, for it names not a mood but a life: one in which a person's capacities are fully and well used. On this view you could no more be happy for an afternoon than you could be tall for an afternoon.\n\nMuch as I admire the idea, it has an uncomfortable edge. If flourishing depends on health, friends and a measure of luck, then some people are shut out of it through no fault of their own. Aristotle, to his credit, saw this and did not look away. The Stoics did, insisting that virtue alone suffices, even on the rack. It is a noble thought, and I suspect that it was seldom composed there.\n\nPerhaps the wisest course is to stop treating happiness as a destination at all. It behaves more like sleep: it comes to those who are occupied with something else, and flees from anyone who lies awake demanding it.",
+      questions: [
+        ["What do the questions in the first paragraph show?", "People mean more by 'happy' than being in a good mood.", "Parents rarely think about their children.", "Cruel people cannot be cheerful.", "happiness was shorthand for something longer: სიტყვის მიღმა უფრო ფართო აზრი იმალება."],
+        ["Why does the writer say 'happiness' is a misleading translation?", "Eudaimonia describes a whole life, not a feeling.", "Eudaimonia means good luck.", "The Greeks had no word for pleasure.", "it names not a mood but a life."],
+        ["What does 'I suspect that it was seldom composed there' suggest about the Stoics?", "Their claim was easy to make from a position of comfort.", "They wrote their best works in prison.", "They were tortured for their ideas.", "ირონია: ტანჯვისას ასეთ აზრს ძნელად თუ დაწერ."],
+        ["Why does the writer compare happiness to sleep?", "Trying too hard to get it keeps it away.", "Both are necessary for good health.", "Both last about eight hours.", "it flees from anyone who lies awake demanding it."],
+      ],
+    },
+    speak: { question: "Can a person be free without being responsible? Defend your view and answer one objection.", ka: "შეიძლება ადამიანი თავისუფალი იყოს პასუხისმგებლობის გარეშე? დაიცავი აზრი და უპასუხე ერთ საწინააღმდეგო არგუმენტს.", sample: "I would contend that the two cannot be separated. To choose freely is to be the author of an act, and an author can be asked to explain the work. Granted, some people are shaped by circumstances they never chose, and it would be cruel to ignore that. But the objection proves less than it seems to. If circumstances removed responsibility altogether, they would remove freedom as well, and we would be left with neither." },
+    write: { prompt: "Defend or attack this thesis: 'A comfortable lie is sometimes better than a painful truth.' Concede the strongest objection before you answer it.", ka: "დაიცავი ან გააკრიტიკე თეზისი: „სანუგეშო ტყუილი ზოგჯერ მტკივნეულ სიმართლეს სჯობს“. ჯერ აღიარე ყველაზე ძლიერი საწინააღმდეგო არგუმენტი და შემდეგ უპასუხე.", min: 130, sample: "Much as we praise honesty, few of us practise it at a deathbed. The case for the comfortable lie is therefore stronger than moralists like to admit. When nothing can be changed, a painful truth may serve only the conscience of the person who tells it. Granted that, I still believe the thesis is false, and for a reason that has little to do with rules. A lie, however kind, makes a decision on behalf of someone else. It assumes that the other person is too weak for the world as it is, and it never asks whether they agree. My grandmother discovered that we had hidden her diagnosis, and it was not the illness that hurt her most. It was the month she had spent planning a summer that all of us knew would not come. There are, I concede, merciful ways of telling the truth, and there are moments for silence. But silence can be broken by a question. A lie answers the question before it is asked, and that is a comfort chiefly for the liar." },
+  },
+  {
+    category: "communication",
+    words: [
+      ["idiom", "იდიომა", "noun", "ˈɪdiəm", "", "a phrase whose meaning is different from its separate words", "You cannot translate an idiom word for word.", "იდიომას სიტყვასიტყვით ვერ თარგმნი."],
+      ["red herring", "ყურადღების გადამტანი ცრუ კვალი", "noun", "ˌred ˈherɪŋ", "🐟", "something that draws attention away from the real subject", "The missing key turned out to be a red herring.", "დაკარგული გასაღები ცრუ კვალი აღმოჩნდა.", ["distraction"]],
+      ["white elephant", "ძვირადღირებული უსარგებლო ნივთი", "noun", "ˌwaɪt ˈelɪfənt", "🐘", "something expensive that is of no real use", "The empty stadium has become a white elephant.", "ცარიელი სტადიონი ძვირადღირებულ, უსარგებლო ტვირთად იქცა."],
+      ["punchline", "ხუმრობის ბოლო ფრაზა", "noun", "ˈpʌntʃlaɪn", "🥊", "the last words of a joke, which make it funny", "He laughed so much that he forgot the punchline.", "იმდენი იცინა, რომ ხუმრობის ბოლო ფრაზა დაავიწყდა."],
+      ["allusion", "ალუზია", "noun", "əˈluːʒn", "", "an indirect reference to a person, book or event", "The title is an allusion to Shakespeare.", "სათაური შექსპირზე მინიშნებაა.", ["reference"]],
+      ["deadpan", "უემოციო (ხუმრობისას)", "adjective", "ˈdedpæn", "😐", "pretending to be serious while joking", "Her deadpan delivery made the story even funnier.", "სერიოზული სახით მოყოლილი ამბავი კიდევ უფრო სასაცილო გახდა."],
+      ["hackneyed", "გაცვეთილი", "adjective", "ˈhæknid", "", "used so often that it is no longer interesting", "The speech was full of hackneyed phrases.", "სიტყვა გაცვეთილი ფრაზებით იყო სავსე.", ["clichéd"], ["original"]],
+      ["resonate", "გამოძახილის პოვნა", "verb", "ˈrezəneɪt", "", "to produce an emotional response in people", "Jokes about queues resonate with everyone.", "რიგებზე ხუმრობა ყველასთვის ახლობელია.", ["strike a chord"]],
+    ],
+    choose: [
+      ["Far ___ it from me to criticise, but the soup is cold.", "be", "is", "was", "Far be it from me მყარი გამოთქმაა კავშირებითი კილოს ფორმით: be."],
+      ["Come ___ may, the show will go on.", "what", "that", "which", "Come what may = „რაც არ უნდა მოხდეს“."],
+      ["Suffice it ___ that nobody laughed.", "to say", "saying", "say", "Suffice it to say = „საკმარისია ითქვას“."],
+      ["He wouldn't tell me directly, but he let the cat out of the ___ in the end.", "bag", "box", "house", "let the cat out of the bag = საიდუმლოს გაცემა. სიტყვის შეცვლა იდიომას არღვევს."],
+      ["We've been working since dawn. Let's call it a ___.", "day", "night's", "time", "call it a day = სამუშაოს დასრულება."],
+    ],
+    fill: [
+      ["Be that as it ___, we still need a venue.", ["may"], "როგორც არ უნდა იყოს, დარბაზი მაინც გვჭირდება.", "Be that as it may = „როგორც არ უნდა იყოს“."],
+      ["If ___ be, I'll tell the joke myself.", ["need"], "თუ საჭირო გახდა, ხუმრობას თავად მოვყვები.", "if need be = if necessary."],
+      ["She's not the best singer by any ___ of the imagination.", ["stretch"], "როგორც არ უნდა ვიფიქროთ, ის საუკეთესო მომღერალი არ არის.", "by any stretch of the imagination მყარი გამოთქმაა."],
+    ],
+    fix: [
+      ["It's raining cats and wolves.", "It's raining cats and dogs.", "იდიომის შემადგენლობა უცვლელია: cats and dogs."],
+      ["Relax, he was only pulling my foot.", "Relax, he was only pulling my leg.", "pull someone's leg = გახუმრება. იდიომაში სიტყვა არ იცვლება."],
+      ["God blesses you!", "God bless you!", "სურვილის ეს ფორმულა კავშირებით კილოშია: bless, -es დაბოლოების გარეშე."],
+    ],
+    pairs: [
+      say("Come what may, I will be there.", "რაც არ უნდა მოხდეს, იქ ვიქნები."),
+      say("The joke fell completely flat.", "ხუმრობამ საერთოდ არ გაჭრა."),
+      say("{Stop beating|Do not beat|Quit beating} {around|about} the bush.", "მიკიბ-მოკიბვას თავი დაანებე."),
+      say("He let the cat out of the bag.", "მან საიდუმლო გასცა."),
+      say("The idea never got off the ground.", "იდეა ადგილიდანაც ვერ დაიძრა."),
+      say("{Let's|We should|It is time to} call it a day.", "დღეისთვის საკმარისია, დავამთავროთ."),
+    ],
+    dialogue: {
+      lines: "Interviewer: Maya, you've been doing stand-up for twelve years. What makes a joke work?\nMaya: Betrayal. I lead you down a path, you think you know where we're going, and then I move the house.\nInterviewer: So it's all about surprise?\nMaya: Surprise, but fair surprise. When you look back, the clue has to have been there all along. Otherwise it's just noise.\nInterviewer: Can you give us an example?\nMaya: My grandfather died peacefully in his sleep. Not like the passengers on his bus.\nInterviewer: Oh, that's dreadful!\nMaya: And yet you laughed. That's an old one, and it still works, because the first sentence sets up a picture and the second one drives straight through it.\nInterviewer: Is there anything you won't joke about?\nMaya: It's less a matter of subject than of target. I'd rather mock the man with the microphone than the man who can't answer back.",
+      gaps: [
+        ["Interviewer: What makes a joke work?\nMaya: ___", "Betrayal. You think you know where we're going, and then I move the house.", "Twelve years of paying taxes.", "A large house with a garden path.", "მაია მეტაფორას იყენებს: მსმენელი ერთს ელის და სხვას იღებს."],
+        ["Interviewer: So it's all about surprise?\nMaya: ___", "Fair surprise. The clue has to have been there all along.", "No, a good joke is always predictable.", "Yes, the louder the better.", "მოულოდნელობა „სამართლიანი“ უნდა იყოს: მინიშნება თავიდანვე უნდა ჩანდეს."],
+        ["Interviewer: Is there anything you won't joke about?\nMaya: ___", "It's less a matter of subject than of target.", "Yes, I won't joke about microphones.", "Buses, because I never take one.", "less A than B: მთავარია არა თემა, არამედ ის, ვის დასცინი."],
+      ],
+    },
+    reading: {
+      text: "A minister resigns, and a columnist writes that he has 'crossed the Rubicon'. Another says that the project he leaves behind was always 'tilting at windmills', and a third calls his memoirs 'a Pandora's box'. None of them stops to explain. In a dozen words, a reader has been expected to know about Julius Caesar, Don Quixote and a Greek myth.\n\nAn allusion is a private handshake conducted in public. To those who recognise it, it is a compliment: we have read the same books, you and I. To those who do not, it can feel like a door closing softly. That is why allusions are at once so economical and so treacherous. Three words can carry the weight of an entire story, but only if the story has already been delivered to the reader's address.\n\nLearners often assume that they must therefore read the whole of Western literature before opening a newspaper. They need not. Most allusions have long since come loose from their sources and travel as ordinary vocabulary. Plenty of native speakers who talk of an 'Achilles heel' could not tell you what became of Achilles, and nobody holds it against them.\n\nThe real skill lies elsewhere, in sensing that a phrase is pointing at something. When a sentence about politics suddenly contains a river, a windmill or a wooden horse, the writer has probably not lost the thread. You are being invited to pick it up.",
+      questions: [
+        ["What does 'a private handshake conducted in public' mean here?", "An allusion is seen by all but understood only by some.", "Politicians greet each other in secret.", "Writers should avoid meeting their readers.", "ალუზია ყველას თვალწინაა, მაგრამ მხოლოდ მცოდნე ამოიცნობს."],
+        ["Under what condition can three words 'carry the weight of an entire story'?", "The reader must already know the story.", "The story must be a Greek myth.", "The writer must explain the source.", "only if the story has already been delivered to the reader's address."],
+        ["What point does the example of Achilles make?", "People use allusions without knowing their origin.", "Native speakers read more than learners do.", "Greek myths are no longer translated.", "გამოთქმა წყაროს მოსწყდა და ჩვეულებრივ ლექსიკად იქცა."],
+        ["What does the writer consider the most useful skill?", "noticing that a phrase refers to something", "memorising a list of myths", "avoiding unfamiliar newspapers", "The real skill lies in sensing that a phrase is pointing at something."],
+      ],
+    },
+    speak: { question: "Tell a short funny story. Build an expectation first and break it at the end.", ka: "მოყევი მოკლე სასაცილო ამბავი. ჯერ მოლოდინი შექმენი და ბოლოს დაარღვიე.", sample: "My uncle is the calmest man I know. When his boat began to sink on the lake, he didn't shout. He folded his newspaper, took off his shoes and told us that panic had never saved anyone. We were deeply impressed. Then he stepped over the side with enormous dignity, and stood there, up to his knees in water, for the rest of the afternoon, because he was too proud to walk back." },
+    write: { prompt: "Choose a Georgian proverb or idiom. Explain to an English reader what it says literally, what it really means and when people use it.", ka: "აირჩიე ქართული ანდაზა ან იდიომა. აუხსენი ინგლისურენოვან მკითხველს, რას ნიშნავს სიტყვასიტყვით, რა აზრი აქვს სინამდვილეში და როდის ამბობენ.", min: 120, sample: "Georgians say that a guest is a gift from God, and visitors tend to smile politely, as though they had read it on a fridge magnet. The words are simple enough. What a foreigner may miss is that the sentence describes an obligation rather than a feeling. A gift from God cannot be returned, exchanged or asked how long it intends to stay. My mother has quoted the proverb at midnight, with flour on her hands, to a family that had been on the point of going to bed. She was not being sentimental. She was issuing instructions. These days the phrase is also used with a wink. When a cousin turns up unannounced for the third weekend in a row, somebody will sigh, 'Well, a gift from God,' and put the kettle on. The irony does not cancel the rule. The cousin, after all, still gets the best chair." },
+  },
+  {
+    category: "business",
+    words: [
+      ["plaintiff", "მოსარჩელე", "noun", "ˈpleɪntɪf", "", "the person who brings a case to court", "The plaintiff is asking for full compensation.", "მოსარჩელე სრულ კომპენსაციას ითხოვს.", ["claimant"], ["defendant"]],
+      ["breach", "დარღვევა", "noun", "briːtʃ", "💔", "the act of breaking a law or an agreement", "Late delivery is a breach of contract.", "დაგვიანებული მიწოდება ხელშეკრულების დარღვევაა.", ["violation"], ["compliance"]],
+      ["verdict", "ვერდიქტი", "noun", "ˈvɜːrdɪkt", "👩‍⚖️", "the decision a jury reaches at the end of a trial", "The jury returned its verdict after nine hours.", "ნაფიცმა მსაჯულებმა ვერდიქტი ცხრა საათის შემდეგ გამოიტანეს.", ["ruling"]],
+      ["binding", "სავალდებულო ძალის მქონე", "adjective", "ˈbaɪndɪŋ", "", "that must legally be obeyed", "An oral agreement can be legally binding.", "ზეპირი შეთანხმებაც შეიძლება იურიდიულად სავალდებულო იყოს.", ["obligatory"], ["voluntary"]],
+      ["clause", "პუნქტი (ხელშეკრულებაში)", "noun", "klɔːz", "📄", "a separate part of a legal document", "The final clause limits our liability.", "ბოლო პუნქტი ჩვენს პასუხისმგებლობას ზღუდავს.", ["provision"]],
+      ["precedent", "პრეცედენტი", "noun", "ˈpresɪdənt", "🏛️", "an earlier decision that later cases follow", "The ruling set a precedent for similar cases.", "გადაწყვეტილებამ მსგავსი საქმეებისთვის პრეცედენტი შექმნა."],
+      ["null and void", "ბათილი", "adjective", "ˌnʌl ən ˈvɔɪd", "", "having no legal force", "The court declared the contract null and void.", "სასამართლომ ხელშეკრულება ბათილად ცნო.", ["invalid"], ["valid"]],
+      ["waive", "უფლებაზე უარის თქმა", "verb", "weɪv", "", "to choose not to use a right", "She agreed to waive her right to appeal.", "ის დათანხმდა, უარი ეთქვა გასაჩივრების უფლებაზე.", ["give up"], ["claim"]],
+    ],
+    choose: [
+      ["The parties ___ agree to the following terms.", "hereby", "whereas", "thereof", "hereby = „ამით“, „ამ დოკუმენტით“. დგას ზმნის წინ."],
+      ["___ the Seller owns the land, and the Buyer wishes to buy it, the parties agree as follows.", "Whereas", "Hereby", "Therein", "ხელშეკრულების შესავალში Whereas ნიშნავს „ვინაიდან“."],
+      ["The Tenant ___ pay the rent on the first day of each month.", "shall", "hereto", "whereof", "იურიდიულ ტექსტში shall ვალდებულებას აწესებს."],
+      ["This rule applies ___ any earlier agreement.", "notwithstanding", "although", "nevertheless", "notwithstanding + სახელი = „მიუხედავად“. although-ს წინადადება მოსდევს."],
+      ["The house and the contents ___ were sold.", "thereof", "whereby", "hereby", "the contents thereof = „მისი შიგთავსი“ (of the house)."],
+    ],
+    fill: [
+      ["The document attached ___ forms part of this agreement. (here + to)", ["hereto"], "თანდართული დოკუმენტი ამ ხელშეკრულების ნაწილია.", "hereto = „ამას“, „ამ დოკუმენტს“: attached hereto."],
+      ["They signed a deal ___ each side keeps half the profit. (where + by)", ["whereby"], "მათ მოაწერეს ხელი გარიგებას, რომლითაც თითოეული მხარე მოგების ნახევარს ინარჩუნებს.", "whereby = by which, „რომლის მიხედვითაც“."],
+      ["If any clause is held ___ be invalid, the rest remains in force.", ["to"], "თუ რომელიმე პუნქტი ბათილად იქნა ცნობილი, დანარჩენი ძალაში რჩება.", "is held to be = სასამართლომ მიიჩნია, რომ არის."],
+    ],
+    fix: [
+      ["The court found the defendant guilty from fraud.", "The court found the defendant guilty of fraud.", "guilty-ს of სჭირდება: guilty of fraud."],
+      ["The parties hereby agrees to end the contract.", "The parties hereby agree to end the contract.", "ქვემდებარე the parties მრავლობითია, hereby ზმნის ფორმას არ ცვლის: agree."],
+      ["This agreement is bound on both parties.", "This agreement is binding on both parties.", "შეთანხმება არის binding on (სავალდებულოა მხარეებისთვის). bound მხარეებზე ითქმის: the parties are bound by it."],
+    ],
+    pairs: [
+      say("The tenant shall not sublet the property.", "დამქირავებელს ეკრძალება ქონების ქვექირავნობით გაცემა."),
+      say("The contract was declared null and void.", "ხელშეკრულება ბათილად გამოცხადდა."),
+      say("Ignorance of the law is {no excuse|not an excuse}.", "კანონის არცოდნა გამართლება არ არის."),
+      say("The {decision|ruling|verdict} sets a dangerous precedent.", "ეს გადაწყვეტილება საშიშ პრეცედენტს ქმნის."),
+      say("The burden of proof lies with the plaintiff.", "მტკიცების ტვირთი მოსარჩელეს ეკისრება."),
+      say("{Both parties|The two parties|Both sides} are bound by {this|the} agreement.", "ორივე მხარე შეზღუდულია ამ შეთანხმებით."),
+    ],
+    dialogue: {
+      lines: "Judge: Ms Dolidze, your client signed the contract. Why should the court release him from it?\nSalome: Because, my lord, what he signed was not what he had been shown. The clause on penalties was added after the final meeting.\nJudge: He had the document for three days. Is it your case that he did not read it?\nSalome: It is our case that he was told nothing had changed. He relied on that assurance, as any reasonable person would.\nJudge: And where is the evidence of that assurance?\nSalome: In an email sent on the fourth of May. I quote: 'Same text as before, just needs your signature.'\nJudge: That does seem rather plain. Even so, does careless wording amount to misrepresentation?\nSalome: Not on its own. But the sender had inserted the new clause himself, an hour earlier.\nJudge: I see. Then I shall want to hear from the sender.",
+      gaps: [
+        ["Judge: Why should the court release him from the contract?\nSalome: ___", "Because what he signed was not what he had been shown.", "Because he cannot stand meetings.", "Because he wrote the penalties himself.", "მთავარი არგუმენტი: ხელმოწერილი ტექსტი განსხვავდებოდა ნაჩვენებისგან."],
+        ["Judge: Is it your case that he did not read it?\nSalome: ___", "It is our case that he was told nothing had changed.", "Yes, my case is under the table.", "No, he read it aloud in court.", "ადვოკატი პირდაპირ პასუხს სხვა ფორმულირებით ცვლის. აქ case ნიშნავს პოზიციას საქმეში."],
+        ["Judge: Does careless wording amount to misrepresentation?\nSalome: ___", "Not on its own. But the sender had inserted the new clause himself.", "Yes, careless people should be punished.", "The amount was four thousand pounds.", "amount to = „უტოლდება“. ადვოკატი ნაწილობრივ თმობს და გადამწყვეტ ფაქტს ამატებს."],
+      ],
+    },
+    reading: {
+      text: "The facts are not in dispute. In March the claimant, who restores antique pianos, agreed to repair an instrument belonging to the defendant for a fixed price of four thousand pounds. The contract provided that the work should be completed 'by 1 June, time being of the essence'. The piano was returned on 3 June, in excellent condition. The defendant, whose daughter's wedding had taken place on 2 June, refused to pay anything at all.\n\nThe claimant submits that a delay of two days is trivial, and in an ordinary case I should be inclined to agree. The law does not concern itself with trifles. But the parties did not leave the matter to the law; they chose their own words. Where a contract states that time is of the essence, punctuality ceases to be a courtesy and becomes a condition.\n\nIt does not follow that the defendant may keep a restored piano for nothing. She accepted the instrument, has played it since, and admits that its value has risen considerably. To allow her to retain that benefit without payment would be to enrich her unjustly.\n\nI therefore hold that the claimant is not entitled to the contract price. He is, however, entitled to a reasonable sum for the benefit the defendant has received, which I assess at two thousand five hundred pounds.",
+      questions: [
+        ["Why did the two-day delay matter legally?", "The contract had made punctuality a condition.", "The piano was damaged by the delay.", "The law treats every delay as serious.", "time being of the essence: ვადა ხელშეკრულების არსებითი პირობა გახდა."],
+        ["What would the judge have thought of the delay in an ordinary case?", "that it was too small to matter", "that it justified refusing payment", "that it should be punished more severely", "The law does not concern itself with trifles, I should be inclined to agree."],
+        ["What is the basis for ordering the defendant to pay?", "She would otherwise be unfairly enriched.", "She had promised to pay in June.", "Her daughter used the piano at the wedding.", "to retain that benefit without payment would be to enrich her unjustly."],
+        ["What was the outcome?", "The claimant received part of what he had asked for.", "The claimant lost everything.", "The defendant returned the piano.", "სრული ფასი არა, მაგრამ გონივრული თანხა მიიღო: 2500 ფუნტი 4000-დან."],
+      ],
+    },
+    speak: { question: "Should contracts be written so that anyone can understand them? What might be lost?", ka: "უნდა იწერებოდეს თუ არა ხელშეკრულება ყველასთვის გასაგებად? რა შეიძლება დაიკარგოს?", sample: "On the whole, yes. People are bound by what they sign, and it seems perverse to hold them to words that only a specialist can decode. That said, legal phrases are not always there to intimidate us. An expression such as 'time is of the essence' has been tested in court for generations, so lawyers know exactly how a judge will read it. A fresh, friendly sentence carries no such guarantee. My compromise would be a precise contract with a plain summary on the first page." },
+    write: { prompt: "Rewrite this clause in plain English and explain what it means for a tenant: 'The Tenant shall not, without the prior written consent of the Landlord, which consent shall not be unreasonably withheld, make any alteration to the Premises.'", ka: "გადაწერე ეს პუნქტი მარტივი ინგლისურით და ახსენი, რას ნიშნავს ის დამქირავებლისთვის.", min: 90, sample: "In plain English: you must ask the landlord in writing, and get a written yes, before you change anything in the flat. The landlord cannot say no without a good reason. In practice, this means that a conversation on the stairs is not enough. If you want to paint a wall, move a door or fit new lights, send an email and wait for an answer before you buy the paint. The second half of the clause protects you. A landlord who refuses must be able to explain why, for example because the wall is holding up the roof. 'I don't like yellow' may not be sufficient. If you go ahead without permission, you could have to pay to put everything back as it was, even if the flat looks better than before." },
+  },
+  {
+    category: "business",
+    words: [
+      ["leverage", "ბერკეტის გამოყენება", "verb", "ˈlevərɪdʒ", "", "to use something you already have to gain an advantage", "We can leverage our brand to enter new markets.", "ახალ ბაზრებზე შესასვლელად შეგვიძლია ჩვენი ბრენდი გამოვიყენოთ.", ["exploit"]],
+      ["divest", "აქტივის გაყიდვა", "verb", "daɪˈvest", "", "to sell a part of a business", "The group plans to divest its hotel business.", "ჯგუფი სასტუმროების ბიზნესის გაყიდვას გეგმავს.", ["sell off"], ["acquire"]],
+      ["takeover", "კომპანიის შთანთქმა", "noun", "ˈteɪkoʊvər", "🦈", "the act of getting control of a company", "The board rejected the hostile takeover.", "საბჭომ მტრული შთანთქმა უარყო.", ["acquisition"]],
+      ["shareholder", "აქციონერი", "noun", "ˈʃerhoʊldər", "🧾", "a person who owns part of a company", "Every shareholder may vote at the annual meeting.", "ყოველწლიურ კრებაზე ხმის მიცემა ყველა აქციონერს შეუძლია.", ["investor"]],
+      ["contingency", "გაუთვალისწინებელი შემთხვევა", "noun", "kənˈtɪndʒənsi", "☂️", "something that might happen and must be planned for", "The budget includes ten percent for any contingency.", "ბიუჯეტში ათი პროცენტი გაუთვალისწინებელი შემთხვევისთვისაა.", ["eventuality"]],
+      ["scrutiny", "დეტალური შემოწმება", "noun", "ˈskruːtəni", "🔎", "careful and critical examination", "The deal came under public scrutiny.", "გარიგება საზოგადოების ყურადღების ქვეშ მოექცა.", ["examination"]],
+      ["headwind", "ხელისშემშლელი ფაქტორი", "noun", "ˈhedwɪnd", "", "a condition that slows progress", "A strong currency is a headwind for exporters.", "ძლიერი ვალუტა ექსპორტიორებს ხელს უშლის.", ["obstacle"], ["tailwind"]],
+      ["untenable", "გაუმართლებელი, შეუნარჩუნებელი", "adjective", "ʌnˈtenəbl", "", "impossible to defend or continue", "After the scandal his position became untenable.", "სკანდალის შემდეგ თანამდებობაზე დარჩენა შეუძლებელი გახდა.", ["indefensible"], ["justifiable"]],
+    ],
+    choose: [
+      ["'The failure of management to act' means that managers ___.", "did not act", "failed the exam", "acted badly", "სახელი failure ზმნას მალავს: management failed to act, ანუ არ იმოქმედა."],
+      ["The proposal ___ by the consultants last month was rejected.", "submitted", "was submitted", "submitting", "submitted by... შემოკლებული განსაზღვრებაა (which was submitted). მთავარი ზმნა was rejected-ია."],
+      ["Which is the main verb? 'The decision announced in June to close plants operating at a loss caused uproar.'", "caused", "announced", "operating", "The decision ... caused uproar. announced, to close და operating სახელს აზუსტებს."],
+      ["Had costs risen further, the company ___ the plant.", "would have closed", "will close", "had closed", "Had costs risen = If costs had risen. მეორე ნაწილში საჭიროა would have closed."],
+      ["'A reduction in headcount was effected' is best rewritten as:", "We cut jobs.", "We counted our employees.", "The staff had an effect.", "დატვირთული ფრაზის მიღმა მარტივი აზრია: თანამშრომლები გაათავისუფლეს."],
+    ],
+    fill: [
+      ["The ___ of the factory cost two hundred jobs. (close)", ["closure", "closing"], "ქარხნის დახურვამ ორასი სამუშაო ადგილი იმსხვერპლა.", "ნომინალიზაცია: ზმნა close იქცევა სახელად closure."],
+      ["___ failed twice, the board adopted a new strategy. (have)", ["Having"], "ორჯერ წარუმატებლობის შემდეგ საბჭომ ახალი სტრატეგია მიიღო.", "Having failed = After it had failed."],
+      ["Investors demanded that the chairman ___ immediately. (resign)", ["resign", "should resign"], "ინვესტორებმა მოითხოვეს, რომ თავმჯდომარე დაუყოვნებლივ გადამდგარიყო.", "demand that-ის შემდეგ კავშირებითი კილოა: resign, -s დაბოლოების გარეშე."],
+    ],
+    fix: [
+      ["Having reviewed the figures, the strategy was changed by the board.", "Having reviewed the figures, the board changed the strategy.", "ციფრები საბჭომ განიხილა და არა სტრატეგიამ, ამიტომ ქვემდებარე the board უნდა იყოს.", ["Having reviewed the figures, the board has changed the strategy.", "After the board had reviewed the figures, the strategy was changed."]],
+      ["The risks facing the company is considerable.", "The risks facing the company are considerable.", "ქვემდებარეა risks (მრავლობითი), ამიტომ are."],
+      ["The board recommended that he resigns.", "The board recommended that he resign.", "recommend that-ის შემდეგ კავშირებითი კილოა: resign.", ["The board recommended that he should resign."]],
+    ],
+    pairs: [
+      say("Had we acted sooner, we would have saved the brand.", "უფრო ადრე რომ გვემოქმედა, ბრენდს გადავარჩენდით."),
+      say("The board voted unanimously against the merger.", "საბჭომ შერწყმის წინააღმდეგ ერთხმად მისცა ხმა."),
+      say("We {must|have to|need to} plan for the worst.", "უარესისთვის უნდა მოვემზადოთ."),
+      say("His position {is|has become} untenable.", "მისი პოზიცია შეუნარჩუნებელია."),
+      say("Growth at any price is not a strategy.", "ზრდა ნებისმიერ ფასად სტრატეგია არ არის."),
+      say("There is a clear conflict of interest.", "აშკარა ინტერესთა კონფლიქტია."),
+    ],
+    dialogue: {
+      lines: "Kate: Before we vote on the supplier, may I ask who recommended them?\nMartin: I did. They came in four percent below everyone else.\nKate: And am I right in thinking that your brother sits on their board?\nMartin: He does, and it's hardly a secret. I've mentioned it to several of you over lunch.\nKate: Over lunch, perhaps. It isn't in the minutes.\nMartin: With respect, Kate, the numbers speak for themselves.\nKate: They may well do. My concern is not whether it's a good deal but whether we could defend it if a journalist rang tomorrow.\nMartin: So you're accusing me of something?\nKate: Not at all. I'm suggesting that you leave the room while we discuss it, precisely so that nobody can.\nMartin: And if you decide against them?\nKate: Then we'll have paid four percent for our reputation. I'd call that a bargain.",
+      gaps: [
+        ["Kate: Am I right in thinking that your brother sits on their board?\nMartin: ___", "He does, and it's hardly a secret.", "No, he prefers to stand.", "Yes, they came in early.", "sit on the board = საბჭოს წევრობა. მარტინი აღიარებს, მაგრამ თავს იმართლებს."],
+        ["Martin: With respect, the numbers speak for themselves.\nKate: ___", "They may well do. My concern is whether we could defend the deal.", "I can't hear them speaking.", "Then please repeat the numbers more loudly.", "ქეითი თმობს (may well do) და საკითხს სხვა კუთხით აყენებს."],
+        ["Martin: So you're accusing me of something?\nKate: ___", "Not at all. I'm suggesting that you leave the room so that nobody can.", "Yes, you stole four percent.", "I accuse the journalist.", "ინტერესთა კონფლიქტისას ოთახიდან გასვლა თავად მარტინსაც იცავს."],
+      ],
+    },
+    reading: {
+      text: "Dear shareholders,\n\nThis has been a year of transition. While reported revenue rose by six percent, underlying trading reflected the challenging conditions experienced across the sector. The increase was supported by the disposal of our northern warehouses, which allowed the group to sharpen its focus on core activities.\n\nWe continue to enjoy a close relationship with our largest customer, whose contribution to group sales grew to forty-one percent. Discussions about the renewal of that contract, which expires in April, are progressing constructively.\n\nOur debt position remains comfortable. The group obtained the agreement of its lenders to a temporary relaxation of certain conditions, and we are grateful for their continued confidence. In light of the opportunities ahead, the board considered it prudent not to recommend a dividend.\n\nFinally, we thank our finance director, who has decided to leave after eleven months in order to pursue other interests. The search for a successor is well advanced.\n\nWe face the future with cautious optimism.",
+      questions: [
+        ["What probably explains the six percent rise in revenue?", "The company sold some of its property.", "Its products became more popular.", "It found many new customers.", "The increase was supported by the disposal of our northern warehouses: ზრდა საწყობების გაყიდვამ გამოიწვია."],
+        ["What risk does the second paragraph reveal?", "The group depends heavily on one customer who may leave.", "The group has too many small customers.", "The customer has refused to pay.", "გაყიდვების 41% ერთ მყიდველზე მოდის და მისი ხელშეკრულება აპრილში იწურება."],
+        ["What does 'a temporary relaxation of certain conditions' suggest?", "The group could not meet the terms of its loans.", "The banks offered a prize for good results.", "The staff were given shorter hours.", "ბანკებს პირობების შერბილება სთხოვეს, რადგან მათი შესრულება ვერ მოხერხდა."],
+        ["Why might the news about the finance director worry a careful reader?", "A departure after eleven months may point to deeper problems.", "The director was close to retirement.", "The new director has already been appointed.", "ფინანსური დირექტორის სწრაფი წასვლა სხვა ნიშნებთან ერთად საგანგაშოა."],
+      ],
+    },
+    speak: { question: "A profitable company asks you whether to expand abroad. What would you want to know before you answered?", ka: "მომგებიანი კომპანია გეკითხება, გაფართოვდეს თუ არა საზღვარგარეთ. რისი ცოდნა დაგჭირდებოდა პასუხამდე?", sample: "First I would ask what problem the expansion is meant to solve. Companies often go abroad because growth at home has stalled, and that is a reason to look harder at home. Then I would want to know what they could actually leverage: a brand means nothing where nobody has heard of it. Finally, I would ask what would make them withdraw. If the board cannot name the point at which it would admit defeat, it is not making a strategy, it is making a wish." },
+    write: { prompt: "Write an executive summary for the board of a hotel chain that is losing guests to private apartments. State the problem, two options, your recommendation and the main risk.", ka: "დაწერე მოკლე შინაარსი სასტუმროების ქსელის დირექტორთა საბჭოსთვის, რომელსაც სტუმრები კერძო ბინებში გადაუდიან. მიუთითე პრობლემა, ორი გზა, შენი რეკომენდაცია და მთავარი რისკი.", min: 130, sample: "Problem. Over the past three years the number of our guests who stay longer than four nights has fallen by a third. Interviews suggest that these guests are moving to private apartments, chiefly for space and kitchens. Short stays are stable. Options. We could compete on price, which would protect occupancy but reduce margins in every hotel, including those that are full. Alternatively, we could convert one floor in each of our six largest hotels into small apartments with hotel service. Recommendation. We recommend the second option, beginning with two hotels in Tbilisi and Batumi. It answers the reason guests give for leaving, and it can be reversed if it fails. Main risk. Conversion would close forty rooms during the spring. If work overran into July, we would lose our most profitable weeks. We therefore propose a fixed completion date with penalties for the contractor, and we ask the board to approve the pilot budget only. Results would be reported in November, before any further commitment is made." },
+  },
+  {
+    category: "education",
+    words: [
+      ["empirical", "ემპირიული", "adjective", "ɪmˈpɪrɪkl", "", "based on observation or experiment, not theory", "There is no empirical evidence for this claim.", "ამ მტკიცებას ემპირიული საფუძველი არ აქვს.", ["observed"], ["theoretical"]],
+      ["placebo", "პლაცებო", "noun", "pləˈsiːboʊ", "💊", "a treatment with no active substance, used for comparison", "Half of the patients were given a placebo.", "პაციენტების ნახევარს პლაცებო მისცეს."],
+      ["replicate", "შედეგის გამეორება", "verb", "ˈreplɪkeɪt", "🔁", "to repeat a study in order to check its result", "Three laboratories tried to replicate the experiment.", "სამი ლაბორატორია ექსპერიმენტის გამეორებას შეეცადა.", ["reproduce"]],
+      ["spurious", "ყალბი, მოჩვენებითი", "adjective", "ˈspjʊriəs", "", "seeming true but actually false", "Ice cream sales and drownings show a spurious link.", "ნაყინის გაყიდვასა და დახრჩობის შემთხვევებს შორის კავშირი მოჩვენებითია.", ["false"], ["genuine"]],
+      ["caveat", "დათქმა", "noun", "ˈkæviæt", "", "a warning that limits what has just been said", "The results are promising, with one important caveat.", "შედეგები იმედისმომცემია, ერთი მნიშვნელოვანი დათქმით.", ["proviso"]],
+      ["outlier", "გამონაკლისი მონაცემი", "noun", "ˈaʊtlaɪər", "📍", "a result that lies far from all the others", "A single outlier can distort the average.", "ერთმა გამონაკლისმა მონაცემმა შეიძლება საშუალო დაამახინჯოს."],
+      ["inference", "დასკვნა (მონაცემებიდან)", "noun", "ˈɪnfərəns", "🕵️", "a conclusion that you draw from evidence", "That is an inference, not an observation.", "ეს დასკვნაა და არა დაკვირვება.", ["deduction"]],
+      ["robust", "მყარი, სანდო", "adjective", "roʊˈbʌst", "", "strong enough to survive testing", "The finding proved robust across twelve countries.", "შედეგი თორმეტივე ქვეყანაში მყარი აღმოჩნდა.", ["solid"], ["fragile"]],
+    ],
+    choose: [
+      ["Which sentence makes the weakest claim?", "The drug may reduce pain.", "The drug reduces pain.", "The drug is bound to reduce pain.", "may მხოლოდ შესაძლებლობას გამოხატავს."],
+      ["The results ___ that sleep improves memory, but they do not prove it.", "suggest", "establish", "confirm", "suggest ფრთხილი ზმნაა. establish და confirm მტკიცებას ნიშნავს და but-ის შემდგომ ნაწილს ეწინააღმდეგება."],
+      ["The effect is ___ to be due to chance: the probability is one in ten thousand.", "unlikely", "bound", "liable", "ასეთი მცირე ალბათობა ნიშნავს, რომ შემთხვევითობა ნაკლებად სავარაუდოა."],
+      ["The theory ___ well turn out to be correct.", "may", "will", "must", "may well = „სავსებით შესაძლებელია“."],
+      ["The substance ___ to have been discovered twice, though records are incomplete.", "appears", "is appeared", "appearing", "appears to have been discovered: ფრთხილი განცხადება წარსულზე. appear ვნებითში არ დგას."],
+    ],
+    fill: [
+      ["The glacier is thought to ___ melted within a decade. (have)", ["have"], "მიიჩნევა, რომ მყინვარი ათწლეულში დადნა.", "is thought to have + მესამე ფორმა: ვარაუდი წარსულზე."],
+      ["In all ___, the two species share an ancestor. (probable)", ["probability"], "დიდი ალბათობით, ამ ორ სახეობას საერთო წინაპარი ჰყავს.", "in all probability მყარი გამოთქმაა."],
+      ["There is little ___ that the climate is changing. (doubt)", ["doubt"], "თითქმის ეჭვი არ არის, რომ კლიმატი იცვლება.", "There is little doubt that ... მაღალ დარწმუნებას გამოხატავს."],
+    ],
+    fix: [
+      ["The data proves that coffee might definitely cause headaches.", "The data suggests that coffee might cause headaches.", "prove და definitely ეწინააღმდეგება might-ს. ფრთხილ დასკვნას suggest შეეფერება.", ["The data suggest that coffee might cause headaches.", "The data suggests that coffee may cause headaches."]],
+      ["The sample is believed to be collected in 1998.", "The sample is believed to have been collected in 1998.", "წარსულ მოქმედებაზე საჭიროა to have been collected."],
+      ["It is unlikely that the result to be an accident.", "It is unlikely that the result is an accident.", "that-ის შემდეგ სრული წინადადებაა: the result is."],
+    ],
+    pairs: [
+      say("Correlation does not imply causation.", "კორელაცია მიზეზობრიობას არ ნიშნავს."),
+      say("The results should be treated with caution.", "შედეგებს სიფრთხილით უნდა მოვეკიდოთ."),
+      say("The {findings|results} {may|might|could} well be wrong.", "სავსებით შესაძლებელია, რომ შედეგები მცდარი იყოს."),
+      say("The experiment has yet to be {replicated|repeated}.", "ექსპერიმენტი ჯერ არავის გაუმეორებია."),
+      say("The sample was far too small.", "შერჩევა მეტისმეტად მცირე იყო."),
+      say("{There is|We have|There's} no evidence to support {this|the|that} claim.", "ამ მტკიცების დამადასტურებელი მტკიცებულება არ არსებობს."),
+    ],
+    dialogue: {
+      lines: "Speaker: Thank you. I would like to begin with the most important slide of my career. As you can see, it is blank.\nSpeaker: For six years my team looked for an effect that everyone was certain existed. We found nothing. Three journals turned the paper down, and one reviewer kindly asked whether we had tried harder.\nSpeaker: Now, absence of evidence is not always evidence of absence. If you glance at the ocean once and see no whales, you have learned very little. But if you have searched every square mile for six years, the empty ocean is itself a discovery.\nSpeaker: The trouble is that nobody publishes empty oceans. So other teams set sail for the same whales, at the public's expense, never knowing that we had been there before them.\nAnna: Are you suggesting that journals should publish failures?\nSpeaker: I'm suggesting that they stop calling them failures.",
+      gaps: [
+        ["Speaker: Three journals turned the paper down, and one reviewer ___", "kindly asked whether we had tried harder.", "offered us a prize for the discovery.", "sent us a photograph of a whale.", "kindly აქ ირონიულია: რეცენზენტს ეგონა, რომ მკვლევრებმა ცუდად იმუშავეს."],
+        ["Speaker: If you have searched every square mile for six years, ___", "the empty ocean is itself a discovery.", "you should buy a faster ship.", "you have learned very little.", "ხანგრძლივი და სრული ძიების შემდეგ არარსებობაც შედეგია."],
+        ["Anna: Are you suggesting that journals should publish failures?\nSpeaker: ___", "I'm suggesting that they stop calling them failures.", "No, journals should publish fewer papers.", "Yes, I failed to read them.", "მომხსენებელი კითხვის წანამძღვარს ცვლის: უარყოფითი შედეგი მარცხი არ არის."],
+      ],
+    },
+    reading: {
+      text: "Reviewer 2: Comments to the authors\n\nThe manuscript addresses a question of real interest: does learning a second language in childhood protect against memory loss in old age? It is clearly written, and the authors deserve credit for sharing their data openly. I have, however, three concerns, the first of which is serious.\n\nFirst, the bilingual participants differ from the others in more than their languages. As Table 1 shows, they had on average four more years of schooling. Education is known to delay memory loss. Until the authors separate the two, it is impossible to say which of them is doing the protecting.\n\nSecond, the sample was recruited through a choir and a chess club. People who sing and play chess at eighty are hardly typical of people at eighty.\n\nThird, the title announces that languages 'prevent' memory loss. Nothing in the study licenses that verb. The authors have observed an association, at one moment, in sixty-two people.\n\nNone of this makes the hypothesis wrong. Indeed, I should be delighted to see it confirmed. But a finding we would all like to be true is precisely the kind that needs the coldest reading. I recommend major revision.",
+      questions: [
+        ["Why does the reviewer consider the first concern serious?", "Education could explain the result as well as language could.", "Table 1 contains mistakes in arithmetic.", "The bilingual group was too old.", "ორენოვან მონაწილეებს მეტი განათლება ჰქონდათ და გაურკვეველია, რომელი ფაქტორი იცავს."],
+        ["What is wrong with recruiting from a choir and a chess club?", "Such people may be unusually active for their age.", "Singers and chess players dislike each other.", "They are likely to speak only one language.", "are hardly typical of people at eighty: შერჩევა არ არის წარმომადგენლობითი."],
+        ["What does the reviewer mean by 'Nothing in the study licenses that verb'?", "The evidence does not justify saying 'prevent'.", "The authors need a licence to publish.", "The verb is grammatically incorrect.", "დაკვირვება მხოლოდ კავშირს აჩვენებს და არა მიზეზს."],
+        ["What is the reviewer's attitude to the hypothesis itself?", "hopeful but determined to stay critical", "convinced that it is false", "indifferent to whether it is true", "I should be delighted to see it confirmed, but it needs the coldest reading."],
+      ],
+    },
+    speak: { question: "Explain a scientific idea to someone who left school at fourteen. Do not simplify it so much that it becomes false.", ka: "აუხსენი მეცნიერული იდეა ადამიანს, რომელმაც სკოლა თოთხმეტი წლისამ დატოვა. ნუ გაამარტივებ იმდენად, რომ მცდარი გახდეს.", sample: "Imagine that you toss a coin ten times and get seven heads. Would you call the coin unfair? Probably not, because luck can easily do that. Now imagine seven hundred heads out of a thousand. Luck could still do it in theory, but you would be a fool to bet on it. That is really all scientists mean when they say that a result is significant. They don't mean that it is important, and they don't mean that it is proved. They mean that luck alone would be a poor explanation." },
+    write: { prompt: "Explain why the sky is blue for a general reader. Use one comparison, avoid jargon and mention one common misunderstanding.", ka: "ახსენი ფართო მკითხველისთვის, რატომ არის ცა ლურჯი. გამოიყენე ერთი შედარება, მოერიდე ჟარგონს და ახსენე ერთი გავრცელებული შეცდომა.", min: 120, sample: "Sunlight looks white, but it is a crowd of colours travelling together. When the crowd reaches the air, it meets countless tiny molecules, and not every colour gets past them equally well. Picture a wave rolling towards a row of thin posts. A long, lazy wave passes as if the posts were not there, while small ripples bounce off in all directions. Red light behaves like the long wave; blue light behaves like the ripples. So the blue is thrown all over the sky, and wherever you look, some of it falls into your eyes. Many people believe that the sky is blue because it reflects the sea. It is a charming idea, but the sky is just as blue above a desert. If anything, it is the other way round, since part of the sea's colour is borrowed from the sky. In the evening the light has further to travel through the air. By the time it reaches us, most of the blue has been scattered away, and what is left is the red of the sunset." },
+  },
+  {
+    category: "communication",
+    words: [
+      ["cadence", "კადენცია, რიტმული ჟღერადობა", "noun", "ˈkeɪdns", "🎵", "the way a voice or a line rises and falls", "The cadence of her voice sent the child to sleep.", "მისი ხმის რიტმმა ბავშვი დააძინა.", ["rhythm"]],
+      ["alliteration", "ალიტერაცია", "noun", "əˌlɪtəˈreɪʃn", "", "the repetition of the same first sound in nearby words", "'Wild winds of winter' is an example of alliteration.", "'Wild winds of winter' ალიტერაციის მაგალითია."],
+      ["stanza", "სტროფი", "noun", "ˈstænzə", "📜", "a group of lines that forms a unit in a poem", "Each stanza ends with the same question.", "თითოეული სტროფი ერთი და იმავე კითხვით მთავრდება.", ["verse"]],
+      ["evocative", "შთამბეჭდავი, მოგონების აღმძვრელი", "adjective", "ɪˈvɑːkətɪv", "", "bringing strong images or feelings to mind", "The smell of rain is powerfully evocative.", "წვიმის სუნი ძლიერ მოგონებებს აღძრავს.", ["suggestive"]],
+      ["lament", "გოდება", "noun", "ləˈment", "😢", "a song or poem that expresses grief", "The poem is a lament for a lost village.", "ლექსი დაკარგული სოფლის გოდებაა.", ["elegy"]],
+      ["refrain", "რეფრენი, მისამღერი", "noun", "rɪˈfreɪn", "🔂", "a line that returns throughout a song or poem", "The audience joined in every time the refrain came round.", "მსმენელი ყოველ მისამღერზე ჰყვებოდა.", ["chorus"]],
+      ["rendering", "თარგმანი, ინტერპრეტაცია", "noun", "ˈrendərɪŋ", "", "a particular translation or performance of a work", "Her rendering keeps the rhyme but loses the humour.", "მისი თარგმანი რითმას ინარჩუნებს, მაგრამ იუმორს კარგავს.", ["version"]],
+      ["archaic", "არქაული", "adjective", "ɑːrˈkeɪɪk", "", "very old and no longer in everyday use", "The archaic word 'thou' gives the line a solemn tone.", "არქაული სიტყვა thou სტრიქონს საზეიმო ტონს სძენს.", ["obsolete"], ["modern"]],
+    ],
+    choose: [
+      ["Down ___ the rain, and the square emptied in seconds.", "came", "did come", "it came", "მიმართულების ზმნიზედა წინ დგას და ზმნა უშუალოდ მოსდევს: Down came the rain. did საჭირო არ არის."],
+      ["Gone ___ the days when poets were celebrities.", "are", "have", "is", "Gone are the days: ქვემდებარე the days მრავლობითია და წინადადების ბოლოშია."],
+      ["Rarely ___ so short a poem caused such an uproar.", "has", "it has", "did", "უარყოფითი აზრის ზმნიზედა ინვერსიას იწვევს. caused აქ მესამე ფორმაა, ამიტომ has."],
+      ["On the desk ___ a single unopened letter.", "lay", "did lie", "it lay", "ადგილის გარემოების შემდეგ ზმნა ქვემდებარეს უსწრებს: On the desk lay a letter."],
+      ["So softly ___ that we had to hold our breath.", "did he read", "he read", "read did he", "So + ზმნიზედა წინადადების თავში ინვერსიას ითხოვს: So softly did he read."],
+    ],
+    fill: [
+      ["Never again ___ she write in rhyme.", ["would", "did", "will"], "მას შემდეგ რითმით აღარასდროს დაუწერია.", "Never again წინ გატანილია, ამიტომ დამხმარე ზმნა ქვემდებარეს უსწრებს."],
+      ["Beautiful ___ the melody is, the words matter more.", ["as", "though"], "რაც არ უნდა ლამაზი იყოს მელოდია, სიტყვები უფრო მნიშვნელოვანია.", "ზედსართავი + as + ქვემდებარე: „რაც არ უნდა“."],
+      ["Such ___ the power of the poem that nobody spoke.", ["was"], "ლექსის ძალა ისეთი იყო, რომ კრინტი არავის დაუძრავს.", "Such was ... that: საგანგებო სიტყვათა რიგი ხაზგასმისთვის."],
+    ],
+    fix: [
+      ["Never I have heard such silence.", "Never have I heard such silence.", "წინ გატანილი Never ინვერსიას ითხოვს: have I heard."],
+      ["Here the moment comes we have been waiting for.", "Here comes the moment we have been waiting for.", "Here-ის შემდეგ ზმნა არსებით სახელს უსწრებს: Here comes the moment."],
+      ["Not a word he said about the poem.", "Not a word did he say about the poem.", "Not a word წინადადების თავში ინვერსიას იწვევს: did he say."],
+    ],
+    pairs: [
+      say("Never have I heard a voice so sad.", "არასდროს მომისმენია ასეთი სევდიანი ხმა."),
+      say("Gone are the days of long letters.", "წავიდა გრძელი წერილების დრო."),
+      say("{Every|Each} translation is a compromise.", "ყოველი თარგმანი კომპრომისია."),
+      say("The poem loses its music in translation.", "თარგმანში ლექსი თავის მუსიკას კარგავს."),
+      say("Read it aloud, and the meaning changes.", "ხმამაღლა წაიკითხე და აზრი შეიცვლება."),
+      say("The silence between the {lines|verses} matters {too|as well}.", "სტრიქონებს შორის დუმილიც მნიშვნელოვანია."),
+    ],
+    dialogue: {
+      lines: "Interviewer: You've recorded the same poem twice, thirty years apart. May I play the last line of the first version?\nMari: Please don't. I was twenty-six and terribly pleased with myself.\nInterviewer: You read it as a triumph. 'I am still here.' With the weight on 'am'.\nMari: Yes, as if someone had been arguing with me. In the new recording, I lean on 'still'.\nInterviewer: And suddenly it's about time.\nMari: Exactly. Same four words. At twenty-six I was announcing something. At fifty-six I'm rather surprised.\nInterviewer: Could you have put the stress on 'here'?\nMari: You could, and then it becomes a poem about everyone who left. I may save that one for when I'm eighty.",
+      gaps: [
+        ["Interviewer: May I play the last line of the first version?\nMari: ___", "Please don't. I was terribly pleased with myself.", "Yes, I play the violin.", "It was the last poem I ever read.", "მარი ახალგაზრდობის ჩანაწერს თვითირონიით იხსენებს."],
+        ["Interviewer: In the first version the weight falls on 'am'.\nMari: ___", "Yes, as if someone had been arguing with me.", "Yes, I have lost a little weight.", "No, I had never recorded it before.", "I AM still here კამათს ჰგავს: თითქოს ვიღაც საპირისპიროს ამტკიცებდა."],
+        ["Interviewer: Could you have put the stress on 'here'?\nMari: ___", "You could, and then it becomes a poem about everyone who left.", "No, because I was under a lot of stress.", "Yes, I left it here yesterday.", "here-ზე მახვილი ადგილს გამოყოფს: მე აქ დავრჩი, სხვები წავიდნენ."],
+      ],
+    },
+    reading: {
+      text: "Every Georgian can sing the opening of Akaki Tsereteli's 'Suliko', in which a speaker searches for a lover's grave and cannot find it. Here are two English versions of those four lines.\n\nVersion A\nI was looking for my sweetheart's grave,\nI could not find it, for it was lost.\nWith a tightened heart I wept:\n'Where are you, my Suliko?'\n\nVersion B\nI sought the grave where my love lay,\nBut grass had hidden every trace.\nI wept, and could no longer say\nMore than one name in that lost place.\n\nVersion A is faithful in the way that a photograph of a cake is faithful. Nothing has been added, and nothing can be tasted. Version B restores the rhyme and the swing of the line, but at a price. The grass is the translator's invention, and the direct question, which is the heart of the stanza, has vanished.\n\nThere is a subtler difficulty. Georgian pronouns do not distinguish 'he' from 'she', and Suliko is a name borne by both men and women. The original can therefore keep a secret that many English versions blurt out in the first line. Both translators above have avoided the pronoun altogether. Readers of English will not notice the silence, which is perhaps the highest compliment a translator can receive.",
+      questions: [
+        ["What does comparing Version A to 'a photograph of a cake' suggest?", "It is accurate but gives no pleasure.", "It is colourful and tempting.", "It contains several mistakes.", "Nothing has been added, and nothing can be tasted: ზუსტია, მაგრამ უგემური."],
+        ["What does Version B lose, according to the writer?", "the direct question to Suliko", "the rhyme", "the search for a grave", "the direct question, which is the heart of the stanza, has vanished."],
+        ["What 'secret' can the original keep?", "whether the lover is a man or a woman", "where the grave is hidden", "who composed the melody", "ქართულ ნაცვალსახელს სქესი არ აქვს და სულიკო ორივეს სახელია."],
+        ["Why is it a compliment that readers will not notice the silence?", "The solution is so natural that it seems effortless.", "The poem is too quiet to be heard.", "Readers of English dislike poetry.", "ოსტატური თარგმანი თავის სირთულეს მალავს."],
+      ],
+    },
+    speak: { question: "Which matters more in a translated poem: the sound or the sense? Refer to a poem or song you know.", ka: "რა უფრო მნიშვნელოვანია ნათარგმნ ლექსში: ჟღერადობა თუ აზრი? მოიყვანე ნაცნობი ლექსის ან სიმღერის მაგალითი.", sample: "If I had to choose, I would sacrifice the literal sense, though never the feeling. When I hear 'Suliko' in another language, I can forgive a missing thorn or an extra bird. What I cannot forgive is a line that stumbles, because grief in that song is carried by the tune. A dictionary can give you the meaning in ten seconds. It cannot make you hum it on the way home, and that, surely, is what the poem was for." },
+    write: { prompt: "Translate the second stanza of 'Suliko' (given in Georgian) into English. Then explain one choice you made and what it cost you.", ka: "თარგმნე ინგლისურად „სულიკოს“ მეორე სტროფი და ახსენი ერთი არჩევანი, რომელიც გააკეთე: „ეკალში ვარდი შევნიშნე, ობლად რომ ამოსულიყო, გულის ფანცქალით ვკითხავდი: შენ ხომ არა ხარ, სულიკო?“", min: 80, sample: "Among the thorns I saw a rose, / An orphan flower, small and low. / My trembling heart leaned down to ask: / 'Can this be you, my Suliko?' The word I fought over was the one that means 'like an orphan'. In Georgian it slips by as an ordinary adverb, sad but not theatrical. English has nothing so quick. 'Alone' would have been natural and much too cheerful, since plenty of roses are alone and quite content. I kept the orphan and turned it into an adjective, which makes the line heavier than it is in the original. In exchange I was able to end on the name, exactly where Akaki places it, so that the question stays open when the voice stops. I gave up the rhyme in the first and third lines. I missed it, but I could not find one that did not sound bought." },
+  },
+  {
+    category: "communication",
+    words: [
+      ["tacit", "უსიტყვო, ნაგულისხმევი", "adjective", "ˈtæsɪt", "", "understood without being said", "His silence was taken as tacit approval.", "მისი დუმილი უსიტყვო თანხმობად მიიღეს.", ["implicit"], ["explicit"]],
+      ["impasse", "ჩიხი", "noun", "ˈɪmpæs", "🧱", "a situation in which no progress is possible", "The talks have reached an impasse.", "მოლაპარაკება ჩიხში შევიდა.", ["deadlock"], ["breakthrough"]],
+      ["ceasefire", "ცეცხლის შეწყვეტა", "noun", "ˈsiːsfaɪər", "🕊️", "an agreement to stop fighting", "The ceasefire held for only three days.", "ცეცხლის შეწყვეტა მხოლოდ სამ დღეს გაგრძელდა.", ["truce"]],
+      ["ratify", "რატიფიცირება", "verb", "ˈrætɪfaɪ", "", "to make an agreement official by a formal vote", "Parliament has yet to ratify the treaty.", "პარლამენტს შეთანხმების რატიფიცირება ჯერ არ მოუხდენია.", ["approve"], ["reject"]],
+      ["envoy", "ემისარი, წარგზავნილი", "noun", "ˈenvɔɪ", "💼", "a person sent to speak for a government", "A special envoy flew to the capital overnight.", "სპეციალური წარგზავნილი ღამით გაფრინდა დედაქალაქში.", ["representative"]],
+      ["sanctions", "სანქციები", "noun", "ˈsæŋkʃnz", "🚫", "official limits on trade used to put pressure on a country", "The sanctions were lifted after ten years.", "სანქციები ათი წლის შემდეგ მოხსნეს."],
+      ["conciliatory", "შემრიგებლური", "adjective", "kənˈsɪliətɔːri", "", "intended to end anger or disagreement", "The minister struck a conciliatory tone.", "მინისტრმა შემრიგებლური ტონი აირჩია.", ["peacemaking"], ["hostile"]],
+      ["ambiguity", "ორაზროვნება", "noun", "ˌæmbɪˈɡjuːəti", "", "the state of having more than one possible meaning", "The ambiguity in Article 5 was deliberate.", "მეხუთე მუხლის ორაზროვნება განზრახ იყო დაშვებული.", ["vagueness"], ["clarity"]],
+    ],
+    choose: [
+      ["'With the greatest respect' in a negotiation usually signals:", "disagreement", "admiration", "surprise", "დიპლომატიურ ენაზე ეს ხშირად „არ გეთანხმებით“-ს ნიშნავს."],
+      ["'We had a frank exchange of views.' What probably happened?", "They argued.", "They agreed quickly.", "They swapped documents.", "frank exchange of views დიპლომატიაში მწვავე უთანხმოების რბილი სახელია."],
+      ["Which refusal leaves the door open?", "We are not in a position to agree at this stage.", "We will never agree to that.", "That is out of the question.", "at this stage მიანიშნებს, რომ პოზიცია შეიძლება შეიცვალოს."],
+      ["We would have preferred ___ in advance.", "to be consulted", "being consult", "consulted", "would prefer-ს მოსდევს to + ზმნა, აქ ვნებითში: to be consulted. ფრაზა ფარულ საყვედურს გამოხატავს."],
+      ["'The proposal is not without merit' means that it is:", "fairly good", "worthless", "perfect", "ორმაგი უარყოფა თავშეკავებული შექებაა: „გარკვეული ღირსება აქვს“."],
+    ],
+    fill: [
+      ["I ___ hoping we might revisit the third point. (be)", ["was"], "იმედი მქონდა, რომ მესამე პუნქტს დავუბრუნდებოდით.", "წარსული განგრძობითი თხოვნას არბილებს: I was hoping."],
+      ["It would ___ that there has been a misunderstanding. (seem)", ["seem", "appear"], "როგორც ჩანს, გაუგებრობა მოხდა.", "It would seem that არავის ადანაშაულებს პირდაპირ."],
+      ["Mistakes ___ made on both sides. (be)", ["were", "have been"], "შეცდომები ორივე მხარემ დაუშვა.", "ვნებითი გვარი მალავს, ვინ დაუშვა შეცდომა."],
+    ],
+    fix: [
+      ["We regret informing you that the visit has been cancelled.", "We regret to inform you that the visit has been cancelled.", "ცუდი ამბის შეტყობინებისას: regret to inform. regret + -ing წარსულ საქციელზე სინანულია."],
+      ["We would appreciate if you could reply by Friday.", "We would appreciate it if you could reply by Friday.", "appreciate-ს დამატება სჭირდება: appreciate it if."],
+      ["The talks were not totally successful, isn't it?", "The talks were not totally successful, were they?", "კუდის კითხვა ზმნასა და ქვემდებარეს მიჰყვება: were they?"],
+    ],
+    pairs: [
+      say("We take note of your concerns.", "თქვენს შეშფოთებას ვითვალისწინებთ."),
+      say("The ambiguity was entirely deliberate.", "ორაზროვნება სრულიად განზრახული იყო."),
+      say("We are not in a position to comment.", "კომენტარის გაკეთების საშუალება არ გვაქვს."),
+      say("{Neither side|Neither party} is {willing|ready|prepared} to {compromise|make concessions}.", "არც ერთი მხარე არ არის მზად კომპრომისისთვის."),
+      say("The talks have reached an impasse.", "მოლაპარაკება ჩიხში შევიდა."),
+      say("{Perhaps|Maybe} we could {return|come back|go back} to this {point|question|issue} later.", "იქნებ ამ საკითხს მოგვიანებით დავბრუნებოდით."),
+    ],
+    dialogue: {
+      lines: "Journalist: Can you confirm that your envoy walked out of the talks last night?\nIrma: I can confirm that the session ended earlier than scheduled.\nJournalist: Because he walked out?\nIrma: Discussions of this kind have their own rhythm. Both sides felt it would be useful to reflect.\nJournalist: So the talks have failed.\nIrma: I wouldn't recognise that description. The channels remain open.\nJournalist: Is there a date for the next meeting?\nIrma: Dates are a matter for the two delegations, and I'm not going to get ahead of them.\nJournalist: That's a no, then.\nIrma: It's an answer to the question you asked. Thank you, everyone. Mind the step on your way out.",
+      gaps: [
+        ["Journalist: Can you confirm that your envoy walked out of the talks?\nIrma: ___", "I can confirm that the session ended earlier than scheduled.", "Yes, he enjoys walking in the evening.", "I can confirm that everyone agreed.", "ირმა კითხვას სხვა ფაქტით პასუხობს: არც ადასტურებს და არც უარყოფს."],
+        ["Journalist: So the talks have failed.\nIrma: ___", "I wouldn't recognise that description. The channels remain open.", "Yes, and it was entirely our fault.", "I don't recognise you, I'm afraid.", "ეს პირდაპირი უარყოფა არ არის: ის მხოლოდ სიტყვა failed-ს უარყოფს."],
+        ["Journalist: Is there a date for the next meeting?\nIrma: ___", "Dates are a matter for the two delegations.", "I prefer meetings in the morning.", "Yes, but I have told nobody except you.", "პასუხისმგებლობის გადატანა თავის არიდების ტიპური ხერხია. თარიღი, სავარაუდოდ, არ არსებობს."],
+      ],
+    },
+    reading: {
+      text: "In May 1889 Italy and Ethiopia signed a treaty of friendship in the village of Wuchale. It was drawn up in two languages, Italian and Amharic, and both texts were to be equally valid. Nobody seems to have announced that they were not saying the same thing.\n\nThe trouble lay in Article 17. According to the Amharic version, the emperor Menelik could make use of the Italian government in his dealings with other European powers. It was a convenience, like the offer of a secretary. In the Italian version he had consented to do so, and Rome read this as an obligation. On the strength of one verb, Italy informed Europe that Ethiopia had become its protectorate.\n\nMenelik learned of his new status indirectly. When he wrote to European rulers on his own behalf, some replied that he ought to have written through Rome. He protested, and in 1893 he renounced the treaty altogether.\n\nThe dispute was not settled by linguists. In March 1896 an Italian army was heavily defeated near Adwa, and later that year a new treaty recognised Ethiopia's full independence.\n\nIt is tempting to blame a careless translator. Yet a mistake that so neatly serves one side deserves a second look. Whether the difference was an accident or a design, the lesson for negotiators is the same: when a text exists in two languages, the only safe question is not 'Do we agree?' but 'To what?'",
+      questions: [
+        ["How did the two versions of Article 17 differ?", "One described an option, the other a duty.", "One was longer than the other.", "One mentioned friendship, the other war.", "Amharic: could make use of; Italian: had consented to do so. ერთი უფლება იყო, მეორე ვალდებულება."],
+        ["How did Menelik discover the problem?", "from the replies of other European rulers", "from his own translator", "from an Italian newspaper", "some replied that he ought to have written through Rome."],
+        ["What does the writer imply with 'a mistake that so neatly serves one side deserves a second look'?", "The difference may have been intentional.", "The translator should be forgiven.", "The mistake was too small to matter.", "ერთი მხარისთვის ასე ხელსაყრელი „შეცდომა“ საეჭვოა."],
+        ["Why is 'To what?' the safer question?", "Two sides can agree to texts that mean different things.", "Negotiators often forget why they came.", "It is more polite than 'Do we agree?'", "თანხმობა ვერაფერს იძლევა, თუ მხარეებს სხვადასხვა რამ ესმით."],
+      ],
+    },
+    speak: { question: "Two neighbours share a well and each says the other uses too much water. As a mediator, what would you say first, and why?", ka: "ორი მეზობელი ერთი ჭით სარგებლობს და თითოეული ამბობს, რომ მეორე ზედმეტ წყალს ხარჯავს. შუამავალი რომ იყო, პირველად რას იტყოდი და რატომ?", sample: "I would begin with the one thing on which they agree. 'It seems to me that you both want the well to last.' Nobody can object to that, and it places them on the same side of the table. I would avoid asking who takes more, since the question already contains an accusation. Instead I might wonder aloud whether anyone has ever measured the water. That way, if someone turns out to be wrong, it is the measurement that says so, and nobody has to lose face in front of a neighbour." },
+    write: { prompt: "A partner organisation invites yours to sign a joint statement that you cannot support. Decline in writing without damaging the relationship, and offer an alternative.", ka: "პარტნიორი ორგანიზაცია გთხოვს ერთობლივი განცხადების ხელმოწერას, რომელსაც მხარს ვერ დაუჭერ. წერილობით თქვი უარი ისე, რომ ურთიერთობა არ დააზიანო, და შესთავაზე სხვა გზა.", min: 110, sample: "Dear Ms Hartley, thank you for sharing the draft statement and for thinking of us at an early stage. We have read it with great care, and we recognise how much work has gone into it. Much of the text reflects positions that our two organisations have defended together for years. After some discussion, we have concluded that we are not in a position to sign the statement as it stands. Our difficulty concerns the fourth paragraph, which calls for the immediate closure of the border market. Several of our members live by that market, and we would find it hard to explain our signature to them. I hope you will take this as a sign of how seriously we regard the document and not as a lack of support for its aims. Might I suggest a short joint letter on the first three points, on which we appear to agree entirely? We should be glad to prepare a draft by Thursday. I would very much welcome the chance to talk it over. With warm regards, Nino Maisuradze" },
+  },
+  {
+    category: "education",
+    words: [
+      ["corroborate", "დადასტურება (სხვა წყაროთი)", "verb", "kəˈrɑːbəreɪt", "", "to support a statement with further evidence", "Two letters corroborate the captain's story.", "კაპიტნის მონათხრობს ორი წერილი ადასტურებს.", ["confirm"], ["contradict"]],
+      ["hearsay", "გაგონილი ამბავი, ჭორი", "noun", "ˈhɪrseɪ", "👂", "information that you heard from others and cannot prove", "The article relies on hearsay rather than documents.", "სტატია დოკუმენტების ნაცვლად გაგონილ ამბებს ეყრდნობა.", ["rumour"]],
+      ["discrepancy", "შეუსაბამობა", "noun", "dɪˈskrepənsi", "", "a difference between two things that should be the same", "There is a discrepancy between the two dates.", "ამ ორ თარიღს შორის შეუსაბამობაა.", ["inconsistency"], ["agreement"]],
+      ["cherry-pick", "მხოლოდ ხელსაყრელის ამორჩევა", "verb", "ˈtʃeri pɪk", "🍒", "to choose only the facts that support your view", "It is easy to cherry-pick quotations from a long interview.", "გრძელი ინტერვიუდან ხელსაყრელი ციტატების ამორჩევა ადვილია."],
+      ["fallacy", "ლოგიკური შეცდომა", "noun", "ˈfæləsi", "", "a mistake in reasoning that makes an argument invalid", "The belief that new means better is a fallacy.", "რწმენა, რომ ახალი უკეთესს ნიშნავს, ლოგიკური შეცდომაა.", ["misconception"]],
+      ["eyewitness", "თვითმხილველი", "noun", "ˈaɪwɪtnəs", "👁️", "a person who saw an event happen", "No eyewitness could describe the driver.", "მძღოლის აღწერა ვერც ერთმა თვითმხილველმა ვერ შეძლო."],
+      ["archive", "არქივი", "noun", "ˈɑːrkaɪv", "🗄️", "a collection of historical documents", "The archive was closed for forty years.", "არქივი ორმოცი წელი დახურული იყო.", ["records"]],
+      ["underpin", "საფუძვლად დადება", "verb", "ˌʌndərˈpɪn", "", "to form the basis of an argument or a system", "Three assumptions underpin the whole theory.", "მთელ თეორიას სამი დაშვება უდევს საფუძვლად.", ["support"], ["undermine"]],
+    ],
+    choose: [
+      ["The first study was flawed. ___, its conclusion may be correct.", "Even so", "As a result", "In other words", "Even so = „ამის მიუხედავად“: მეორე წინადადება მოლოდინს ეწინააღმდეგება."],
+      ["Some historians accept the diary as genuine; others do ___.", "not", "so not", "neither", "ელიფსისი: others do not (accept it)."],
+      ["He claims the archive was destroyed. If ___, where did these letters come from?", "so", "it", "such", "If so = „თუ ასეა“. so მთელ წინა აზრს ანაცვლებს."],
+      ["There were two reports, the ___ of which was never published.", "latter", "last", "later one", "ორიდან მეორეზე ვამბობთ the latter."],
+      ["The witness changed his story twice. ___ inconsistency weakened the case.", "This", "It", "What", "This + შემაჯამებელი სახელი (inconsistency) წინა წინადადებას აბამს."],
+    ],
+    fill: [
+      ["The official figures are low; the ___ in the diaries are much higher. (one)", ["ones"], "ოფიციალური ციფრები დაბალია, დღიურებში მოცემული კი გაცილებით მაღალი.", "ones ანაცვლებს მრავლობით სახელს: figures."],
+      ["She doubted the date, and ___ did I.", ["so"], "მას თარიღში ეჭვი ეპარებოდა და მეც ასევე.", "so + დამხმარე ზმნა + ქვემდებარე: „მეც ასევე“."],
+      ["On the one hand the letters are detailed; on the ___, they are unsigned.", ["other", "other hand"], "ერთი მხრივ, წერილები დეტალურია, მეორე მხრივ კი ხელმოუწერელი.", "on the one hand ... on the other წყვილი კავშირია."],
+    ],
+    fix: [
+      ["The former of the three sources is the oldest.", "The first of the three sources is the oldest.", "former და latter მხოლოდ ორზე ითქმის. სამისთვის: the first."],
+      ["Although the sources disagree, but they share one detail.", "Although the sources disagree, they share one detail.", "ინგლისურში although და but ერთ წინადადებაში არ იხმარება."],
+      ["The reason is because the letter was burned.", "The reason is that the letter was burned.", "The reason is that: because აზრს იმეორებს."],
+    ],
+    pairs: [
+      say("The two accounts contradict each other.", "ეს ორი ვერსია ერთმანეთს ეწინააღმდეგება."),
+      say("The conclusion does not follow from the evidence.", "დასკვნა მტკიცებულებიდან არ გამომდინარეობს."),
+      say("He {quotes|cites} only what suits him.", "ის მხოლოდ იმას იმოწმებს, რაც ხელს აძლევს."),
+      say("Who benefits from this version?", "ვის აწყობს ეს ვერსია?"),
+      say("Memory is not a recording.", "მეხსიერება ჩანაწერი არ არის."),
+      say("{No|Not a single|Not one} source is entirely {neutral|impartial|objective}.", "არც ერთი წყარო არ არის ბოლომდე მიუკერძოებელი."),
+    ],
+    dialogue: {
+      lines: "Interviewer: Professor, you spent nine years on a fire that lasted one night. Was it worth it?\nEmma: I began by wanting to know who started it. After about three years, I realised that was the least interesting question.\nInterviewer: Why the least interesting?\nEmma: Because everybody in the town already had an answer, and each answer told me more about the speaker than about the fire. The baker blamed the soldiers. The soldiers blamed the baker's oven.\nInterviewer: And the official report?\nEmma: It blamed the wind. Nobody has to pay compensation for the wind.\nInterviewer: So whom do you believe?\nEmma: I believe the insurance clerk. He had no theory at all. He simply listed what had burned, and in what order. From that list, you can work out that the fire started in two places at once.\nInterviewer: Which rather rules out the oven.\nEmma: And the wind, I'm afraid. But notice that he never said so himself. He just left it there for someone to find.",
+      gaps: [
+        ["Interviewer: Why was it the least interesting question?\nEmma: ___", "Because each answer told me more about the speaker than about the fire.", "Because nobody in the town had an answer.", "Because I already knew who had done it.", "პასუხები მოსაუბრის ინტერესებს ამხელდა და არა ფაქტებს."],
+        ["Interviewer: And the official report?\nEmma: ___", "It blamed the wind. Nobody has to pay compensation for the wind.", "It was written by the baker.", "It blamed the insurance clerk.", "ემა მიანიშნებს, რომ ოფიციალური ვერსია ხელსაყრელი იყო: ქარი კომპენსაციას არ იხდის."],
+        ["Interviewer: The fire started in two places. That rather rules out the oven.\nEmma: ___", "And the wind, I'm afraid.", "Yes, the oven was to blame.", "Then the clerk must have lied.", "ერთდროულად ორ ადგილას გაჩენილი ცეცხლი განზრახვაზე მიანიშნებს და ქარის ვერსიასაც გამორიცხავს."],
+      ],
+    },
+    reading: {
+      text: "Source 1. From the memoirs of the engineer, published in 1931\nI warned the council in writing, not once but three times, that the bridge would not bear the weight of the new trams. My letters were ignored. On the morning of the collapse I was in the capital, and I learned of the disaster from a newspaper.\n\nSource 2. From the minutes of the town council, 4 March 1908\nThe engineer reported that the bridge was in good order. He recommended that it be painted before the summer. The council thanked him for his report.\n\nSource 3. From a letter by a schoolteacher to her sister, 19 May 1908\nYou will have read about the bridge. What the papers do not say is that the children had stopped using it weeks ago, because it 'sang' when the trams went over. We all heard it. I am ashamed to tell you that we thought it rather pretty. The engineer was standing on the bank when it fell. He did not speak to anyone. I have never seen a man look so old.\n\nTaken singly, each of these documents is persuasive. Read side by side, they begin to argue. The memoirs were written twenty-three years later by a man with a reputation to rescue, and no trace of his three letters has ever been found. The minutes were written at the time, though by a clerk who was employed by the council. The teacher alone had nothing to gain. She was not trying to explain the disaster, still less to assign blame, and it is for that reason that her one passing remark about the engineer does him more damage than any accusation.",
+      questions: [
+        ["On which point do Sources 1 and 3 directly contradict each other?", "where the engineer was when the bridge fell", "whether trams used the bridge", "who built the bridge", "მემუარებში ის დედაქალაქშია, მასწავლებლის წერილში კი ნაპირზე დგას."],
+        ["Why should the council minutes also be read with care?", "The clerk who wrote them worked for the council.", "They were written many years later.", "They were never signed by the engineer.", "by a clerk who was employed by the council: ესეც დაინტერესებული მხარეა."],
+        ["Why does the writer trust the teacher most?", "She had no interest in blaming or defending anyone.", "She understood engineering.", "She was the only person who saw the collapse.", "The teacher alone had nothing to gain."],
+        ["What does 'a man with a reputation to rescue' suggest about the memoirs?", "They may have been written to clear his name.", "They describe how he saved several people.", "They made him famous as a writer.", "ავტორს საკუთარი თავის გამართლების მოტივი ჰქონდა."],
+      ],
+    },
+    speak: { question: "Two trustworthy friends describe the same quarrel in opposite ways. How would you work out what happened?", ka: "ორი სანდო მეგობარი ერთსა და იმავე ჩხუბს საპირისპიროდ აღწერს. როგორ გაარკვევდი, რა მოხდა?", sample: "I would start by assuming that neither of them is lying. People remember what a quarrel felt like, and then they build the facts around the feeling. So I would look for the details that both of them mention, however small, because those are likely to be solid. Then I would pay attention to anything that embarrasses the person telling it. We seldom invent things that make us look bad. In the end, I might not find out who was right, but I would probably learn what each of them was afraid of." },
+    write: { prompt: "Using the three sources about the bridge, write one balanced paragraph: what is known, what is disputed, and what you consider most likely.", ka: "ხიდის შესახებ სამი წყაროს მიხედვით დაწერე ერთი დაბალანსებული აბზაცი: რა არის ცნობილი, რა არის სადავო და რა მიგაჩნია ყველაზე სავარაუდოდ.", min: 120, sample: "All three sources accept that the bridge collapsed in 1908, and two of them connect the disaster with the trams. Beyond that, agreement ends. In his memoirs the engineer maintains that he had warned the council three times and that he was in the capital on the day itself. The council's minutes record the opposite: in March he had declared the bridge to be in good order. Neither document is disinterested, since both the engineer and the council had reason to shift the blame. The most valuable witness is therefore the schoolteacher, who mentions in passing that the engineer was standing on the bank when the bridge fell. As she had nothing to gain from the remark, it seriously weakens his account, and if he was mistaken about where he was, we may reasonably doubt the letters too, especially as none has been found. It does not follow that the council was innocent. According to the teacher, the whole town had heard the bridge 'sing'. The likeliest conclusion is that the danger was widely noticed and that nobody, the engineer included, chose to say so officially." },
+  },
+  {
+    category: "education",
+    words: [
+      ["eloquent", "მჭევრმეტყველი", "adjective", "ˈeləkwənt", "", "able to express ideas beautifully and clearly", "She gave an eloquent defence of public libraries.", "მან საჯარო ბიბლიოთეკები მჭევრმეტყველურად დაიცვა.", ["articulate"], ["inarticulate"]],
+      ["mastery", "ოსტატობა", "noun", "ˈmæstəri", "🏆", "complete skill or knowledge", "True mastery looks like ease.", "ნამდვილი ოსტატობა სიმსუბუქეს ჰგავს.", ["command"]],
+      ["plateau", "გაჩერების ეტაპი", "noun", "plæˈtoʊ", "⛰️", "a period when progress stops for a while", "Most learners reach a plateau after two years.", "მოსწავლეთა უმეტესობა ორი წლის შემდეგ ერთ ადგილზე ჩერდება."],
+      ["idiosyncratic", "თავისებური", "adjective", "ˌɪdioʊsɪŋˈkrætɪk", "", "unusual in a way that belongs to one person", "His punctuation is idiosyncratic but never confusing.", "მისი პუნქტუაცია თავისებურია, მაგრამ არასდროს დამაბნეველი.", ["distinctive"], ["conventional"]],
+      ["craft", "ხელობა", "noun", "kræft", "🛠️", "a skill that needs practice and care", "Writing is a craft before it is an art.", "წერა ჯერ ხელობაა და მერე ხელოვნება.", ["skill"]],
+      ["polyglot", "პოლიგლოტი", "noun", "ˈpɑːliɡlɑːt", "🌍", "a person who speaks several languages", "The polyglot switched languages in mid-sentence.", "პოლიგლოტი წინადადების შუაში სხვა ენაზე გადავიდა."],
+      ["painstaking", "გულმოდგინე", "adjective", "ˈpeɪnzteɪkɪŋ", "", "done with great care and effort", "The dictionary is the result of painstaking work.", "ლექსიკონი გულმოდგინე შრომის შედეგია.", ["thorough"], ["careless"]],
+      ["ingrained", "ღრმად გამჯდარი", "adjective", "ɪnˈɡreɪnd", "", "so deep and old that it is hard to change", "Old habits are deeply ingrained.", "ძველი ჩვევები ღრმად არის გამჯდარი.", ["deep-rooted"]],
+    ],
+    choose: [
+      ["Had it not been for her, I ___ still be translating word by word.", "would", "will", "would have", "შერეული პირობითი: წარსული მიზეზი (had not been), ახლანდელი შედეგი (would still be)."],
+      ["He speaks as though he ___ born in Edinburgh, but he has never left Kutaisi.", "had been", "has been", "is", "არარეალური შედარება წარსულზე: as though + Past Perfect."],
+      ["It is essential that every candidate ___ the instructions first.", "read", "reads to", "is reading", "It is essential that + კავშირებითი კილო: read, -s-ის გარეშე."],
+      ["No sooner ___ the exam than I remembered the word.", "had I finished", "I had finished", "I finished", "No sooner-ის შემდეგ ინვერსიაა: had I finished ... than."],
+      ["She is said ___ eleven languages before she turned thirty.", "to have learned", "to learn", "having learned", "is said to have learned: ვარაუდი უფრო ადრინდელ წარსულზე."],
+    ],
+    fill: [
+      ["___ I to start again, I would read more aloud. (be)", ["Were"], "თავიდან რომ დამეწყო, მეტს წავიკითხავდი ხმამაღლა.", "Were I to start = If I were to start."],
+      ["Only by making mistakes ___ we learn.", ["do", "can", "will"], "მხოლოდ შეცდომებით ვსწავლობთ.", "Only by ... წინადადების თავში ინვერსიას ითხოვს."],
+      ["By the time she retires, she will ___ taught four thousand students. (have)", ["have"], "პენსიაზე გასვლამდე ოთხი ათასი სტუდენტი ეყოლება ნასწავლი.", "Future Perfect: will have + მესამე ფორმა."],
+    ],
+    fix: [
+      ["If I would have known, I would have come.", "If I had known, I would have come.", "If-ის ნაწილში would არ იხმარება: If I had known.", ["Had I known, I would have come."]],
+      ["Hardly I had sat down when the phone rang.", "Hardly had I sat down when the phone rang.", "Hardly წინადადების თავში ინვერსიას ითხოვს: had I sat."],
+      ["I look forward to hear your thoughts.", "I look forward to hearing your thoughts.", "look forward to-ში to წინდებულია, ამიტომ მოსდევს -ing."],
+    ],
+    pairs: [
+      say("Were I to start again, I would change nothing.", "თავიდან რომ დამეწყო, არაფერს შევცვლიდი."),
+      say("No sooner had she spoken than everyone fell silent.", "როგორც კი მან ხმა ამოიღო, ყველა გაჩუმდა."),
+      say("{Fluency|Being fluent} is not the same {as|thing as} {accuracy|precision}.", "თავისუფალი საუბარი და სიზუსტე ერთი და იგივე არ არის."),
+      say("The accent was unfamiliar, but the {meaning|sense} was clear.", "აქცენტი უცნობი იყო, მაგრამ აზრი ნათელი."),
+      say("True mastery looks like ease.", "ნამდვილი ოსტატობა სიმსუბუქეს ჰგავს."),
+      say("You never {finish|stop} learning a language.", "ენის სწავლას ვერასდროს დაასრულებ."),
+    ],
+    dialogue: {
+      lines: "Tako: How did you find Glasgow?\nDaniel: Wonderful, once I'd worked out that people were speaking English.\nTako: Come on, it can't have been that hard. You teach the language.\nDaniel: That was precisely the humiliating part. A taxi driver asked me something three times. I nodded, and it turned out I'd agreed to go to a football match.\nTako: And did you go?\nDaniel: I did, and I'm glad. By the second half I'd stopped trying to catch every word. I listened for the tune instead, and suddenly it all fell into place.\nTako: What do you mean, the tune?\nDaniel: Where the voice goes up, where it lands, which word gets the weight. The vowels can wander wherever they like. The stress hardly ever lies.\nTako: I tell my students the same thing. They never believe me.\nDaniel: Send them to a football match.",
+      gaps: [
+        ["Tako: How did you find Glasgow?\nDaniel: ___", "Wonderful, once I'd worked out that people were speaking English.", "I used a map and then a compass.", "I found it in a small bookshop.", "How did you find...? აქ შთაბეჭდილებას ეკითხება და არა მდებარეობას. პასუხი აქცენტზე ხუმრობაა."],
+        ["Tako: It can't have been that hard. You teach the language.\nDaniel: ___", "That was precisely the humiliating part.", "No, I can't teach at all.", "Yes, it can have been.", "ენის მასწავლებლისთვის გაუგებრობა განსაკუთრებით უხერხული იყო."],
+        ["Tako: What do you mean, the tune?\nDaniel: ___", "Where the voice goes up, where it lands, which word gets the weight.", "The song that everyone was singing on the bus.", "I mean that the music was too loud.", "tune აქ ინტონაციისა და მახვილის მეტაფორაა."],
+      ],
+    },
+    reading: {
+      text: "There is a stage of expertise at which knowledge goes underground. The learner who once muttered rules under her breath now simply speaks, and if you ask her why she chose one tense over another, she hesitates, consults some inner ear and says, 'The other one sounds wrong.' She has not forgotten the rule. The rule has become part of the furniture.\n\nPsychologists who study skill describe the change as a trade. Conscious control is slow and costly but flexible; automatic performance is swift and cheap but hard to inspect. Hence the familiar misfortune of the pianist who, in the middle of a concert, begins to think about his left hand. Attention, the very thing that built the skill, now gets in its way.\n\nIt would be a mistake, however, to conclude that the expert has finished with thinking. What distinguishes those who go on improving from those who settle on a comfortable plateau is, by many accounts, a willingness to be clumsy again: to drag some small part of the performance back into the light, take it to pieces and put it together differently. This is unpleasant, and it is unpleasant precisely in proportion to how good one already is.\n\nThe advanced speaker of a foreign language is well placed to appreciate this. She can live for decades on what she has, and nobody will ever correct her, since correcting fluent people is considered rude. If she wants to go further, she will have to become her own rude acquaintance.",
+      questions: [
+        ["What does 'The rule has become part of the furniture' mean?", "She uses it without noticing it.", "She keeps it in a book at home.", "She no longer needs to follow it.", "წესი იმდენად ჩვეული გახდა, რომ ყურადღებას აღარ იქცევს, თუმცა მოქმედებს."],
+        ["What does the example of the pianist illustrate?", "Conscious attention can disturb an automatic skill.", "Musicians should practise each hand separately.", "Concerts are more difficult than rehearsals.", "Attention, the very thing that built the skill, now gets in its way."],
+        ["Why does further progress feel worse the better one is?", "An expert has more to lose by being clumsy again.", "Experts have less time to practise.", "Experts forget the basic rules.", "unpleasant precisely in proportion to how good one already is: ოსტატს მეტი კომფორტის დათმობა უწევს."],
+        ["What does 'become her own rude acquaintance' suggest she should do?", "correct her own mistakes honestly", "stop being polite to native speakers", "find friends who speak badly", "რადგან სხვა არავინ შეუსწორებს, საკუთარი თავი თვითონ უნდა გააკრიტიკოს."],
+      ],
+    },
+    speak: { question: "Present your own small research project in two minutes: your question, how you looked for the answer, what you found and what remains uncertain.", ka: "ორ წუთში წარადგინე შენი პატარა კვლევა: რა კითხვა დასვი, როგორ ეძებდი პასუხს, რა აღმოაჩინე და რა რჩება გაურკვეველი.", sample: "I wanted to know why my grandmother's village has two names. The official one appears on every map, yet nobody over seventy uses it. I spoke to nine residents, and I compared their stories with two old maps in the regional archive. The older name turns out to be that of a spring which dried up in the 1950s. When the water went, the name lost its owner. What I cannot say is who chose the new one, since the file for that year is missing. Had I more time, I would look for it in the papers of the neighbouring district." },
+    write: { prompt: "Final project: write the introduction to a study on a question you genuinely care about. Explain why it matters, what others have said, and how you would investigate it. Write in your own voice.", ka: "დასკვნითი პროექტი: დაწერე შესავალი კვლევისთვის, რომლის საკითხიც მართლა გაინტერესებს. ახსენი, რატომ არის მნიშვნელოვანი, რას ამბობენ სხვები და როგორ გამოიკვლევდი. წერე საკუთარი ხმით.", min: 150, sample: "When my parents argue, they do it in Georgian. When they make up, they do it in Mingrelian. I noticed this at the age of eight, thought nothing of it, and have been unable to stop thinking about it for the past two years. What decides which language a family uses for which feeling? The question is not merely domestic. Small languages seldom vanish all at once. They retreat from room to room, first from the office, then from the school, and finally from the kitchen. If we knew which rooms were the last to be abandoned, we might know where a language can still be defended. Much has been written about the number of speakers, and rather less about the moments in which they speak. Most surveys ask people which languages they know. Very few ask in which language they apologise. I propose to visit twelve families in Zugdidi and to ask them to keep a simple diary for one month, noting not what was said but in which language and in what mood. The method has an obvious weakness, since people who are watching themselves do not behave naturally. I shall therefore compare the diaries with long, unhurried conversations over dinner. I do not expect a tidy answer. I would settle for a better question." },
+  },
+]);

@@ -9,8 +9,10 @@ import { LISTENING } from "../../content/listening";
 import { CATEGORIES } from "../../content/meta";
 import { OUTLINE } from "../../content/outline";
 import { READINGS } from "../../content/readings";
+import { MORE_READINGS } from "../../content/texts";
+import { LIBRARY_WORDS } from "../../content/words";
 import { exerciseProblem } from "@/lib/admin/exercise-rules";
-import { plain, toPieces } from "@/lib/gloss";
+import { pairSentences, plain, toPieces } from "@/lib/gloss";
 import { gradeAnswer } from "@/lib/grading";
 
 const lessons = BUILT.flatMap((l) => l.units.flatMap((u) => u.lessons));
@@ -31,6 +33,17 @@ describe("shipped content", () => {
     // Names stay in capitals; the rest are sounds and words cut off by the speaker.
     expect(unknown.filter((w) => !/^[A-Z]/.test(w) && !["by-"].includes(plain(w)))).toEqual([]);
     for (const [key, ka] of GLOSSARY) expect(ka, key).toMatch(/[ა-ჰ]/);
+  });
+
+  it("explains names too, and translates sentence by sentence, in the texts added later", () => {
+    for (const r of MORE_READINGS) {
+      expect(toPieces(r.body, (k) => GLOSSARY.has(k)).filter((p) => p.isWord && !p.key).map((p) => p.text), r.slug).toEqual([]);
+      const translations = r.bodyKa.split(/\n+/);
+      for (const [i, p] of r.body.split(/\n+/).entries()) {
+        const pairs = pairSentences(p, translations[i]!);
+        if (pairs.length === 1) expect(p.match(/[.!?]+["”]*\s/g), `${r.slug}, paragraph ${i + 1}`).toBeNull();
+      }
+    }
   });
 
   it("has a video, a poster and orderly subtitles for every scene", () => {
@@ -78,6 +91,17 @@ describe("shipped content", () => {
     expect(new Set(LISTENING.map((r) => r.kind)).size).toBe(6);
     const used = new Set(DICTIONARY.map((d) => d.category));
     for (const [slug] of CATEGORIES) expect(used.has(slug), slug).toBe(true);
+  });
+
+  it("lists every topic word once, complete and in both languages", () => {
+    const words = LIBRARY_WORDS.map(([, , w]) => w);
+    expect(new Set(words.map((w) => w[0].toLowerCase())).size).toBe(words.length);
+    const topics = new Set(CATEGORIES.map(([slug]) => slug));
+    for (const [category] of LIBRARY_WORDS) expect(topics.has(category), category).toBe(true);
+    for (const [word, ka, part, ipa, , definition, example, exampleKa] of words) {
+      for (const english of [word, part, ipa, definition, example]) expect(english, word).toMatch(/^[^ა-ჰ]+$/);
+      for (const georgian of [ka, exampleKa]) expect(georgian, word).toMatch(/^[^a-z]*[ა-ჰ][^a-z]*$/i);
+    }
   });
 
   it("keeps translations aligned with the original, line by line", () => {

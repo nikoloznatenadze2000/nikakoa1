@@ -20,6 +20,19 @@ export const CATEGORIES: [slug: string, en: string, ka: string, emoji: string][]
   ["education", "Education", "განათლება", "🎓"],
   ["relationships", "Relationships", "ურთიერთობები", "❤️"],
   ["communication", "Communication", "კომუნიკაცია", "💬"],
+  ["basics", "Numbers, days and colours", "რიცხვები, დღეები, ფერები", "🔢"],
+  ["phrases", "Useful phrases", "სასაუბრო ფრაზები", "🗨️"],
+  ["phrasal-verbs", "Phrasal verbs", "ფრაზული ზმნები", "🔗"],
+  ["idioms", "Idioms", "იდიომები", "🧊"],
+  ["home", "Home", "სახლი და საოჯახო საქმე", "🛋️"],
+  ["food", "Food and cooking", "საჭმელი და სამზარეულო", "🍲"],
+  ["health", "Body and health", "სხეული და ჯანმრთელობა", "🩺"],
+  ["people", "Feelings and character", "გრძნობები და ხასიათი", "😊"],
+  ["shopping", "Clothes and shopping", "ტანსაცმელი და საყიდლები", "🛍️"],
+  ["nature", "Nature and animals", "ბუნება და ცხოველები", "🌿"],
+  ["city", "City and transport", "ქალაქი და ტრანსპორტი", "🚌"],
+  ["leisure", "Sport, art and free time", "სპორტი, ხელოვნება, გართობა", "🎨"],
+  ["society", "Society and law", "საზოგადოება და კანონი", "⚖️"],
 ];
 
 export const ACHIEVEMENTS: [code: string, icon: string, ka: string, about: string, metric: Metric, threshold: number, xp: number][] = [
