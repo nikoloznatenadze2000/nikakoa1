@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Notice, Select } from "@/components/ui";
 import { api } from "@/lib/api";
+import { GOAL_ORDER, GOALS } from "@/lib/goals";
 import { CEFR_KA, CEFR_ORDER } from "@/lib/labels";
 import { useAction } from "@/lib/use-action";
 
@@ -17,9 +18,9 @@ function useAuthForm(path: string) {
   const action = useAction();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { currentLevel, ...values } = Object.fromEntries(new FormData(event.currentTarget));
+    const { currentLevel, goal, ...values } = Object.fromEntries(new FormData(event.currentTarget));
     const unsure = currentLevel === UNSURE;
-    const done = await action.run(() => api(path, { body: { ...values, ...(!unsure && currentLevel ? { currentLevel } : {}), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } }));
+    const done = await action.run(() => api(path, { body: { ...values, ...(!unsure && currentLevel ? { currentLevel } : {}), ...(goal ? { goal } : {}), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } }));
     if (!done) return;
     if (unsure) return router.replace("/placement");
     router.replace("/learn");
@@ -67,6 +68,12 @@ export function RegisterForm() {
         <Select name="currentLevel" defaultValue={UNSURE}>
           <option value={UNSURE}>არ ვიცი, მოკლე ტესტით გავიგებ</option>
           {CEFR_ORDER.map((c) => <option key={c} value={c}>{c}: {CEFR_KA[c]}</option>)}
+        </Select>
+      </Field>
+      <Field label="რისთვის სწავლობ?" hint="ამის მიხედვით შეგირჩევთ თემებს.">
+        <Select name="goal">
+          <option value="">მერე ავირჩევ</option>
+          {GOAL_ORDER.map((g) => <option key={g} value={g}>{GOALS[g].titleKa}</option>)}
         </Select>
       </Field>
       <Button type="submit" busy={busy} className="w-full">ანგარიშის შექმნა</Button>

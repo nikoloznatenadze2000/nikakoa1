@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { GOALS } from "@/lib/goals";
 import { allClips, BUILT, DICTIONARY, SKILL_TESTS } from "../../content";
 import { buildFilm, buildGrammar, buildListening, buildReading, type ExerciseSeed } from "../../content/build";
 import { FILMS } from "../../content/films";
@@ -120,5 +121,12 @@ describe("shipped content", () => {
       expect(existsSync(`storage/audio/${c.key}`), c.lines[0]!.text).toBe(true);
       expect(index[c.key]!.ms, c.lines[0]!.text).toBeGreaterThan(300);
     }
+  });
+});
+
+describe("learning goals", () => {
+  it("point only at vocabulary topics that exist", () => {
+    const known = CATEGORIES.map(([slug]) => slug);
+    for (const { topics } of Object.values(GOALS)) for (const slug of topics) expect(known).toContain(slug);
   });
 });

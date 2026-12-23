@@ -34,6 +34,17 @@ test("register, log out, fail and succeed to log in", async ({ page }) => {
   await page.waitForURL("**/learn");
 });
 
+test("a learner without a goal picks one and gets matching suggestions", async ({ page }) => {
+  await register(page);
+  await page.goto("/practice");
+  await page.getByRole("button", { name: "მოგზაურობა" }).click();
+  await expect(page.getByRole("heading", { name: "შენი მიზნისთვის: მოგზაურობა" })).toBeVisible();
+  await page.getByRole("link", { name: /^მოგზაურობა/ }).click();
+  await page.waitForURL("**/vocabulary?category=travel");
+  await page.goto("/settings");
+  await expect(page.getByLabel("რისთვის სწავლობ?")).toHaveValue("TRAVEL");
+});
+
 test("profile changes and the dark theme survive a reload", async ({ page }) => {
   await register(page);
   await page.goto("/settings");
