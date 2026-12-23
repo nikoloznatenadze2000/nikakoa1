@@ -18,13 +18,14 @@ export async function recordActivity(tx: Tx, userId: string, activity: Activity)
   await tx.$queryRaw`SELECT 1 FROM "UserProfile" WHERE "userId" = ${userId} FOR UPDATE`;
   const profile = await tx.userProfile.findUniqueOrThrow({ where: { userId } });
   const today = localDay(profile.timezone);
-  const streak = nextStreak(profile.streak, profile.lastActiveDay, today);
+  const { streak, streakSavedDay } = nextStreak(profile, today);
 
   await tx.userProfile.update({
     where: { userId },
     data: {
       xp: { increment: activity.xp },
       streak,
+      streakSavedDay,
       longestStreak: Math.max(streak, profile.longestStreak),
       lastActiveDay: today,
     },
