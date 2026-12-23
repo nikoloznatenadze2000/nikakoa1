@@ -65,7 +65,7 @@ async function answer(page: Page, exercise: PlayerExercise, index: number, keys:
     await page.getByRole("radio", { name: option.text, exact: true }).click();
   } else if (question.tokens) {
     const tiles = page.getByRole("group", { name: "სიტყვები", exact: true });
-    const words = right ? correct!.text.split(" ") : [question.tokens[0]!];
+    const words = right ? correct!.text.replace(/[.,!?;:„“"”]/g, " ").split(/\s+/).filter(Boolean) : [question.tokens[0]!];
     for (const word of words) await tiles.getByRole("button", { name: word, exact: true, disabled: false }).first().click();
   } else {
     const wrong = "zzz";
