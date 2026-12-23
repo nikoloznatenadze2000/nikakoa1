@@ -17,6 +17,7 @@ export function isTimezone(value: string) {
     return false;
   }
 }
+const goal = z.enum(["EXAM", "WORK", "TRAVEL", "PERSONAL"]);
 const timezone = z.string().max(64).refine(isTimezone, "დროის სარტყელი არასწორია");
 const displayName = z.string().trim().min(2, "სახელი მინიმუმ 2 სიმბოლო უნდა იყოს").max(40, "სახელი ძალიან გრძელია");
 
@@ -25,6 +26,7 @@ export const registerInput = z.object({
   email,
   password: newPassword,
   currentLevel: cefr.default("A1"),
+  goal: goal.optional(),
   timezone: timezone.optional().catch(undefined),
 });
 
@@ -35,7 +37,7 @@ export async function registerUser(input: z.infer<typeof registerInput>) {
       data: {
         email: input.email,
         passwordHash,
-        profile: { create: { displayName: input.displayName, currentLevel: input.currentLevel, timezone: input.timezone } },
+        profile: { create: { displayName: input.displayName, currentLevel: input.currentLevel, goal: input.goal, timezone: input.timezone } },
         subscription: { create: {} },
       },
     });
@@ -74,6 +76,7 @@ export const profileInput = z
   .object({
     displayName,
     currentLevel: cefr,
+    goal,
     accent: z.enum(["US", "GB"]),
     timezone,
     dailyGoalXp: z.number().int().min(10).max(1000),

@@ -9,7 +9,8 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | A1 to C2 | 60 units, 300 lessons, 60 unit exams and 6 level exams, ready to use. B2 and above need the premium plan |
 | Library | 21 grammar topics, 35 recordings, 52 reading texts and 10 writing tasks across all levels, 1090 dictionary words and phrases |
 | Placement test | Up to 15 questions after sign-up or from the profile; it gets harder while the answers are right and suggests a starting level |
-| Learning loop | Winding path, full-screen lessons, missed questions come back, 5 hearts (one returns every 30 minutes or after practice), streaks (one missed day a week is forgiven), weekly table |
+| Goals | Exam, work, travel or personal; the practice page suggests matching word topics and texts |
+| Learning loop | Winding path, full-screen lessons, missed questions come back, 5 hearts (a word met for the first time never costs one; one returns every 30 minutes or after practice), streaks (one missed day a week is forgiven), weekly table |
 | Films | 21 short scenes with English and Georgian subtitles, cut from four openly licensed films and two public domain classics. More can be added in the admin panel with a video link and subtitles |
 | Reading rules | 21 topics: which letters are read which way and when, from the alphabet to dates, with examples in both accents and a listening game. Edited in `content/reading-rules.ts`, not in the admin panel |
 | Tap to translate | Every word of the texts, transcripts and scenes shows its Georgian meaning and the translated sentence |

@@ -6,6 +6,7 @@ import { claimChallenge, listChallenges, recordActivity, weeklyLeaderboard } fro
 import { glossesFor } from "@/server/services/gloss";
 import { finishSession, getSessionResult, startSession, submitAnswer } from "@/server/services/learning";
 import { getLearningPath } from "@/server/services/path";
+import { suggestFor } from "@/server/services/recommend";
 import { listTopics, searchWords, studyTopic } from "@/server/services/vocabulary";
 import { answerFor, createLearner, removeLearners } from "../support/learner";
 
@@ -21,6 +22,22 @@ async function play(user: CurrentUser, start: Start, correct: (index: number) =>
 }
 
 const firstUnit = async (user: CurrentUser) => (await getLearningPath(user))!.levels[0]!.units[0]!;
+
+describe("suggestions for a goal", () => {
+  it("offers topics and texts of the goal, within reach and not finished", async () => {
+    const user = await createLearner({ level: "A2" });
+    const first = await suggestFor(user, "WORK");
+    expect(first.map((s) => s.href).slice(0, 2)).toEqual(["/vocabulary?category=business", "/vocabulary?category=communication"]);
+    const ids = first.slice(2).map((s) => s.href.replace("/reading/", ""));
+    expect(ids.length).toBeGreaterThan(0);
+    for (const text of await db.readingText.findMany({ where: { id: { in: ids } } })) {
+      expect(["BUSINESS", "PROFESSIONAL"]).toContain(text.kind);
+      expect(["A1", "A2"]).toContain(text.cefr);
+    }
+    await play(user, { kind: "READING", refId: ids[0]! });
+    expect((await suggestFor(user, "WORK")).map((s) => s.href)).not.toContain(`/reading/${ids[0]}`);
+  });
+});
 
 describe("the streak", () => {
   it("survives one missed day and stores which day was forgiven", async () => {
@@ -229,9 +246,16 @@ describe("hearts and second tries", () => {
   const typed = ["MULTIPLE_CHOICE", "FILL_BLANK", "LISTEN_TYPE"];
   const reload = async (user: CurrentUser) => ({ ...user, profile: await db.userProfile.findUniqueOrThrow({ where: { userId: user.id } }) });
 
+  /** Puts the words of a lesson in the deck, as finishing it would, so that mistakes on them cost hearts. */
+  const meetWords = async (user: CurrentUser, lessonId: string) => {
+    const links = await db.lessonVocabulary.findMany({ where: { lessonId } });
+    await db.userVocabulary.createMany({ data: links.map((l) => ({ userId: user.id, vocabularyId: l.vocabularyId })) });
+    return lessonId;
+  };
+
   it("a mistake costs a heart, a second try costs nothing and changes no score", async () => {
     const user = await createLearner();
-    const session = await startSession(user, { kind: "LESSON", refId: (await firstUnit(user)).lessons[0]!.id });
+    const session = await startSession(user, { kind: "LESSON", refId: await meetWords(user, (await firstUnit(user)).lessons[0]!.id) });
     expect(session.hearts).toBe(5);
     const { id: questionId } = questions(session).find((q) => typed.includes(q.type))!;
     await expect(submitAnswer(user, session.id, { questionId, response: "x", retry: true })).rejects.toMatchObject({ status: 400 });
@@ -245,15 +269,52 @@ describe("hearts and second tries", () => {
 
   it("a matching board costs one heart however many pairs are wrong", async () => {
     const user = await createLearner();
-    const session = await startSession(user, { kind: "LESSON", refId: (await firstUnit(user)).lessons[0]!.id });
+    const session = await startSession(user, { kind: "LESSON", refId: await meetWords(user, (await firstUnit(user)).lessons[0]!.id) });
     const board = session.exercises.find((e) => e.type === "MATCH_PICTURE")!;
     for (const q of board.questions) await submitAnswer(await reload(user), session.id, { questionId: q.id, response: "wrong" });
     expect((await reload(user)).profile.hearts).toBe(4);
   });
 
-  it("the last heart ends the lesson, gives the daily lesson back, and practice returns a heart", async () => {
+  it("a word met for the first time costs no heart, the next mistake on it does", async () => {
     let user = await createLearner();
     const lesson = { kind: "LESSON" as const, refId: (await firstUnit(user)).lessons[0]!.id };
+    const session = await startSession(user, lesson);
+    const board = session.exercises.find((e) => e.type === "MATCH_PICTURE")!;
+    for (const q of board.questions) expect(await submitAnswer(user, session.id, { questionId: q.id, response: "wrong" })).toMatchObject({ isCorrect: false, spared: true, hearts: undefined });
+    expect((await reload(user)).profile.hearts).toBe(5);
+
+    // The board has already asked about this word.
+    const pictured = await db.answer.findMany({ where: { isCorrect: true, questionId: { in: board.questions.map((q) => q.id) } } });
+    const again = await db.answer.findFirstOrThrow({ where: { isCorrect: true, text: { in: pictured.map((a) => a.text) }, question: { exercise: { lessonId: lesson.refId, type: { in: ["FILL_BLANK", "LISTEN_TYPE"] } } } } });
+    const costly = await submitAnswer(user, session.id, { questionId: again.questionId, response: "wrong" });
+    expect(costly).toMatchObject({ hearts: 4 });
+    expect(costly).not.toHaveProperty("spared");
+
+    // Starting over does not make the words new again.
+    user = await reload(user);
+    const second = await startSession(user, lesson);
+    expect(await submitAnswer(user, second.id, { questionId: board.questions[0]!.id, response: "wrong" })).toMatchObject({ hearts: 3 });
+  });
+
+  it("a board with new and known words costs one heart for the known ones", async () => {
+    const user = await createLearner();
+    const lessonId = (await firstUnit(user)).lessons[0]!.id;
+    const session = await startSession(user, { kind: "LESSON", refId: lessonId });
+    const board = session.exercises.find((e) => e.type === "MATCH_PICTURE")!;
+    const [, second, third] = board.questions;
+    for (const q of [second!, third!]) {
+      const { text } = await db.answer.findFirstOrThrow({ where: { questionId: q.id, isCorrect: true } });
+      const { vocabularyId } = await db.lessonVocabulary.findFirstOrThrow({ where: { lessonId, vocabulary: { word: text } } });
+      await db.userVocabulary.create({ data: { userId: user.id, vocabularyId } });
+    }
+    const hearts = [];
+    for (const q of board.questions.slice(0, 3)) hearts.push(((await submitAnswer(await reload(user), session.id, { questionId: q.id, response: "wrong" })) as { hearts?: number }).hearts);
+    expect(hearts).toEqual([undefined, 4, undefined]);
+  });
+
+  it("the last heart ends the lesson, gives the daily lesson back, and practice returns a heart", async () => {
+    let user = await createLearner();
+    const lesson = { kind: "LESSON" as const, refId: await meetWords(user, (await firstUnit(user)).lessons[0]!.id) };
     await db.userProfile.update({ where: { userId: user.id }, data: { hearts: 1, heartsAt: new Date() } });
     user = await reload(user);
     const session = await startSession(user, lesson);

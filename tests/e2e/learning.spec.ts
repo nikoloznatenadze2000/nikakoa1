@@ -10,20 +10,21 @@ test("a lesson with one mistake: feedback, results, next lesson, mistake review"
   await page.getByRole("button", { name: /პირველი სიტყვები/ }).click();
   const start = page.getByRole("main").getByRole("link", { name: "დაიწყე გაკვეთილი" });
   const session = await openPlayer(page, () => start.click());
-  await playThrough(page, session, 1);
+  await playThrough(page, session, 1, async () => {
+    await expect(page.getByText("ეს სიტყვა ახალია, გული არ დაგაკლდა.")).toBeVisible();
+  });
 
   await expect(page.getByText(/არასწორი: 1/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "გაკვეთილი დასრულდა!" })).toBeVisible();
   await expect(page.getByText("შენი პასუხი:")).toHaveCount(1);
 
   await page.getByRole("link", { name: "გაგრძელება" }).click();
-  await expect(page.getByRole("img", { name: "4 გული 5-დან" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "5 გული 5-დან" })).toBeVisible();
   await expect(page.getByText("1 / 50 გაკვეთილი")).toBeVisible();
   await expect(page.getByRole("button", { name: /ზმნა to be, ღია/ })).toBeVisible();
 
   const review = await openPlayer(page, () => page.goto("/play?kind=MISTAKES"));
   await playThrough(page, review);
-  await expect(page.getByText("ვარჯიშით ერთი გული დაიბრუნე")).toBeVisible();
   await page.goto("/tests");
   await expect(page.getByText("გასასწორებელი შეცდომა არ გაქვს.")).toBeVisible();
   expect(errors).toEqual([]);
@@ -32,6 +33,8 @@ test("a lesson with one mistake: feedback, results, next lesson, mistake review"
 test("a lesson stops when the hearts run out and offers a way back", async ({ page }) => {
   const email = await register(page);
   await query(`UPDATE "UserProfile" SET hearts = 1, "heartsAt" = now() WHERE "userId" = (SELECT id FROM "User" WHERE email = $1)`, [email]);
+  // Only words the learner has met before cost a heart.
+  await query(`INSERT INTO "UserVocabulary" ("userId", "vocabularyId") SELECT DISTINCT u.id, v."vocabularyId" FROM "User" u, "LessonVocabulary" v WHERE u.email = $1`, [email]);
   await page.reload();
   await page.getByRole("button", { name: /პირველი სიტყვები/ }).click();
   const session = await openPlayer(page, () => page.getByRole("link", { name: "დაიწყე გაკვეთილი" }).click());
@@ -45,6 +48,8 @@ test("a lesson stops when the hearts run out and offers a way back", async ({ pa
   await expect(page.getByRole("heading", { name: "გულები დაგიმთავრდა" })).toBeVisible();
   const review = await openPlayer(page, () => page.getByRole("link", { name: "გაიმეორე და აიღე გული" }).click());
   expect(review.kind).toBe("MISTAKES");
+  await playThrough(page, review);
+  await expect(page.getByText("ვარჯიშით ერთი გული დაიბრუნე")).toBeVisible();
 });
 
 test("a film scene: it plays, subtitles follow, a word pauses it and shows its meaning", async ({ page }) => {
