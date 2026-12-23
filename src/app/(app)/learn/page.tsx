@@ -6,7 +6,7 @@ import { Mascot } from "@/components/mascot";
 import { LessonPath, type PathNode } from "@/components/path/lesson-path";
 import { EmptyState, FilterLinks, Notice, ProgressBar } from "@/components/ui";
 import { ButtonLink } from "@/components/ui/button";
-import { localDay } from "@/lib/dates";
+import { localDay, streakAtRisk } from "@/lib/dates";
 import { MAX_HEARTS, waitText } from "@/lib/hearts";
 import { SKILL_KA } from "@/lib/labels";
 import { requireUser } from "@/server/auth/session";
@@ -64,6 +64,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
   const xp = today?.xp ?? 0;
   const left = Math.max(0, profile.dailyGoalXp - xp);
   const hearts = heartsOf(user);
+  const rescue = xp === 0 && streakAtRisk(profile, localDay(profile.timezone));
 
   return (
     <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -72,7 +73,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
         <div className="mb-5 flex items-center gap-3">
           <Mascot mood={left === 0 ? "cheer" : "happy"} className="size-20 shrink-0" />
           <p className="card relative px-4 py-3 text-[17px] font-medium">
-            {level.total === 0 ? "ამ დონის გაკვეთილებს ჯერ ვამზადებ. მალე დავიწყებთ!" : level.done === 0 && xp === 0 ? `გამარჯობა, ${profile.displayName}! მე ჯიკო ვარ. დავიწყოთ პირველი გაკვეთილით.` : left === 0 ? "დღევანდელი მიზანი შესრულებულია. ყოჩაღ!" : `დღის მიზნამდე ${left} XP დარჩა. წავედით!`}
+            {level.total === 0 ? "ამ დონის გაკვეთილებს ჯერ ვამზადებ. მალე დავიწყებთ!" : rescue ? `გუშინ გამოტოვე, მაგრამ შენი სერია დაცულია (${profile.streak}). ისწავლე დღესვე, რომ არ დაკარგო!` : level.done === 0 && xp === 0 ? `გამარჯობა, ${profile.displayName}! მე ჯიკო ვარ. დავიწყოთ პირველი გაკვეთილით.` : left === 0 ? "დღევანდელი მიზანი შესრულებულია. ყოჩაღ!" : `დღის მიზნამდე ${left} XP დარჩა. წავედით!`}
           </p>
         </div>
         <FilterLinks label="დონეები" items={path.levels.map((l) => ({ href: `/learn?level=${l.cefr}`, label: l.cefr, active: l.cefr === level.cefr }))} />

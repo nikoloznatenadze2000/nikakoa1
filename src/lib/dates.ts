@@ -12,16 +12,37 @@ export const daysBetween = (from: Date, to: Date) => Math.round((to.getTime() - 
 /** Monday of the week that contains `day`. */
 export const weekStart = (day: Date) => addDays(day, -((day.getUTCDay() + 6) % 7));
 
-export function nextStreak(streak: number, lastActive: Date | null, today: Date): number {
-  if (!lastActive) return 1;
-  const gap = daysBetween(lastActive, today);
-  if (gap <= 0) return Math.max(1, streak);
-  return gap === 1 ? streak + 1 : 1;
+export interface StreakState {
+  streak: number;
+  lastActiveDay: Date | null;
+  /** The last missed day that was forgiven. */
+  streakSavedDay: Date | null;
 }
 
-/** The stored streak goes stale when a day is missed; this is the value to show. */
-export function visibleStreak(streak: number, lastActive: Date | null, today: Date): number {
-  return lastActive && daysBetween(lastActive, today) <= 1 ? streak : 0;
+/** One missed day in any seven is forgiven. */
+export const SHIELD_DAYS = 7;
+
+export const shieldReady = ({ streakSavedDay }: Pick<StreakState, "streakSavedDay">, missed: Date) =>
+  !streakSavedDay || daysBetween(streakSavedDay, missed) >= SHIELD_DAYS;
+
+/** Yesterday was missed, but the streak lives on if the learner studies today. */
+export const streakAtRisk = (state: StreakState, today: Date) =>
+  state.streak > 0 && state.lastActiveDay !== null && daysBetween(state.lastActiveDay, today) === 2 && shieldReady(state, addDays(today, -1));
+
+/** The streak after studying today. A forgiven day keeps the streak but does not add to it. */
+export function nextStreak(state: StreakState, today: Date): Pick<StreakState, "streak" | "streakSavedDay"> {
+  const { streak, lastActiveDay, streakSavedDay } = state;
+  if (!lastActiveDay) return { streak: 1, streakSavedDay };
+  const gap = daysBetween(lastActiveDay, today);
+  if (gap <= 0) return { streak: Math.max(1, streak), streakSavedDay };
+  if (gap === 1) return { streak: streak + 1, streakSavedDay };
+  return streakAtRisk(state, today) ? { streak: streak + 1, streakSavedDay: addDays(today, -1) } : { streak: 1, streakSavedDay };
+}
+
+/** The stored streak goes stale once it is lost; this is the value to show. */
+export function visibleStreak(state: StreakState, today: Date): number {
+  const { streak, lastActiveDay } = state;
+  return lastActiveDay && (daysBetween(lastActiveDay, today) <= 1 || streakAtRisk(state, today)) ? streak : 0;
 }
 
 export const WEEKDAYS_KA = ["ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ", "კვი"];

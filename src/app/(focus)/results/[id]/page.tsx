@@ -24,7 +24,7 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
   const wrong = items.filter((i) => !i.isCorrect && !i.skipped);
   const right = items.filter((i) => i.isCorrect);
   const score = session.score ?? 0;
-  const streak = visibleStreak(user.profile.streak, user.profile.lastActiveDay, localDay(user.profile.timezone));
+  const streak = visibleStreak(user.profile, localDay(user.profile.timezone));
   const earned = (await searchParams).heart === "1" && EARNS_HEART.includes(session.kind) && score >= LESSON_PASS && user.tier === "FREE";
   const heading = session.kind === "LESSON" ? (score >= LESSON_PASS ? "გაკვეთილი დასრულდა!" : "თითქმის გამოგივიდა") : test ? "ტესტი დასრულდა" : "ვარჯიში დასრულდა!";
   const failedLesson = session.kind === "LESSON" && score < LESSON_PASS;

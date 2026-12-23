@@ -58,7 +58,7 @@ export async function getOverview(user: CurrentUser) {
     week,
     todayXp: goal?.xp ?? 0,
     goalXp: user.profile.dailyGoalXp,
-    streak: visibleStreak(user.profile.streak, user.profile.lastActiveDay, today),
+    streak: visibleStreak(user.profile, today),
     lessonsDone,
     wordsLearned,
     totalSeconds: totals._sum.seconds ?? 0,
