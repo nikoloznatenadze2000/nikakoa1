@@ -6,6 +6,7 @@ import { claimChallenge, listChallenges, recordActivity, weeklyLeaderboard } fro
 import { glossesFor } from "@/server/services/gloss";
 import { finishSession, getSessionResult, startSession, submitAnswer } from "@/server/services/learning";
 import { getLearningPath } from "@/server/services/path";
+import { suggestFor } from "@/server/services/recommend";
 import { listTopics, searchWords, studyTopic } from "@/server/services/vocabulary";
 import { answerFor, createLearner, removeLearners } from "../support/learner";
 
@@ -21,6 +22,22 @@ async function play(user: CurrentUser, start: Start, correct: (index: number) =>
 }
 
 const firstUnit = async (user: CurrentUser) => (await getLearningPath(user))!.levels[0]!.units[0]!;
+
+describe("suggestions for a goal", () => {
+  it("offers topics and texts of the goal, within reach and not finished", async () => {
+    const user = await createLearner({ level: "A2" });
+    const first = await suggestFor(user, "WORK");
+    expect(first.map((s) => s.href).slice(0, 2)).toEqual(["/vocabulary?category=business", "/vocabulary?category=communication"]);
+    const ids = first.slice(2).map((s) => s.href.replace("/reading/", ""));
+    expect(ids.length).toBeGreaterThan(0);
+    for (const text of await db.readingText.findMany({ where: { id: { in: ids } } })) {
+      expect(["BUSINESS", "PROFESSIONAL"]).toContain(text.kind);
+      expect(["A1", "A2"]).toContain(text.cefr);
+    }
+    await play(user, { kind: "READING", refId: ids[0]! });
+    expect((await suggestFor(user, "WORK")).map((s) => s.href)).not.toContain(`/reading/${ids[0]}`);
+  });
+});
 
 describe("the streak", () => {
   it("survives one missed day and stores which day was forgiven", async () => {

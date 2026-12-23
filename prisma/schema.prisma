@@ -141,6 +141,13 @@ enum VocabStatus {
   LEARNED
 }
 
+enum LearningGoal {
+  EXAM
+  WORK
+  TRAVEL
+  PERSONAL
+}
+
 enum SpeakingMode {
   BEGINNER
   EVERYDAY
@@ -229,6 +236,8 @@ model UserProfile {
   displayName     String
   nativeLanguage  String    @default("ka")
   currentLevel    Cefr      @default(A1)
+  /// Why the learner studies; null until they say.
+  goal            LearningGoal?
   accent          Accent    @default(US)
   timezone        String    @default("Asia/Tbilisi")
   dailyGoalXp     Int       @default(50)

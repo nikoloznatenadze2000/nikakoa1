@@ -2,24 +2,26 @@
 
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import type { Accent, Cefr } from "@/generated/prisma/enums";
+import type { Accent, Cefr, LearningGoal } from "@/generated/prisma/enums";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Notice, Select } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
+import { GOAL_ORDER, GOALS } from "@/lib/goals";
 import { CEFR_KA, CEFR_ORDER } from "@/lib/labels";
 import { useAction } from "@/lib/use-action";
 
 interface ProfileValues {
   displayName: string;
   currentLevel: Cefr;
+  goal: LearningGoal | null;
   accent: Accent;
   timezone: string;
   dailyGoalXp: number;
   weeklyGoalDays: number;
   showOnLeaderboard: boolean;
 }
-const GOALS = [[20, "მსუბუქი"], [50, "ჩვეულებრივი"], [100, "სერიოზული"], [200, "ინტენსიური"]] as const;
+const DAILY_GOALS = [[20, "მსუბუქი"], [50, "ჩვეულებრივი"], [100, "სერიოზული"], [200, "ინტენსიური"]] as const;
 
 export function ProfileForm({ initial, timezones }: { initial: ProfileValues; timezones: string[] }) {
   const router = useRouter();
@@ -38,7 +40,8 @@ export function ProfileForm({ initial, timezones }: { initial: ProfileValues; ti
     <form onSubmit={submit} className="card grid gap-5 p-5 sm:grid-cols-2">
       <Field label="სახელი" error={error?.fields.displayName}><Input name="displayName" defaultValue={initial.displayName} required minLength={2} maxLength={40} /></Field>
       <Field label="ინგლისურის დონე"><Select name="currentLevel" defaultValue={initial.currentLevel}>{CEFR_ORDER.map((c) => <option key={c} value={c}>{c}: {CEFR_KA[c]}</option>)}</Select></Field>
-      <Field label="დღის მიზანი"><Select name="dailyGoalXp" defaultValue={initial.dailyGoalXp}>{GOALS.map(([xp, name]) => <option key={xp} value={xp}>{name}: {xp} XP</option>)}</Select></Field>
+      <Field label="რისთვის სწავლობ?"><Select name="goal" defaultValue={initial.goal ?? ""}>{initial.goal === null && <option value="" disabled>აირჩიე</option>}{GOAL_ORDER.map((g) => <option key={g} value={g}>{GOALS[g].titleKa}</option>)}</Select></Field>
+      <Field label="დღის მიზანი"><Select name="dailyGoalXp" defaultValue={initial.dailyGoalXp}>{DAILY_GOALS.map(([xp, name]) => <option key={xp} value={xp}>{name}: {xp} XP</option>)}</Select></Field>
       <Field label="კვირის მიზანი"><Select name="weeklyGoalDays" defaultValue={initial.weeklyGoalDays}>{[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n} დღე</option>)}</Select></Field>
       <Field label="აქცენტი"><Select name="accent" defaultValue={initial.accent}><option value="US">ამერიკული</option><option value="GB">ბრიტანული</option></Select></Field>
       <Field label="დროის სარტყელი"><Select name="timezone" defaultValue={initial.timezone}>{[...new Set([initial.timezone, ...timezones])].map((t) => <option key={t}>{t}</option>)}</Select></Field>
