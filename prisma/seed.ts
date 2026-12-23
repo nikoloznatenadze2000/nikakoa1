@@ -47,32 +47,32 @@ async function audioId(clip: Clip | undefined, title: string): Promise<string | 
 
 type Parent = Pick<Prisma.ExerciseUncheckedCreateInput, "lessonId" | "grammarTopicId" | "listeningId" | "readingId" | "filmId">;
 
-async function createExercise(e: ExerciseSeed, order: number, parent: Parent = {}): Promise<string> {
-  const row = await db.exercise.create({
-    data: {
-      ...parent,
-      order,
-      type: e.type,
-      skill: e.skill,
-      purpose: e.purpose,
-      instructionKa: e.instructionKa,
-      passage: e.passage,
-      points: e.points,
-      audioId: await audioId(e.audio, e.questions[0]!.right[0]!),
-      questions: {
-        create: e.questions.map((q, i) => ({
-          order: i,
-          prompt: q.prompt,
-          promptKa: q.promptKa,
-          emoji: q.emoji || null,
-          explanationKa: q.why ?? "",
-          minWords: q.minWords,
-          answers: { create: [...q.right.map((text) => ({ text, isCorrect: true })), ...(q.wrong ?? []).map((text) => ({ text, isCorrect: false }))].map((a, n) => ({ ...a, order: n })) },
-        })),
-      },
+async function exerciseData(e: ExerciseSeed, order: number) {
+  return {
+    order,
+    type: e.type,
+    skill: e.skill,
+    purpose: e.purpose,
+    instructionKa: e.instructionKa,
+    passage: e.passage,
+    points: e.points,
+    audioId: await audioId(e.audio, e.questions[0]!.right[0]!),
+    questions: {
+      create: e.questions.map((q, i) => ({
+        order: i,
+        prompt: q.prompt,
+        promptKa: q.promptKa,
+        emoji: q.emoji || null,
+        explanationKa: q.why ?? "",
+        minWords: q.minWords,
+        answers: { create: [...q.right.map((text) => ({ text, isCorrect: true })), ...(q.wrong ?? []).map((text) => ({ text, isCorrect: false }))].map((a, n) => ({ ...a, order: n })) },
+      })),
     },
-  });
-  return row.id;
+  };
+}
+
+async function createExercise(e: ExerciseSeed, order: number, parent: Parent = {}): Promise<string> {
+  return (await db.exercise.create({ data: { ...parent, ...(await exerciseData(e, order)) } })).id;
 }
 
 async function createAssessment(a: Omit<AssessmentSeed, "exercises">, exerciseIds: string[], parent: { unitId?: string; levelId?: string } = {}) {
@@ -129,8 +129,9 @@ async function seedCourse() {
       include: { _count: { select: { units: true } } },
     });
     const built = BUILT.find((l) => l.cefr === cefr);
-    const units = built?.units.map((u) => u.unit) ?? OUTLINE[cefr as keyof typeof OUTLINE];
+
     if (level._count.units === 0) {
+      const units = built ? built.units.map((u) => u.unit) : OUTLINE[cefr as keyof typeof OUTLINE];
       for (const [unitOrder, unit] of units.entries()) {
         await db.unit.create({
           data: {
@@ -145,32 +146,31 @@ async function seedCourse() {
 }
 
 /**
- * Gives a level's empty lessons their exercises and opens them, also when the site already had the bare titles.
- * A lesson that is open or has any exercise is left as the administrator made it.
+ * Writes the exercises of lessons that so far have only a title, and publishes them. A site that was
+ * seeded before a level was written gets its lessons this way. Exams come first and each lesson is
+ * one write, so an interrupted run picks up where it stopped.
  */
 async function fillLevel(levelId: string, built: (typeof BUILT)[number]) {
-  const rows = await db.unit.findMany({
-    where: { levelId },
-    include: { assessments: { select: { id: true } }, lessons: { where: { isPublished: false, exercises: { none: {} } } } },
-  });
-  const jobs = built.units.flatMap((content) => {
-    const row = rows.find((r) => r.titleEn === content.unit.en);
-    return row && row.lessons.length > 0 ? [{ row, ...content }] : [];
-  });
-  if (jobs.length === 0) return;
+  const empty = await db.lesson.findMany({ where: { unit: { levelId }, isPublished: false, exercises: { none: {} } }, include: { unit: { select: { titleEn: true } } } });
+  if (empty.length === 0) return;
 
-  // Exams come first, so a run that stops halfway is completed by the next one.
-  if (!(await db.assessment.findFirst({ where: { levelId, unitId: null } }))) await createAssessment(built.exam, await createExercises(built.exam.exercises), { levelId });
-  for (const { row, unit, lessons, exam } of jobs) {
-    if (row.assessments.length === 0) await createAssessment(exam, await createExercises(exam.exercises), { unitId: row.id });
-    for (const lesson of row.lessons) {
-      const i = unit.lessons.findIndex(([titleEn]) => titleEn === lesson.titleEn);
-      if (i < 0) continue;
-      // Attached in one step: a lesson never opens with only some of its exercises.
-      const ids = await createExercises(lessons[i]!);
+  if (!(await db.assessment.findFirst({ where: { levelId, unitId: null, kind: "LEVEL_EXAM" } }))) {
+    await createAssessment(built.exam, await createExercises(built.exam.exercises), { levelId });
+  }
+  for (const { unit, lessons, exam } of built.units) {
+    const waiting = empty.filter((l) => l.unit.titleEn === unit.en);
+    if (waiting.length === 0) continue;
+    const unitId = waiting[0]!.unitId;
+    if (!(await db.assessment.findFirst({ where: { unitId, kind: "UNIT_EXAM" } }))) await createAssessment(exam, await createExercises(exam.exercises), { unitId });
+
+    for (const [i, [titleEn]] of unit.lessons.entries()) {
+      const lesson = waiting.find((l) => l.titleEn === titleEn);
+      if (!lesson) continue;
+      const exercises = [];
+      for (const [order, e] of lessons[i]!.entries()) exercises.push(await exerciseData(e, order));
       await db.lesson.update({
         where: { id: lesson.id },
-        data: { isPublished: true, exercises: { connect: ids.map((id) => ({ id })) }, vocabulary: i === 0 ? { deleteMany: {}, ...wordLinks(unit.words.map((w) => w[0])) } : undefined },
+        data: { isPublished: true, minutes: i === 4 ? 12 : 8, exercises: { create: exercises }, vocabulary: i === 0 ? wordLinks(unit.words.map((w) => w[0])) : undefined },
       });
     }
   }
