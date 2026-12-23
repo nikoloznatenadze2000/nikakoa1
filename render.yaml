@@ -2,19 +2,16 @@
 databases:
   - name: linguapro-db
     plan: free
-    region: frankfurt
+    region: oregon
     postgresMajorVersion: "16"
     ipAllowList: []
 
 services:
   - type: web
-    name: linguapro
-    runtime: node
+    name: nikakoa1
+    runtime: docker
     plan: free
-    region: frankfurt
-    # The free plan has no pre-deploy step, so the database is prepared during the build.
-    buildCommand: npm ci --include=dev && npm run build && npm run db:deploy && npm run db:seed && npm run admin:create
-    startCommand: npm start
+    region: oregon
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
@@ -24,8 +21,3 @@ services:
       # Render's edge and router each add themselves to X-Forwarded-For.
       - key: TRUSTED_PROXIES
         value: "3"
-      # Asked for once, when the Blueprint is created.
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
-        sync: false

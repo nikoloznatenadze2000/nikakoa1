@@ -918,3 +918,9 @@ model RateLimit {
 
   @@index([windowStart])
 }
+
+/// Course material that has already been added, so a restart does not add it again.
+model SeedRun {
+  hash      String   @id
+  createdAt DateTime @default(now())
+}
