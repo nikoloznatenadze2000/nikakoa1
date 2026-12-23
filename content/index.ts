@@ -29,11 +29,11 @@ export const unitAccent = (index: number): Accent => (index % 2 === 0 ? "US" : "
 /** From B1 on a sentence can be translated in many ways, so the learner sees how the expected one begins. */
 const needsGuide = (cefr: Cefr) => cefr !== "A1" && cefr !== "A2";
 
-export const BUILT = FULL_LEVELS.map(({ cefr, units }, level) => ({
+export const BUILT = FULL_LEVELS.map(({ cefr, units }) => ({
   cefr,
   units: units.map((unit, i) => {
     const guided = needsGuide(cefr);
-    const seed = level * 100 + i + 1;
+    const seed = LEVEL_UNITS.findIndex((l) => l.cefr === cefr) * 100 + i + 1;
     return { unit, lessons: buildLessons(unit, seed, unitAccent(i), guided), exam: buildUnitExam(unit, seed, unitAccent(i), guided) };
   }),
   exam: buildLevelExam(cefr, units, needsGuide(cefr)),
