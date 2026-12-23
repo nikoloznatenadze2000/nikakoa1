@@ -1,4 +1,4 @@
-import type { UnitOutline } from "./types";
+import type { UnitContent, UnitMaterial, UnitOutline } from "./types";
 
 type Row = [en: string, ka: string, about: string, ...lessons: [string, string, string][]];
 const unit = ([en, ka, about, ...lessons]: Row): UnitOutline => ({ en, ka, about, lessons });
@@ -62,3 +62,7 @@ export const OUTLINE: Record<"B1" | "B2" | "C1" | "C2", UnitOutline[]> = {
     ] as Row[]
   ).map(unit),
 };
+
+/** Joins the material of a level to its outline, unit by unit in the same order. */
+export const withOutline = (cefr: keyof typeof OUTLINE, material: UnitMaterial[]): UnitContent[] =>
+  material.map((m, i) => ({ ...OUTLINE[cefr][i]!, ...m }));

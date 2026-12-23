@@ -89,7 +89,10 @@ function gapFromExample(words: Word[], word: Word, seed: number): QuestionSeed |
   return { prompt: word[6].replace(pattern, "___"), promptKa: word[7], right: [word[0]], wrong: pick(pool, 2, seed).map((w) => w[0]), why: meaningNote(word) };
 }
 
-const toEnglish = ([en, ka, also = []]: Pair): QuestionSeed => ({ prompt: ka, right: [en, ...also] });
+const toEnglish = ([en, ka, also = []]: Pair, guided: boolean): QuestionSeed => ({
+  prompt: ka, right: [en, ...also],
+  ...(guided && { promptKa: `დაიწყე ასე: ${en.split(" ").slice(0, 2).join(" ")} …` }),
+});
 
 function toGeorgian([en, ka]: Pair, decoy: Pair): QuestionSeed {
   const used = new Set(ka.replace(/[.,!?]/g, "").split(/\s+/));
@@ -114,7 +117,7 @@ const matchDefinitions = (words: Word[]) => exercise("MATCH_DEFINITION", "VOCABU
 export const LESSON_FOCUS: Skill[] = ["VOCABULARY", "GRAMMAR", "LISTENING", "READING", "SPEAKING"];
 
 /** The five lessons of a unit. Between them they use all fifteen exercise types. */
-export function buildLessons(unit: UnitContent, seed: number, accent: Accent): ExerciseSeed[][] {
+export function buildLessons(unit: UnitContent, seed: number, accent: Accent, guided = false): ExerciseSeed[][] {
   const { words, pairs } = unit;
   const pictured = words.filter((w) => w[4]).slice(0, 4);
   const rest = words.filter((w) => !pictured.includes(w)).slice(0, 4);
@@ -136,7 +139,7 @@ export function buildLessons(unit: UnitContent, seed: number, accent: Accent): E
       exercise("FILL_BLANK", "GRAMMAR", unit.fill.map(fromFill)),
       exercise("ORDER_WORDS", "GRAMMAR", [order(pair(0)), order(pair(1))]),
       exercise("CORRECT_MISTAKE", "GRAMMAR", unit.fix.map(fromFix)),
-      exercise("TRANSLATE_TO_TARGET", "GRAMMAR", [toEnglish(pair(2))]),
+      exercise("TRANSLATE_TO_TARGET", "GRAMMAR", [toEnglish(pair(2), guided)]),
     ],
     [
       hear(pairs, pair(3), seed, accent),
@@ -150,19 +153,19 @@ export function buildLessons(unit: UnitContent, seed: number, accent: Accent): E
       exercise("READ_ANSWER", "READING", unit.reading.questions.map(fromChoice), { passage: unit.reading.text }),
       exercise("TRANSLATE_TO_NATIVE", "READING", [toGeorgian(pair(0), pair(2)), toGeorgian(pair(4), pair(3))]),
       exercise("FILL_BLANK", "VOCABULARY", gaps.slice(3, 6)),
-      exercise("TRANSLATE_TO_TARGET", "WRITING", [toEnglish(pair(3))]),
+      exercise("TRANSLATE_TO_TARGET", "WRITING", [toEnglish(pair(3), guided)]),
     ],
     [
       repeat(pair(4), accent),
       repeat(pair(0), accent),
       exercise("SPEAKING_QUESTION", "SPEAKING", [{ prompt: unit.speak.question, promptKa: unit.speak.ka, right: [unit.speak.sample], minWords: 5 }], { points: 20 }),
-      exercise("TRANSLATE_TO_TARGET", "WRITING", [toEnglish(pair(5))]),
+      exercise("TRANSLATE_TO_TARGET", "WRITING", [toEnglish(pair(5), guided)]),
       exercise("WRITE_PARAGRAPH", "WRITING", [{ prompt: unit.write.prompt, promptKa: unit.write.ka, right: [unit.write.sample], minWords: unit.write.min }], { points: 30 }),
     ],
   ];
 }
 
-export function buildUnitExam(unit: UnitContent, seed: number, accent: Accent): AssessmentSeed {
+export function buildUnitExam(unit: UnitContent, seed: number, accent: Accent, guided = false): AssessmentSeed {
   const { words, pairs } = unit;
   const gaps = words.flatMap((w, i) => gapFromExample(words, w, seed * 13 + i) ?? []);
   return {
@@ -178,12 +181,12 @@ export function buildUnitExam(unit: UnitContent, seed: number, accent: Accent): 
       dictate(pairs[2]!, accent),
       exercise("FILL_BLANK", "VOCABULARY", gaps.slice(-2)),
       exercise("CORRECT_MISTAKE", "GRAMMAR", [fromFix(unit.fix[1]!)]),
-      exercise("TRANSLATE_TO_TARGET", "WRITING", [toEnglish(pairs[1]!)]),
+      exercise("TRANSLATE_TO_TARGET", "WRITING", [toEnglish(pairs[1]!, guided)]),
     ],
   };
 }
 
-export function buildLevelExam(cefr: Cefr, units: UnitContent[]): AssessmentSeed {
+export function buildLevelExam(cefr: Cefr, units: UnitContent[], guided = false): AssessmentSeed {
   const accents: Accent[] = ["US", "GB"];
   const at = (i: number) => units[i % units.length]!;
   return {
@@ -198,7 +201,7 @@ export function buildLevelExam(cefr: Cefr, units: UnitContent[]): AssessmentSeed
       exercise("READ_ANSWER", "READING", at(8).reading.questions.map(fromChoice), { passage: at(8).reading.text }),
       ...[2, 5].map((i) => dictate(at(i).pairs[1]!, accents[i % 2]!)),
       exercise("CORRECT_MISTAKE", "GRAMMAR", [0, 3, 6, 9].map((i) => fromFix(at(i).fix[0]!))),
-      exercise("TRANSLATE_TO_TARGET", "WRITING", [1, 5, 9].map((i) => toEnglish(at(i).pairs[4]!))),
+      exercise("TRANSLATE_TO_TARGET", "WRITING", [1, 5, 9].map((i) => toEnglish(at(i).pairs[4]!, guided))),
     ],
   };
 }
