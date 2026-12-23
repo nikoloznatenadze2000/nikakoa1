@@ -6,13 +6,13 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 
 | Area | State |
 | --- | --- |
-| A1 and A2 | 20 units, 100 lessons, 20 unit exams and 2 level exams, ready to use |
-| B1 to C2 | 40 units and 200 lesson titles with objectives. Lesson exercises still have to be written in the admin panel, so these levels are hidden |
-| Library | 21 grammar topics, 12 recordings, 10 reading texts and 10 writing tasks across all levels, 222 dictionary words |
+| A1, A2 and B2 | 30 units, 150 lessons, 30 unit exams and 3 level exams, ready to use |
+| B1, C1 and C2 | 30 units and 150 lesson titles with objectives. A level opens once `content/` holds exercises for its ten units |
+| Library | 21 grammar topics, 12 recordings, 10 reading texts and 10 writing tasks across all levels, 322 dictionary words |
 | Learning loop | Winding path, full-screen lessons, missed questions come back, 5 hearts (one returns every 30 minutes or after practice), streaks, weekly table |
 | Films | 7 short scenes with English and Georgian subtitles, cut from two openly licensed films. More can be added in the admin panel with a video link and subtitles |
 | Tap to translate | Every word of the texts, transcripts and scenes shows its Georgian meaning and the translated sentence |
-| Audio | 602 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
+| Audio | 875 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
 | AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
 | Premium | Limits and access work; an administrator switches the plan. There is no payment provider yet |
 | Not built | Password reset by email, online payments |
