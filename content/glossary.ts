@@ -1,3 +1,5 @@
+import { TEXT_WORDS } from "./texts/glossary";
+
 /**
  * Georgian meanings for the words of the texts, recordings and film scenes, in the sense they are used there.
  * Entries are written as they appear in a text, so "went" has its own line. Phrases win over single words.
@@ -1058,7 +1060,7 @@ blood's = სისხლი (is-ით)
 `;
 
 export const GLOSSARY: ReadonlyMap<string, string> = new Map(
-  SOURCE.trim().split("\n").map((line) => {
+  `${SOURCE.trim()}\n${TEXT_WORDS.trim()}`.split("\n").map((line) => {
     const at = line.indexOf(" = ");
     return [line.slice(0, at), line.slice(at + 3)] as const;
   }),
