@@ -7,6 +7,7 @@ import { SayButton } from "@/components/audio/say-button";
 import { Badge } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
+import { PART_OF_SPEECH_KA } from "@/lib/labels";
 import type { Word } from "@/server/services/vocabulary";
 
 export function SaveWordButton({ id, word, initial }: { id: string; word: string; initial: boolean }) {
@@ -47,7 +48,7 @@ export function WordCard({ word }: { word: Word }) {
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
           <h3 className="text-lg font-bold" lang="en">{word.emoji && <span aria-hidden className="mr-2">{word.emoji}</span>}{word.word}</h3>
-          {(word.ipa || word.partOfSpeech) && <p className="text-[15px] text-muted" lang="en">{word.ipa && `/${word.ipa}/`} {word.partOfSpeech}</p>}
+          {(word.ipa || word.partOfSpeech) && <p className="text-[15px] text-muted">{word.ipa && <span lang="en">/{word.ipa}/ </span>}{PART_OF_SPEECH_KA[word.partOfSpeech] ?? word.partOfSpeech}</p>}
           <p className="mt-1 text-[17px] font-medium text-primary">{word.translationKa}</p>
         </div>
         <SayButton text={word.word} audioUrl={word.audioUrl} />

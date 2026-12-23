@@ -26,7 +26,7 @@ export default async function TestsPage() {
     <div className="space-y-8">
       <PageHeader title="ტესტები">შეამოწმე ცოდნა. ყოველი ტესტის ბოლოს ნახავ ქულას, ახსნებს და სუსტ მხარეებს.</PageHeader>
       <div className="grid gap-4 md:grid-cols-3">
-        <section className="cloth flex flex-col rounded-[14px] p-5"><h2 className="text-xl font-bold text-white">დღის ქვიზი</h2><p className="mt-2 mb-5">10 შემთხვევითი კითხვა იმ მასალიდან, რომელიც უკვე გაიარე.</p><ButtonLink href="/play?kind=DAILY_QUIZ" variant="saffron" className="mt-auto self-start">დაწყება</ButtonLink></section>
+        <section className="cloth flex flex-col rounded-[14px] p-5"><h2 className="text-xl font-bold text-white">დღის ქვიზი</h2><p className="mt-2 mb-5">10 შემთხვევითი კითხვა შენი დონის მასალიდან.</p><ButtonLink href="/play?kind=DAILY_QUIZ" variant="saffron" className="mt-auto self-start">დაწყება</ButtonLink></section>
         <section className="card flex flex-col p-5"><h2 className="text-xl font-bold">შეცდომების გამეორება</h2><p className="mt-2 mb-5 text-muted">{mistakes > 0 ? `გასასწორებელი გაქვს ${mistakes} შეცდომა.` : "გასასწორებელი შეცდომა არ გაქვს."}</p>{mistakes > 0 && <ButtonLink href="/play?kind=MISTAKES" className="mt-auto self-start">დაწყება</ButtonLink>}</section>
         <AiPracticeCard enabled={aiEnabled()} />
       </div>

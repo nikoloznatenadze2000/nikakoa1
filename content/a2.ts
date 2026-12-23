@@ -5,10 +5,10 @@ export const A2: UnitContent[] = [
     en: "Last weekend", ka: "გასული შაბათ-კვირა", about: "წარსული ამბების მოყოლა Past Simple-ით.", category: "everyday-life",
     lessons: [
       ["Things we did", "რა გავაკეთეთ", "ისწავლი წარსულზე საუბრისთვის საჭირო სიტყვებს."],
-      ["Past Simple: regular verbs", "წარსული მარტივი: წესიერი ზმნები", "შეძლებ თქვა რა მოხდა გუშინ ან გასულ კვირას."],
+      ["Past Simple: regular verbs", "წარსული მარტივი: წესიერი ზმნები", "შეძლებ თქვა, რა მოხდა გუშინ ან გასულ კვირას."],
       ["What did you do?", "რა გააკეთე?", "გაიგებ მეგობრების საუბარს შაბათ-კვირაზე."],
       ["A surprise party", "სიურპრიზი დაბადების დღეზე", "წაიკითხავ მოკლე ამბავს."],
-      ["My weekend story", "ჩემი შაბათ-კვირის ამბავი", "მოყვები შენს გასულ შაბათ-კვირას."],
+      ["My weekend story", "ჩემი შაბათ-კვირის ამბავი", "მოჰყვები, როგორ გაატარე შაბათ-კვირა."],
     ],
     words: [
       ["party", "წვეულება", "noun", "ˈpɑːrti", "🎉", "a social event with food, music and guests", "The party started at eight.", "წვეულება რვაზე დაიწყო.", ["celebration"]],
@@ -66,7 +66,7 @@ export const A2: UnitContent[] = [
       ["Went, saw, bought", "არაწესიერი ზმნები", "გამოიყენებ არაწესიერ ზმნებს წარსულში."],
       ["Checking in", "რეგისტრაცია სასტუმროში", "გაიგებ სასტუმროში მისვლის დიალოგს."],
       ["A lost suitcase", "დაკარგული ჩემოდანი", "წაიკითხავ მოგზაურობის ამბავს."],
-      ["My best trip", "ჩემი საუკეთესო მოგზაურობა", "მოყვები მოგზაურობის შესახებ."],
+      ["My best trip", "ჩემი საუკეთესო მოგზაურობა", "მოჰყვები შენი მოგზაურობის ამბავს."],
     ],
     words: [
       ["airport", "აეროპორტი", "noun", "ˈerpɔːrt", "🛫", "a place where planes take off and land", "We got to the airport early.", "აეროპორტში ადრე მივედით."],
@@ -93,9 +93,9 @@ export const A2: UnitContent[] = [
     ],
     pairs: [
       ["We went to Italy last year.", "შარშან იტალიაში წავედით.", ["Last year we went to Italy."]],
-      ["I lost my suitcase.", "ჩემოდანი დავკარგე."],
+      ["I lost my suitcase.", "ჩემოდანი დავკარგე.", ["I have lost my suitcase."]],
       ["She bought two tickets.", "მან ორი ბილეთი იყიდა.", ["He bought two tickets."]],
-      ["Where did you stay?", "სად გაჩერდი?"],
+      ["Where did you stay?", "სად გაჩერდი?", ["Where did you stop?"]],
       ["I have a reservation.", "დაჯავშნილი მაქვს.", ["I have a booking."]],
       ["Our flight was three hours late.", "ჩვენი ფრენა სამი საათით დაგვიანდა.", ["Our flight was late by three hours.", "Our flight was delayed by three hours."]],
     ],
@@ -205,7 +205,7 @@ export const A2: UnitContent[] = [
     ],
     fix: [
       ["I am knowing your colleague.", "I know your colleague.", "know მდგომარეობის ზმნაა და -ing ფორმა არ აქვს."],
-      ["She is work from home today.", "She is working from home today.", "is-ის შემდეგ საჭიროა -ing ფორმა."],
+      ["She is work from home today.", "She is working from home today.", "is-ის შემდეგ საჭიროა -ing ფორმა.", ["She works from home today."]],
     ],
     pairs: [
       ["I am writing a report at the moment.", "ამ მომენტში ანგარიშს ვწერ.", ["At the moment I am writing a report.", "I am writing a report now."]],
@@ -268,7 +268,7 @@ export const A2: UnitContent[] = [
     pairs: [
       ["Can we have the bill, please?", "შეიძლება ანგარიში?", ["Could we have the bill, please?", "Can I have the bill, please?", "Could I have the bill, please?", "The bill, please."]],
       ["Would you like a dessert?", "დესერტს ინებებთ?", ["Would you like some dessert?", "Would you like dessert?"]],
-      ["I would like the fish, please.", "თევზი მინდა, თუ შეიძლება.", ["I'd like fish, please."]],
+      ["I would like the fish, please.", "თევზი მინდა, თუ შეიძლება.", ["I'd like fish, please.", "I want fish, please.", "I want the fish, please."]],
       ["How much sugar do you want?", "რამდენი შაქარი გინდა?"],
       ["A table for two, please.", "მაგიდა ორისთვის, თუ შეიძლება."],
       ["This soup is too spicy.", "ეს სუპი ძალიან ცხარეა.", ["This soup is very spicy."]],
@@ -327,7 +327,7 @@ export const A2: UnitContent[] = [
       ["My brother is taller than me.", "ჩემი ძმა ჩემზე მაღალია.", ["My brother is taller than I am."]],
       ["This is the best café in the city.", "ეს საუკეთესო კაფეა ქალაქში.", ["This is the best cafe in town.", "This is the best cafe in the city."]],
       ["The village is quieter than the city.", "სოფელი ქალაქზე წყნარია.", ["The village is more quiet than the city."]],
-      ["The train is more comfortable than the bus.", "მატარებელი ავტობუსზე მოსახერხებელია."],
+      ["The train is more comfortable than the bus.", "მატარებელი ავტობუსზე მოსახერხებელია.", ["The train is more convenient than the bus."]],
       ["Which hotel is cheaper?", "რომელი სასტუმროა უფრო იაფი?"],
       ["It is the most beautiful beach in Georgia.", "ეს საქართველოს ყველაზე ლამაზი პლაჟია.", ["This is the most beautiful beach in Georgia."]],
     ],
@@ -383,7 +383,7 @@ export const A2: UnitContent[] = [
     ],
     pairs: [
       ["I will call you tomorrow.", "ხვალ დაგირეკავ.", ["Tomorrow I will call you."]],
-      ["It will probably rain.", "ალბათ იწვიმებს.", ["It is probably going to rain."]],
+      ["It will probably rain.", "ალბათ იწვიმებს.", ["It is probably going to rain.", "Maybe it will rain.", "Perhaps it will rain."]],
       ["I think robots will help us.", "ვფიქრობ, რობოტები დაგვეხმარებიან.", ["I think that robots will help us."]],
       ["I promise I won't be late.", "გპირდები, რომ არ დავაგვიანებ.", ["I promise that I won't be late."]],
       ["Will you help me?", "დამეხმარები?"],
@@ -436,16 +436,16 @@ export const A2: UnitContent[] = [
       ["He ___ just arrived.", ["has", "'s"], "ის ახლახან მოვიდა.", "he-სთან Present Perfect იწარმოება has-ით."],
     ],
     fix: [
-      ["I have went to Paris twice.", "I have been to Paris twice.", "ნამყოფობას ვამბობთ have been to-თი."],
+      ["I have went to Paris twice.", "I have been to Paris twice.", "ნამყოფობას ვამბობთ have been to-თი.", ["I went to Paris twice."]],
       ["She has finished her work yesterday.", "She finished her work yesterday.", "yesterday-სთან Present Perfect არ გამოიყენება."],
     ],
     pairs: [
       ["Have you ever been to London?", "ოდესმე ლონდონში ყოფილხარ?"],
       ["I have never tried sushi.", "სუში არასოდეს გამისინჯავს.", ["I have never eaten sushi."]],
-      ["She has already finished.", "მან უკვე დაამთავრა.", ["He has already finished.", "She has finished already."]],
+      ["She has already finished.", "მან უკვე დაამთავრა.", ["He has already finished.", "She has finished already.", "He has finished already."]],
       ["We have just arrived.", "ახლახან მოვედით."],
       ["I have lost my keys.", "გასაღებები დავკარგე.", ["I lost my keys."]],
-      ["He has met many famous people.", "ის ბევრ ცნობილ ადამიანს შეხვედრია.", ["She has met many famous people.", "He has met a lot of famous people."]],
+      ["He has met many famous people.", "ის ბევრ ცნობილ ადამიანს შეხვედრია.", ["She has met many famous people.", "He has met a lot of famous people.", "She has met a lot of famous people."]],
     ],
     dialogue: {
       lines: "Emma: Have you ever ridden a horse?\nSandro: Yes, I have. I rode one in Tusheti two years ago.\nEmma: Was it difficult?\nSandro: A little, but it was a great adventure. What about you?\nEmma: I've never tried it, but I've always wanted to.\nSandro: Then come with us in July!",
@@ -501,9 +501,9 @@ export const A2: UnitContent[] = [
       ["You must change your password.", "პაროლი უნდა შეცვალო.", ["You have to change your password."]],
       ["We don't have to pay.", "გადახდა არ გვჭირდება.", ["We don't need to pay."]],
       ["You mustn't use your phone here.", "აქ ტელეფონი არ უნდა გამოიყენო.", ["You can't use your phone here.", "You must not use a phone here."]],
-      ["My battery is empty.", "ბატარეა დამიჯდა.", ["My battery is dead."]],
+      ["My battery is empty.", "ბატარეა დამიჯდა.", ["My battery is dead.", "My battery died.", "My battery has died."]],
       ["Do I have to download the app?", "აპლიკაცია უნდა ჩამოვტვირთო?", ["Must I download the app?"]],
-      ["The screen is broken.", "ეკრანი გატეხილია."],
+      ["The screen is broken.", "ეკრანი გატეხილია.", ["The screen is cracked."]],
     ],
     dialogue: {
       lines: "Technician: Hello, how can I help?\nNata: My phone isn't working. The screen is black.\nTechnician: When did it stop?\nNata: This morning. I dropped it in the kitchen.\nTechnician: You'll have to leave it here for two days.\nNata: Do I have to pay now?\nTechnician: No, you don't. You can pay when it's ready.",
@@ -553,13 +553,13 @@ export const A2: UnitContent[] = [
     ],
     fix: [
       ["If you will spend less, you will have more.", "If you spend less, you will have more.", "if-ის შემდეგ will არ გამოიყენება."],
-      ["Can you borrow me some money?", "Can you lend me some money?", "borrow ნიშნავს სესხად აღებას, lend კი სესხად მიცემას."],
+      ["Can you borrow me some money?", "Can you lend me some money?", "borrow ნიშნავს სესხად აღებას, lend კი სესხად მიცემას.", ["Can I borrow some money?"]],
     ],
     pairs: [
       ["If it rains, we will stay at home.", "თუ იწვიმებს, სახლში დავრჩებით.", ["We will stay at home if it rains.", "If it rains, we will stay home."]],
       ["Can I pay by card?", "შეიძლება ბარათით გადახდა?", ["Can I pay with a card?", "Can I pay with card?"]],
       ["I want to open a bank account.", "საბანკო ანგარიშის გახსნა მინდა.", ["I would like to open a bank account."]],
-      ["Don't spend all your money.", "მთელ ფულს ნუ დახარჯავ.", ["Don't spend all of your money."]],
+      ["Don't spend all your money.", "მთელ ფულს ნუ დახარჯავ.", ["Don't spend all of your money.", "Don't spend all the money."]],
       ["If I have time, I will call you.", "თუ დრო მექნება, დაგირეკავ.", ["I will call you if I have time."]],
       ["Is there a cash machine near here?", "აქ ახლოს ბანკომატი არის?", ["Is there an ATM near here?", "Is there a cash machine nearby?"]],
     ],

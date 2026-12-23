@@ -27,7 +27,7 @@ export default async function SpeakingPage() {
   return (
     <div className="space-y-8">
       <PageHeader title="საუბარი AI რეპეტიტორთან">აირჩიე სიტუაცია და ილაპარაკე ხმით ან წერით. რეპეტიტორი შენს დონეს ({user.profile.currentLevel}) მოერგება და შეცდომებს ქართულად აგიხსნის.</PageHeader>
-      {enabled ? <p className="text-muted">დღეს დარჩენილია {left} საუბარი {usage.limit}-დან.</p> : <Notice tone="saffron">AI რეპეტიტორი ჯერ არ არის ჩართული. საიტის მფლობელმა უნდა დაამატოს Anthropic-ის API გასაღები.</Notice>}
+      {enabled ? <p className="text-muted">დღეს დარჩენილია {left} საუბარი {usage.limit}-დან.</p> : <Notice tone="saffron">AI რეპეტიტორი ჯერ არ არის ჩართული. მანამდე ლაპარაკი <Link href="/learn" className="font-semibold underline">გაკვეთილებში</Link> ივარჯიშე.</Notice>}
       <Section title="თავისუფალი საუბარი"><FreeTopicForm disabled={!enabled || left === 0} /></Section>
       {MODES.map((mode) => (
         <Section key={mode} title={SPEAKING_MODE_KA[mode]}>
