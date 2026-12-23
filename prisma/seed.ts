@@ -175,38 +175,6 @@ async function fillLevel(levelId: string, built: (typeof BUILT)[number]) {
         data: { isPublished: true, minutes: i === 4 ? 12 : 8, exercises: { create: await exerciseList(lessons[i]!) }, vocabulary: { createMany: { data: vocabulary, skipDuplicates: true } } },
       });
     }
-    if (built) await fillLevel(level.id, built);
-  }
-}
-
-/**
- * Writes the exercises of lessons that so far have only a title, and publishes them. A site that was
- * seeded before a level was written gets its lessons this way. Exams come first and each lesson is
- * one write, so an interrupted run picks up where it stopped.
- */
-async function fillLevel(levelId: string, built: (typeof BUILT)[number]) {
-  const empty = await db.lesson.findMany({ where: { unit: { levelId }, isPublished: false, exercises: { none: {} } }, include: { unit: { select: { titleEn: true } } } });
-  if (empty.length === 0) return;
-
-  if (!(await db.assessment.findFirst({ where: { levelId, unitId: null, kind: "LEVEL_EXAM" } }))) {
-    await createAssessment(built.exam, await createExercises(built.exam.exercises), { levelId });
-  }
-  for (const { unit, lessons, exam } of built.units) {
-    const waiting = empty.filter((l) => l.unit.titleEn === unit.en);
-    if (waiting.length === 0) continue;
-    const unitId = waiting[0]!.unitId;
-    if (!(await db.assessment.findFirst({ where: { unitId, kind: "UNIT_EXAM" } }))) await createAssessment(exam, await createExercises(exam.exercises), { unitId });
-
-    for (const [i, [titleEn]] of unit.lessons.entries()) {
-      const lesson = waiting.find((l) => l.titleEn === titleEn);
-      if (!lesson) continue;
-      const exercises = [];
-      for (const [order, e] of lessons[i]!.entries()) exercises.push(await exerciseData(e, order));
-      await db.lesson.update({
-        where: { id: lesson.id },
-        data: { isPublished: true, minutes: i === 4 ? 12 : 8, exercises: { create: exercises }, vocabulary: i === 0 ? wordLinks(unit.words.map((w) => w[0])) : undefined },
-      });
-    }
   }
 }
 

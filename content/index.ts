@@ -8,7 +8,6 @@ import { buildLessons, buildLevelExam, buildUnitExam, buildVocabularyTest, build
 import { C1 } from "./c1";
 import { C2 } from "./c2";
 import { LISTENING } from "./listening";
-import { LEVELS } from "./meta";
 import type { Word } from "./types";
 import { TOPIC_WORDS } from "./vocabulary";
 
