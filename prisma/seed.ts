@@ -10,6 +10,7 @@ import { GRAMMAR } from "../content/grammar";
 import { LISTENING } from "../content/listening";
 import { ACHIEVEMENTS, CATEGORIES, CHALLENGES, LEVELS } from "../content/meta";
 import { OUTLINE } from "../content/outline";
+import { READING_RULES, ruleClip, ruleTexts } from "../content/reading-rules";
 import { READINGS } from "../content/readings";
 import { WRITING } from "../content/writing";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
@@ -264,11 +265,19 @@ async function seedMotivation() {
   }
 }
 
+/** The rules themselves live in content/; only their recordings need rows. */
+async function seedReadingRules() {
+  for (const text of new Set(READING_RULES.flatMap(ruleTexts))) {
+    for (const accent of ["US", "GB"] as const) await audioId(ruleClip(text, accent), text);
+  }
+}
+
 async function main() {
   await seedDictionary();
   await seedCourse();
   await seedLibrary();
   await seedSkillTests();
+  await seedReadingRules();
   await seedMotivation();
   const [lessons, exercises, questions, vocabulary, audio] = await Promise.all([db.lesson.count(), db.exercise.count(), db.question.count(), db.vocabulary.count(), db.audioFile.count()]);
   console.log({ lessons, exercises, questions, vocabulary, audio });

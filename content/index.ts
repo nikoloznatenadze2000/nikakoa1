@@ -8,6 +8,7 @@ import { buildLessons, buildLevelExam, buildUnitExam, buildVocabularyTest, build
 import { C1 } from "./c1";
 import { C2 } from "./c2";
 import { LISTENING } from "./listening";
+import { READING_RULES, ruleClip, ruleTexts } from "./reading-rules";
 import type { Word } from "./types";
 import { TOPIC_WORDS } from "./vocabulary";
 
@@ -69,6 +70,7 @@ export function allClips(): Clip[] {
     ...DICTIONARY.flatMap(({ word }) => Object.values(wordClips(word))),
     ...BUILT.flatMap((l) => [...l.units.flatMap((u) => [...u.lessons.flat(), ...u.exam.exercises]), ...l.exam.exercises]).flatMap((e) => (e.audio ? [e.audio] : [])),
     ...LISTENING.map(listeningClip),
+    ...READING_RULES.flatMap(ruleTexts).flatMap((text) => [ruleClip(text, "US"), ruleClip(text, "GB")]),
   ];
   return [...new Map(clips.map((c) => [c.key, c])).values()];
 }
