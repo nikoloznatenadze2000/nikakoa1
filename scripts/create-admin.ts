@@ -6,9 +6,10 @@ import { PrismaClient } from "../src/generated/prisma/client";
 
 // Usage: npm run admin:create -- you@example.com
 // The password is read from ADMIN_PASSWORD or typed in; it is never passed as an argument.
+// Without an address it uses ADMIN_EMAIL, which lets a host create the account while it builds.
 
 async function main() {
-  const email = process.argv[2]?.trim().toLowerCase();
+  const email = (process.argv[2] ?? process.env.ADMIN_EMAIL)?.trim().toLowerCase();
   if (!email?.includes("@")) throw new Error("Usage: npm run admin:create -- you@example.com");
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });

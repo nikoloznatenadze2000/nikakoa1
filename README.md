@@ -54,6 +54,12 @@ All settings are environment variables, listed with comments in `.env.example`. 
 
 ## Deploy
 
+### On Render, from the browser
+
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/nikoloznatenadze2000/nikakoa1) reads `render.yaml`, creates the site and its database, fills in the course and creates the administrator from the email and password you type there. It uses the free plan, which has limits: the site sleeps after 15 minutes without visitors, the database expires after 30 days unless upgraded, and recordings uploaded in the admin panel are lost at the next restart unless S3 storage is set. To turn on the AI tutor, add `ANTHROPIC_API_KEY` under Environment.
+
+### On any other host
+
 Any host that runs Node.js with a PostgreSQL database works.
 
 1. Set the variables above on the host.

@@ -5,7 +5,8 @@ const optional = z.string().trim().optional().transform((v) => v || undefined);
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  APP_URL: z.string().default("http://localhost:3000"),
+  // Render announces the public address itself, so nobody has to copy it there by hand.
+  APP_URL: z.string().default(process.env.RENDER_EXTERNAL_URL || "http://localhost:3000"),
   TRUSTED_PROXIES: z.coerce.number().int().min(1).max(5).default(1),
   ANTHROPIC_API_KEY: optional,
   ANTHROPIC_MODEL: optional,
