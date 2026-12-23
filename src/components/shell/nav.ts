@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, ChartNoAxesColumn, Clapperboard, ClipboardCheck, Dumbbell, Languages, Map, Mic, PenLine, SpellCheck, Target, Trophy, UserRound, type LucideIcon } from "lucide-react";
+import { AudioLines, BookOpen, ChartNoAxesColumn, Clapperboard, ClipboardCheck, Dumbbell, Languages, Map, Mic, PenLine, Speech, SpellCheck, Target, Trophy, UserRound, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -11,6 +11,7 @@ export interface NavItem {
 /** Everything a learner can practise outside the path. */
 export const PRACTICE: (NavItem & { about: string })[] = [
   { href: "/films", label: "ფილმები", about: "მოკლე სცენები ქართული სუბტიტრებით", icon: Clapperboard },
+  { href: "/reading-rules", label: "კითხვის წესები", about: "რომელი ასო როდის როგორ იკითხება, ხმით", icon: Speech },
   { href: "/reading", label: "კითხვა", about: "შეეხე სიტყვას და ნახე თარგმანი", icon: BookOpen },
   { href: "/vocabulary", label: "ლექსიკა", about: "ახალი სიტყვები და გამეორება", icon: Languages },
   { href: "/listening", label: "მოსმენა", about: "დიალოგები და ამბები", icon: AudioLines },
