@@ -1,0 +1,28 @@
+import type { Row } from ".";
+
+export const SHOPPING: Row[] = [
+  ["A1", "shop", "მაღაზია", "noun", "ʃɑːp", "🏪", "a place where you buy things", "The shop opens at nine.", "მაღაზია ცხრაზე იღება.", ["store"]],
+  ["A1", "bag", "ჩანთა", "noun", "bæɡ", "👜", "a thing for carrying other things", "Do you need a bag?", "ჩანთა გჭირდებათ?"],
+  ["A1", "trousers", "შარვალი", "noun", "ˈtraʊzərz", "👖", "clothes that cover both legs", "These trousers are too long.", "ეს შარვალი ძალიან გრძელია.", ["pants"]],
+  ["A1", "jacket", "ქურთუკი", "noun", "ˈdʒækɪt", "🧥", "a short coat", "Take your jacket, it's cold.", "ქურთუკი წაიღე, ცივა."],
+  ["A1", "socks", "წინდები", "noun", "sɑːks", "🧦", "soft clothes for your feet", "I need warm socks.", "თბილი წინდები მჭირდება."],
+  ["A1", "skirt", "ქვედაბოლო", "noun", "skɜːrt", "", "clothes that hang from the waist", "She is wearing a black skirt.", "მას შავი ქვედაბოლო აცვია."],
+  ["A1", "wear", "ცმა", "verb", "wer", "", "to have clothes on your body", "I wear jeans at work.", "სამსახურში ჯინსი მაცვია."],
+  ["A2", "size", "ზომა", "noun", "saɪz", "📏", "how big something is", "What size do you wear?", "რა ზომას ატარებთ?"],
+  ["A2", "try on", "მოზომება", "phrasal verb", "ˌtraɪ ˈɑːn", "", "to put on clothes to see if they fit", "Can I try on this dress?", "შეიძლება ეს კაბა მოვიზომო?"],
+  ["A2", "discount", "ფასდაკლება", "noun", "ˈdɪskaʊnt", "🏷️", "a lower price than usual", "Students get a discount.", "სტუდენტებისთვის ფასდაკლებაა."],
+  ["A2", "receipt", "ქვითარი", "noun", "rɪˈsiːt", "🧾", "a paper that shows what you paid", "Keep the receipt, please.", "ქვითარი შეინახეთ."],
+  ["A2", "supermarket", "სუპერმარკეტი", "noun", "ˈsuːpərmɑːrkɪt", "🛒", "a large food shop", "The supermarket is open all night.", "სუპერმარკეტი მთელი ღამე ღიაა."],
+  ["A2", "cash", "ნაღდი ფული", "noun", "kæʃ", "💵", "money in coins and notes", "Can I pay in cash?", "შეიძლება ნაღდი ფულით გადავიხადო?"],
+  ["A2", "queue", "რიგი", "noun", "kjuː", "", "a line of people who are waiting", "There is a long queue at the bank.", "ბანკში გრძელი რიგია.", ["line"]],
+  ["A2", "return", "დაბრუნება", "verb", "rɪˈtɜːrn", "↩️", "to give or send something back", "I want to return this shirt.", "ამ პერანგის დაბრუნება მინდა."],
+  ["B1", "refund", "თანხის დაბრუნება", "noun", "ˈriːfʌnd", "", "money that is given back to you", "They gave me a full refund.", "თანხა სრულად დამიბრუნეს."],
+  ["B1", "bargain", "ხელსაყრელი ნაყიდი", "noun", "ˈbɑːrɡən", "🤑", "something bought for less than its usual price", "This coat was a real bargain.", "ეს პალტო ძალიან ხელსაყრელად ვიყიდე."],
+  ["B1", "fashionable", "მოდური", "adjective", "ˈfæʃnəbl", "", "popular at a particular time", "She always wears fashionable clothes.", "ის ყოველთვის მოდურად იცვამს.", ["stylish"], ["old-fashioned"]],
+  ["B1", "quality", "ხარისხი (ნივთის)", "noun", "ˈkwɑːləti", "", "how good or bad something is", "The quality of the fabric is excellent.", "ქსოვილის ხარისხი შესანიშნავია."],
+  ["B1", "deliver", "მიტანა", "verb", "dɪˈlɪvər", "📦", "to take goods to a person's home", "They deliver orders within two days.", "შეკვეთებს ორ დღეში მიიტანენ."],
+  ["B1", "warranty", "გარანტია", "noun", "ˈwɔːrənti", "", "a promise to repair a product free of charge", "The laptop has a two-year warranty.", "ლეპტოპს ორწლიანი გარანტია აქვს.", ["guarantee"]],
+  ["B2", "consumer", "მომხმარებელი (ბაზარზე)", "noun", "kənˈsuːmər", "", "a person who buys goods for their own use", "The law protects the consumer.", "კანონი მომხმარებელს იცავს."],
+  ["B2", "afford", "ფულის ყოფნა (რამის საყიდლად)", "verb", "əˈfɔːrd", "", "to have enough money for something", "We can't afford a new car.", "ახალი მანქანის ფული არ გვყოფნის."],
+  ["C1", "counterfeit", "ყალბი", "adjective", "ˈkaʊntərfɪt", "", "made to look like the real thing in order to cheat", "Police found counterfeit watches.", "პოლიციამ ყალბი საათები აღმოაჩინა.", ["fake"], ["genuine"]],
+];

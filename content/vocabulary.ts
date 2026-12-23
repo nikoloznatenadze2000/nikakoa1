@@ -1,5 +1,6 @@
 import type { Cefr } from "../src/generated/prisma/enums";
 import type { Word } from "./types";
+import { LIBRARY_WORDS } from "./words";
 
 /** Topic words that no lesson introduces: [category, level, word]. */
 export const TOPIC_WORDS: [category: string, cefr: Cefr, word: Word][] = [
@@ -66,4 +67,5 @@ export const TOPIC_WORDS: [category: string, cefr: Cefr, word: Word][] = [
   ["communication", "C2", ["evasive", "თავის ამრიდებელი", "adjective", "ɪˈveɪsɪv", "", "avoiding a direct answer", "The minister gave an evasive answer.", "მინისტრმა თავის ამრიდებელი პასუხი გასცა.", ["vague"], ["direct"]]],
   ["communication", "C2", ["concede", "დათმობა", "verb", "kənˈsiːd", "", "to admit, often unwillingly, that something is true", "He conceded that she was right.", "მან აღიარა, რომ ქალი მართალი იყო.", ["admit"], ["deny"]]],
   ["communication", "C2", ["rehearse", "წინასწარ გამეორება", "verb", "rɪˈhɜːrs", "", "to practise something before you do it in public", "They rehearsed the play for a month.", "პიესას ერთი თვე იმეორებდნენ.", ["practise"]]],
+  ...LIBRARY_WORDS,
 ];
