@@ -5,8 +5,8 @@ import { ExamEssay } from "@/components/exam/essay";
 import { ExamTaskForm } from "@/components/exam/task-form";
 import { Badge, PageHeader } from "@/components/ui";
 import { requireUser } from "@/server/auth/session";
-import { recordingUrls } from "@/server/services/recordings";
-import { EXAM_PAPERS, examClip, findTask, optionsOf } from "../../../../../../content/exam";
+import { viewTask } from "@/server/services/exam";
+import { EXAM_PAPERS, findTask } from "../../../../../../content/exam";
 
 export const metadata: Metadata = { title: "ეროვნული გამოცდა" };
 
@@ -15,8 +15,6 @@ export default async function ExamTaskPage({ params }: { params: Promise<{ paper
   const { paper, task: n } = await params;
   const task = findTask(paper, Number(n));
   if (!task) notFound();
-  const recording = examClip(task);
-  const { audio } = recording ? await recordingUrls({ audio: recording }) : {};
   const next = findTask(paper, task.n + 1);
   return (
     <div className="mx-auto max-w-3xl">
@@ -27,18 +25,7 @@ export default async function ExamTaskPage({ params }: { params: Promise<{ paper
         <ExamEssay {...task.essay} draftKey={`exam:${paper}`} />
       ) : (
         // The answers stay on the server until the learner has checked theirs.
-        <ExamTaskForm
-          key={`${paper}/${task.n}`}
-          paper={paper}
-          task={task.n}
-          audio={audio}
-          listening={task.script !== undefined}
-          text={task.text}
-          lettered={task.lettered}
-          bank={task.bank}
-          items={task.items.map((item) => ({ prompt: item.prompt, options: optionsOf(task, item) }))}
-          nextHref={next ? `/exam/${paper}/${next.n}` : undefined}
-        />
+        <ExamTaskForm key={`${paper}/${task.n}`} paper={paper} view={await viewTask(task)} nextHref={next ? `/exam/${paper}/${next.n}` : undefined} />
       )}
     </div>
   );

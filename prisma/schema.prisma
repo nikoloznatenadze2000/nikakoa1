@@ -226,6 +226,7 @@ model User {
   usage              UsageCounter[]
   auditLogs          AuditLog[]
   examResults        ExamResult[]
+  examMocks          ExamMock[]
 
   @@index([role])
   @@index([createdAt])
@@ -240,6 +241,22 @@ model ExamResult {
   task      Int
   score     Int
   createdAt DateTime @default(now())
+
+  @@index([userId, paper])
+}
+
+/// A whole practice paper against the clock. `answers` maps the task number to the chosen answers.
+model ExamMock {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paper      String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  answers    Json?
+  essay      String    @default("")
+  /// Points of the six tasks that can be marked; null until finished.
+  score      Int?
 
   @@index([userId, paper])
 }

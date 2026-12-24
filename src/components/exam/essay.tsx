@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Section, Textarea } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { countWords } from "@/lib/grading";
+import { EssayText } from "./essay-text";
 
 /** The essay of an exam paper. The text stays in this browser; the learner compares it with a sample. */
 export function ExamEssay({ topic, min, max, sample, draftKey }: { topic: string; min: number; max: number; sample: string; draftKey: string }) {
@@ -26,7 +27,7 @@ export function ExamEssay({ topic, min, max, sample, draftKey }: { topic: string
         <Button variant="secondary" aria-expanded={shown} onClick={() => setShown(!shown)}>{shown ? "ნიმუშის დამალვა" : "ნიმუშის ნახვა"}</Button>
       </div>
       <p className="text-sm text-muted">ტექსტი მხოლოდ ამ ბრაუზერში ინახება. ჯერ თვითონ დაწერე და ნიმუში მერე გახსენი.</p>
-      {shown && <Section title="ნიმუში"><div lang="en" className="card space-y-3 p-5 text-[17px] leading-relaxed">{sample.split("\n\n").map((p) => <p key={p}>{p}</p>)}</div></Section>}
+      {shown && <Section title="ნიმუში"><EssayText text={sample} /></Section>}
     </div>
   );
 }
