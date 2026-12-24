@@ -86,3 +86,30 @@ test("essay practice: the plan and the checks are kept, length and paragraphs ar
   await expect(list.getByRole("checkbox").first()).toBeChecked();
   expect(errors).toEqual([]);
 });
+
+test("the calendar: a date gives a plan, and work of this week is ticked", async ({ page }) => {
+  const errors = watchErrors(page);
+  await register(page);
+  await page.goto("/exam");
+  await page.getByRole("link", { name: /მომზადების კალენდარი/ }).click();
+  // Six weeks and a day ahead there is always a skill to practise this week.
+  await page.getByLabel("გამოცდის თარიღი").fill(new Date(Date.now() + 43 * 86_400_000).toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "გეგმის შედგენა" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^გამოცდამდე 4[234] დღეა$/);
+  await expect(page.getByText("გამოცდის კვირა")).toBeVisible();
+
+  const steps = page.getByRole("list", { name: "ამ კვირის საქმეები" });
+  await steps.getByRole("link", { name: /^გამოცდის დავალება/ }).click();
+  await page.waitForURL("**/exam/1/*");
+  const gaps = page.getByLabel("გამოტოვებული ადგილი 1", { exact: true });
+  await page.getByRole("button", { name: "შემოწმება" }).waitFor();
+  if (await gaps.count()) await gaps.selectOption({ index: 1 });
+  else await page.locator("fieldset label").first().click();
+  await page.getByRole("button", { name: "შემოწმება" }).click();
+  await expect(page.getByText(/^შენი ქულა:/)).toBeVisible();
+  await page.goto("/exam/calendar");
+  await expect(steps.getByRole("link", { name: /^გამოცდის დავალება.*შესრულებულია$/ })).toBeVisible();
+  await page.goto("/exam");
+  await expect(page.getByText(/^გამოცდამდე 4[234] დღეა$/)).toBeVisible();
+  expect(errors).toEqual([]);
+});

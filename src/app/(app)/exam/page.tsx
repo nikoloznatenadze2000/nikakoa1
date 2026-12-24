@@ -1,9 +1,10 @@
-import { PenLine } from "lucide-react";
+import { CalendarDays, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Notice, PageHeader, ProgressBar, Section } from "@/components/ui";
 import { ButtonLink } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/admin/labels";
+import { daysBetween, formatDay, localDay } from "@/lib/dates";
 import { requireUser } from "@/server/auth/session";
 import { examScores, pastMocks } from "@/server/services/exam";
 import { ESSAYS } from "../../../../content/essays";
@@ -14,9 +15,19 @@ export const metadata: Metadata = { title: "ეროვნული გამ�
 export default async function ExamPage() {
   const user = await requireUser();
   const [scores, mocks] = await Promise.all([examScores(user.id), pastMocks(user.id)]);
+  const { examDay, timezone } = user.profile;
+  const daysLeft = examDay ? daysBetween(localDay(timezone), examDay) : -1;
   return (
     <>
       <PageHeader title="ეროვნული გამოცდა">ინგლისურის ტესტი B1 დონისაა: 7 დავალება, {EXAM_POINTS} ქულა, 2 საათი და 30 წუთი. აქ თითო დავალებას ცალ-ცალკე ივარჯიშებ და ნახავ, რატომ არის პასუხი სწორი.</PageHeader>
+      <Link href="/exam/calendar" className="card mb-8 flex items-center gap-4 p-4 transition-colors hover:border-primary">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-saffron-soft text-saffron-ink"><CalendarDays className="size-6" aria-hidden /></span>
+        {examDay && daysLeft >= 0 ? (
+          <span><span className="block text-[17px] font-bold">{daysLeft === 0 ? "გამოცდა დღეს არის" : `გამოცდამდე ${daysLeft} დღეა`}</span><span className="block text-[15px] text-muted">{formatDay(examDay)}. ნახე ამ კვირის გეგმა</span></span>
+        ) : (
+          <span><span className="block text-[17px] font-bold">მომზადების კალენდარი</span><span className="block text-[15px] text-muted">მიუთითე გამოცდის თარიღი და მიიღე გეგმა კვირების მიხედვით</span></span>
+        )}
+      </Link>
       {EXAM_PAPERS.map((paper) => {
         const best = scores[paper.id]!;
         const checked = paper.tasks.filter((t) => !t.essay).reduce((sum, t) => sum + t.points, 0);
