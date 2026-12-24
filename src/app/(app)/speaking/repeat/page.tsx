@@ -13,7 +13,7 @@ export default async function RepeatPage() {
     <div className="mx-auto max-w-3xl">
       <Link href="/speaking" className="text-primary underline-offset-4 hover:underline">საუბარი</Link>
       <div className="mt-3"><PageHeader title="მოუსმინე და გაიმეორე">მოუსმინე წინადადებას, ჩაწერე შენი ხმა და შეადარე ნიმუშს. დონე: {cefr}. ჩანაწერი მხოლოდ შენს მოწყობილობაზე რჩება და გვერდის დახურვისას იშლება.</PageHeader></div>
-      {sentences.length > 0 ? <RepeatPractice key={sentences.map((s) => s.id).join()} sentences={sentences} /> : <EmptyState title="წინადადებები ჯერ არ არის">ამ დონისთვის ჩანაწერები მალე დაემატება.</EmptyState>}
+      {sentences.length > 0 ? <RepeatPractice key={sentences.map((s) => s.id).join()} sentences={sentences} renewable /> : <EmptyState title="წინადადებები ჯერ არ არის">ამ დონისთვის ჩანაწერები მალე დაემატება.</EmptyState>}
     </div>
   );
 }
