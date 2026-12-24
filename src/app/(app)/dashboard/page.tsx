@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Lock } from "lucide-react";
+import { ArrowRight, Bell, Check, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActivityChart, Ring, SkillBars } from "@/components/charts";
@@ -80,6 +80,7 @@ export default async function DashboardPage() {
           <div>
             <h2 className="font-bold">დღის მიზანი</h2>
             <p className="mt-1 text-[15px] text-muted">{left === 0 ? "დღევანდელი მიზანი შესრულებულია." : `დარჩა ${left} XP.`}</p>
+            <Link href="/reminder" className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"><Bell className="size-4" aria-hidden />შეხსენება</Link>
           </div>
         </section>
       </div>
