@@ -36,7 +36,7 @@ export default async function ProgressPage() {
       <PageHeader title="ჩემი პროგრესი" />
       <div className="grid gap-4 md:grid-cols-2">
         <section className="card p-5"><div className="mb-2 flex justify-between gap-3"><h2 className="font-bold">რანგი {rank.rank}</h2><span className="text-muted tabular-nums">{rank.into} / {rank.needed} XP</span></div><ProgressBar value={rank.into} max={rank.needed} label="შემდეგ რანგამდე" tone="saffron" /><p className="mt-3 text-muted">სულ {user.profile.xp} XP, სწავლის დრო {formatDuration(overview.totalSeconds)}</p></section>
-        <section className="card p-5"><div className="mb-2 flex justify-between gap-3"><h2 className="font-bold">კვირის მიზანი</h2><span className="text-muted tabular-nums">{activeDays} / {user.profile.weeklyGoalDays} დღე</span></div><ProgressBar value={activeDays} max={user.profile.weeklyGoalDays} label="კვირის მიზანი" tone="good" /><p className="mt-3 text-muted">ითვლება დღეები, როცა დღის მიზანი შეასრულე.</p></section>
+        <section className="card p-5"><div className="mb-2 flex justify-between gap-3"><h2 className="font-bold">კვირის მიზანი</h2><span className="text-muted tabular-nums">{activeDays} / {user.profile.weeklyGoalDays} დღე</span></div><ProgressBar value={activeDays} max={user.profile.weeklyGoalDays} label="კვირის მიზანი" tone="good" /><p className="mt-3 text-muted">ითვლება დღეები, როცა დღის მიზანი შეასრულე. <Link href="/progress/week" className="font-medium text-primary underline underline-offset-4">კვირის შეჯამება</Link></p></section>
       </div>
 
       <Section title="ბოლო 28 დღე, XP">
