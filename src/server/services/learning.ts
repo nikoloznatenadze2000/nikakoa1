@@ -462,7 +462,7 @@ async function skillBreakdown(tx: Prisma.TransactionClient, questionIds: string[
 
 /** Everything the results page needs. */
 export async function getSessionResult(user: CurrentUser, sessionId: string) {
-  const session = await db.learningSession.findFirst({ where: { id: sessionId, userId: user.id, completedAt: { not: null } }, include: { attempts: true, testResult: true } });
+  const session = await db.learningSession.findFirst({ where: { id: sessionId, userId: user.id, completedAt: { not: null } }, include: { attempts: true, testResult: { include: { assessment: { select: { kind: true, level: { select: { cefr: true } } } } } } } });
   if (!session) return null;
   const questions = await db.question.findMany({ where: { id: { in: session.questionIds } }, include: { answers: true, exercise: true } });
   const byId = new Map(questions.map((q) => [q.id, q]));
