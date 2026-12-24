@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/forms";
+import { inviteFrom } from "@/lib/friends";
 
 export const metadata: Metadata = { title: "შესვლა" };
-export default function LoginPage() {
-  return <LoginForm />;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
+  return <LoginForm invite={inviteFrom((await searchParams).invite)} />;
 }

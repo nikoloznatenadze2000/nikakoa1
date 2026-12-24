@@ -11,9 +11,15 @@ export async function query<T extends object>(sql: string, values: unknown[] = [
   return (await pool.query<T>(sql, values)).rows;
 }
 
-export async function register(page: Page, name = "ელენე"): Promise<string> {
+/** An address that is removed, with its account, after the test file. */
+export function newEmail(): string {
   const email = `${randomUUID()}@e2e.local`;
   created.push(email);
+  return email;
+}
+
+export async function register(page: Page, name = "ელენე"): Promise<string> {
+  const email = newEmail();
   // Every test registers from one address, which the sign-up limit rightly stops.
   await query(`DELETE FROM "RateLimit" WHERE key LIKE 'POST:/api/auth/register:%'`);
   await page.goto("/register");

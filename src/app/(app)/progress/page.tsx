@@ -4,11 +4,12 @@ import { ActivityChart, SkillBars } from "@/components/charts";
 import { Badge, EmptyState, Notice, PageHeader, ProgressBar, Section } from "@/components/ui";
 import { ButtonLink } from "@/components/ui/button";
 import { addDays, formatDay, formatDuration, localDay } from "@/lib/dates";
-import { SKILL_KA } from "@/lib/labels";
+import { CEFR_KA, SKILL_KA } from "@/lib/labels";
 import { PLANS } from "@/lib/plans";
 import { rankFor } from "@/lib/xp";
 import { requireUser } from "@/server/auth/session";
 import { listAchievements } from "@/server/services/activity";
+import { listCertificates } from "@/server/services/certificates";
 import { getLearningPath, recommendLessons } from "@/server/services/path";
 import { dailySeries, getHistory, getOverview, weakSkills } from "@/server/services/progress";
 
@@ -18,12 +19,13 @@ const DAYS = 28;
 export default async function ProgressPage() {
   const user = await requireUser();
   const today = localDay(user.profile.timezone);
-  const [overview, month, badges, path, history] = await Promise.all([
+  const [overview, month, badges, path, history, certificates] = await Promise.all([
     getOverview(user),
     dailySeries(user.id, addDays(today, 1 - DAYS), DAYS),
     listAchievements(user.id),
     getLearningPath(user),
     getHistory(user.id),
+    listCertificates(user.id),
   ]);
   const rank = rankFor(user.profile.xp);
   const weak = weakSkills(overview.skills);
@@ -52,6 +54,21 @@ export default async function ProgressPage() {
           </div>
         </Section>
       </div>
+
+      {certificates.length > 0 && (
+        <Section title="სერტიფიკატები">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {certificates.map((c) => (
+              <li key={c.level}>
+                <Link href={`/certificate/${c.level}`} className="card flex h-full items-center gap-4 p-4 transition-colors hover:border-primary">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-saffron-soft font-bold text-saffron-ink">{c.level}</span>
+                  <span><span className="block font-semibold">{CEFR_KA[c.level]}</span><span className="block text-sm text-muted">{c.score}%, {formatDay(localDay(user.profile.timezone, c.passedAt))}</span></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       <div id="badges" className="scroll-mt-20">
         <Section title={`მიღწევები: ${badges.filter((b) => b.earnedAt).length} / ${badges.length}`}>

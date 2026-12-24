@@ -1,4 +1,6 @@
+import { Users } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Mascot } from "@/components/mascot";
 import { Badge, EmptyState } from "@/components/ui";
 import { ButtonLink } from "@/components/ui/button";
@@ -25,6 +27,10 @@ export default async function LeaguePage() {
           <p className="mt-1">{me ? `შენ ${me.place === 1 ? "პირველ" : `მე-${me.place}`} ადგილზე ხარ.` : "დაასრულე გაკვეთილი და გამოჩნდები სიაში."} {left === 1 ? "დღეს ბოლო დღეა." : `დარჩა ${left} დღე.`}</p>
         </div>
       </header>
+      <Link href="/friends" className="card mb-6 flex items-center gap-4 p-4 transition-colors hover:border-primary">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><Users className="size-6" aria-hidden /></span>
+        <span><span className="block text-lg font-bold">მეგობრები</span><span className="block text-[15px] text-muted">დაამატე მეგობარი და შეასრულეთ კვირის მიზანი ერთად</span></span>
+      </Link>
       {board.length === 0 ? (
         <EmptyState title="ამ კვირაში ჯერ არავის უვარჯიშია" action={<ButtonLink href="/learn">დაიწყე პირველმა</ButtonLink>} />
       ) : (

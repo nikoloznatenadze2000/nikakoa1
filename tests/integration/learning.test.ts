@@ -3,6 +3,7 @@ import { addDays, localDay } from "@/lib/dates";
 import type { CurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { claimChallenge, listChallenges, recordActivity, weeklyLeaderboard } from "@/server/services/activity";
+import { listCertificates } from "@/server/services/certificates";
 import { glossesFor } from "@/server/services/gloss";
 import { finishSession, getSessionResult, startSession, submitAnswer } from "@/server/services/learning";
 import { getLearningPath } from "@/server/services/path";
@@ -191,6 +192,16 @@ describe("tests and exams", () => {
     const { result } = await play(user, { kind: "ASSESSMENT", refId: level.exam!.id });
     expect(result.score).toBe(100);
     expect((await db.userProfile.findUniqueOrThrow({ where: { userId: user.id } })).currentLevel).toBe("A2");
+
+    // Exams of units and failed attempts earn no certificate; a better second try raises the score, not the date.
+    const passedAt = (await db.testResult.findFirstOrThrow({ where: { userId: user.id, assessmentId: level.exam!.id } })).createdAt;
+    const other = await createLearner();
+    for (const [who, score, passed] of [[user, 20, false], [other, 20, false]] as const) {
+      const s = await db.learningSession.create({ data: { userId: who.id, kind: "ASSESSMENT", mode: "TEST", titleKa: "x", exerciseIds: [], questionIds: [], completedAt: new Date() } });
+      await db.testResult.create({ data: { userId: who.id, sessionId: s.id, assessmentId: level.exam!.id, score, correct: 1, total: 5, passed, bySkill: {} } });
+    }
+    expect(await listCertificates(user.id)).toEqual([{ level: "A1", score: 100, passedAt }]);
+    expect(await listCertificates(other.id)).toEqual([]);
   });
 
   it("starts every published test, topic, recording and text without leaking answers", async () => {

@@ -3,7 +3,9 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Palette and the diamond motif come from the Georgian "blue tablecloth" block print. */
-:root {
+/* A part of the page can stay light in the dark theme, as a certificate does. */
+:root,
+[data-theme="light"] {
   --bg: #f3f6fb;
   --surface: #ffffff;
   --sunken: #e9eef7;
@@ -130,4 +132,11 @@
 @keyframes tutor-bar {
   0%, 100% { transform: scaleY(0.3); }
   50% { transform: scaleY(1); }
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
 }
