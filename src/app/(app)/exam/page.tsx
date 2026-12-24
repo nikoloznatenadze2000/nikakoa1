@@ -1,3 +1,4 @@
+import { PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Notice, PageHeader, ProgressBar, Section } from "@/components/ui";
@@ -5,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/admin/labels";
 import { requireUser } from "@/server/auth/session";
 import { examScores, pastMocks } from "@/server/services/exam";
+import { ESSAYS } from "../../../../content/essays";
 import { EXAM_PAPERS, EXAM_POINTS } from "../../../../content/exam";
 
 export const metadata: Metadata = { title: "ეროვნული გამოცდა" };
@@ -40,6 +42,12 @@ export default async function ExamPage() {
           </Section>
         );
       })}
+      <Section title="ესეს ვარჯიში" className="mb-8">
+        <Link href="/exam/essay" className="card flex items-center gap-4 p-4 transition-colors hover:border-primary">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><PenLine className="size-6" aria-hidden /></span>
+          <span><span className="block text-[17px] font-bold">{ESSAYS.length} თემა ნიმუშებით</span><span className="block text-[15px] text-muted">ჯერ გეგმა, მერე 120-170 სიტყვა და ბოლოს თვითშეფასება</span></span>
+        </Link>
+      </Section>
       {mocks.length > 0 && (
         <Section title="ჩემი საცდელი გამოცდები" className="mb-8">
           <ul className="card divide-y divide-line px-5">

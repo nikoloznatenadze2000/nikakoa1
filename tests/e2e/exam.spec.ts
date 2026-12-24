@@ -29,7 +29,7 @@ test("exam tasks: gaps and questions are marked with explanations, the best scor
   await page.reload();
   await expect(page.getByLabel("შენი ესე")).toHaveValue("I agree with this idea.");
   await page.getByRole("button", { name: "ნიმუშის ნახვა" }).click();
-  await expect(page.getByText(/^To sum up/)).toBeVisible();
+  await expect(page.getByText(/^To sum up, I believe/)).toBeVisible();
 
   await page.goto("/exam");
   await expect(page.getByText("11 / 12")).toBeVisible();
@@ -65,5 +65,24 @@ test("a mock exam: answers survive a reload, and time running out hands them in"
   await expect(page.getByText(/მხოლოდ ამ კითხვას ერგება/)).toBeVisible();
   await page.goto("/exam");
   await expect(page.getByRole("link", { name: /2 \/ 54/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("essay practice: the plan and the checks are kept, length and paragraphs are counted", async ({ page }) => {
+  const errors = watchErrors(page);
+  await register(page);
+  await page.goto("/exam");
+  await page.getByRole("link", { name: /თემა ნიმუშებით/ }).click();
+  await page.getByRole("link", { name: /ტურიზმი/ }).click();
+  await page.getByLabel("შესავალი").fill("more good than bad");
+  const list = page.getByRole("list", { name: "თვითშეფასება" });
+  await expect(list.getByText("120-170 სიტყვა: ახლა 0")).toBeVisible();
+  await page.getByLabel("შენი ესე").fill(["one ", "two ", "three "].map((w) => w.repeat(45).trim()).join("\n\n"));
+  await expect(list.getByText("120-170 სიტყვა: ახლა 135, შესრულებულია")).toBeVisible();
+  await expect(list.getByText("სულ მცირე 3 აბზაცი: ახლა 3, შესრულებულია")).toBeVisible();
+  await list.getByRole("checkbox").first().check();
+  await page.reload();
+  await expect(page.getByLabel("შესავალი")).toHaveValue("more good than bad");
+  await expect(list.getByRole("checkbox").first()).toBeChecked();
   expect(errors).toEqual([]);
 });

@@ -22,7 +22,7 @@ export default async function ExamTaskPage({ params }: { params: Promise<{ paper
       <div className="mt-3"><PageHeader title={`${task.n}. ${task.titleKa}`}>{task.aboutKa}</PageHeader></div>
       <div className="mb-6 flex flex-wrap gap-2"><Badge tone="primary">{EXAM_PAPERS.find((p) => p.id === paper)!.titleKa}</Badge><Badge>{task.points} ქულა</Badge></div>
       {task.essay ? (
-        <ExamEssay {...task.essay} draftKey={`exam:${paper}`} />
+        <ExamEssay essay={task.essay} />
       ) : (
         // The answers stay on the server until the learner has checked theirs.
         <ExamTaskForm key={`${paper}/${task.n}`} paper={paper} view={await viewTask(task)} nextHref={next ? `/exam/${paper}/${next.n}` : undefined} />

@@ -1,4 +1,5 @@
 import { clip } from "./audio";
+import { findEssay, type Essay } from "./essays";
 
 /**
  * Practice papers for the English paper of the Georgian unified national exam: seven tasks, 70 points.
@@ -28,7 +29,7 @@ export interface ExamTask {
   /** Whether the paragraphs carry the letters A, B, C. */
   lettered?: boolean;
   items: ExamItem[];
-  essay?: { topic: string; min: number; max: number; sample: string };
+  essay?: Essay;
 }
 
 export interface ExamPaper {
@@ -189,11 +190,7 @@ export const EXAM_PAPERS: ExamPaper[] = [
       {
         n: 7, points: 16, titleKa: "ესე", aboutKa: "დაწერე ესე მოცემულ თემაზე, 120-170 სიტყვა.",
         items: [],
-        essay: {
-          topic: "Some people think that students should have a part-time job while they study. Do you agree or disagree? Give reasons and examples.",
-          min: 120, max: 170,
-          sample: "Many students work for a few hours a week while they study. In my opinion, a part-time job is a good idea, but only if it does not take too much time.\n\nFirst of all, work teaches us things that we cannot learn from books. For example, my cousin works in a café on Saturdays. She has learned to talk to different people and to stay calm when somebody is rude. Secondly, students who earn their own money usually spend it more carefully, because they know how hard it was to get.\n\nOn the other hand, a job can become a problem. If students work every evening, they are tired in class and their marks get worse. Some of them even give up sport and friends.\n\nTo sum up, I believe that a part-time job helps young people to become independent. However, studying should come first, so eight or ten hours a week is enough.",
-        },
+        essay: findEssay("part-time-job")!,
       },
     ],
   },

@@ -86,7 +86,7 @@ export const Textarea = ({ className = "", ...props }: ComponentProps<"textarea"
 export function Checkbox({ label, ...props }: { label: string } & Omit<ComponentProps<"input">, "type">) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
-      <input type="checkbox" {...props} className="size-5 accent-[var(--primary)]" />
+      <input type="checkbox" {...props} className="size-5 shrink-0 accent-[var(--primary)]" />
       {label}
     </label>
   );
