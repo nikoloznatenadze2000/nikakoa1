@@ -59,7 +59,7 @@ All settings are environment variables, listed with comments in `.env.example`. 
 | `TRUSTED_PROXIES` | How many proxies stand in front of the app, so that rate limits see the real address. Default 1 |
 | `ANTHROPIC_API_KEY` | The AI tutor, writing feedback, open answers, personal practice, test reports. Create one at console.anthropic.com |
 | `ANTHROPIC_MODEL` | Optional. The default, `claude-opus-5-6`, requires 30-day data retention on your Anthropic account |
-| `ANAM_API_KEY` | Optional. The tutor's video face from [anam.ai](https://anam.ai/pricing). `ANAM_AVATAR_ID` and `ANAM_VOICE_ID` choose another face and voice. Video calls are billed by the minute: a call ends after 10 minutes at most, and `aiFacesPerDay` in `src/lib/plans.ts` limits calls per learner |
+| `ANAM_API_KEY` | Optional. The tutor's video face from [anam.ai](https://anam.ai/pricing). `ANAM_AVATAR_ID` chooses the face: `mia` (default), `bella`, `layla` or any id from Anam's gallery. `ANAM_VOICE_ID` chooses another voice. Video calls are billed by the minute: a call ends after 10 minutes at most, and `aiFacesPerDay` in `src/lib/plans.ts` limits calls per learner |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Optional. Scores how each word sounded in the live talk. Without it, mispronounced words are found only when the browser mishears them |
 | `SPEECH_*` | Optional. A speech provider with OpenAI-compatible endpoints. Without it the browser's own speech engine is used; speech recognition then works in Chrome, Edge and Safari |
 | `STORAGE_DRIVER`, `S3_*` | `s3` keeps recordings in any S3-compatible bucket; `local` keeps them on disk |

@@ -6,8 +6,16 @@ import { notFound, unavailable } from "../errors";
 import { log } from "../log";
 import { consume, refund } from "./usage";
 
-// Stock face and voice from Anam's own examples.
-const AVATAR = "edf6fdcb-acab-44b8-b974-ded72665ee26";
+/** Ready-made faces from https://anam.ai/docs/personas/avatars/gallery */
+const FACES: Record<string, string> = {
+  mia: "edf6fdcb-acab-44b8-b974-ded72665ee26",
+  bella: "dc9aa3e1-32f2-499e-9921-ecabac1076fc",
+  layla: "ae2ea8c1-db28-47e3-b6ea-493e4ed3c554",
+};
+const DEFAULT_FACE = "mia";
+/** ANAM_AVATAR_ID takes one of the names above or any id from Anam. */
+const avatarId = (choice = DEFAULT_FACE) => FACES[choice.toLowerCase()] ?? choice;
+// The voice from Anam's own examples.
 const VOICE = "6bfbe25a-979d-40f3-a92b-5394170af54b";
 /** Minutes cost money, so a forgotten tab cannot run on. The Anam plan may cut it shorter. */
 const MAX_SECONDS = 600;
@@ -28,7 +36,7 @@ export async function openFace(user: CurrentUser, sessionId: string): Promise<{ 
         // The face only says what our tutor writes; Anam's own model stays off.
         personaConfig: {
           name: "Tutor",
-          avatarId: env().ANAM_AVATAR_ID ?? AVATAR,
+          avatarId: avatarId(env().ANAM_AVATAR_ID),
           voiceId: env().ANAM_VOICE_ID ?? VOICE,
           llmId: "CUSTOMER_CLIENT_V1",
           systemPrompt: "",

@@ -11,7 +11,7 @@ const calls: { url: string; headers: Record<string, string>; body: unknown }[] =
 let answers: { status?: number; body: unknown }[];
 
 beforeAll(async () => {
-  Object.assign(process.env, { AZURE_SPEECH_KEY: "speech-key", AZURE_SPEECH_REGION: "westeurope", ANAM_API_KEY: "face-key" });
+  Object.assign(process.env, { AZURE_SPEECH_KEY: "speech-key", AZURE_SPEECH_REGION: "westeurope", ANAM_API_KEY: "face-key", ANAM_AVATAR_ID: "Bella" });
   vi.resetModules();
   hearing = await import("@/server/services/hearing");
   face = await import("@/server/services/face");
@@ -28,7 +28,7 @@ beforeEach(async () => {
 });
 afterEach(() => vi.unstubAllGlobals());
 afterAll(async () => {
-  for (const key of ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION", "ANAM_API_KEY"]) delete process.env[key];
+  for (const key of ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION", "ANAM_API_KEY", "ANAM_AVATAR_ID"]) delete process.env[key];
   await removeLearners();
 });
 
@@ -64,7 +64,7 @@ describe("the video face", () => {
     const { id } = await start(user);
     answers = [{ body: { sessionToken: "pass" } }];
     expect(await face.openFace(user, id)).toEqual({ token: "pass" });
-    expect(JSON.parse(calls[0]!.body as string).personaConfig).toMatchObject({ llmId: "CUSTOMER_CLIENT_V1", maxSessionLengthSeconds: 600 });
+    expect(JSON.parse(calls[0]!.body as string).personaConfig).toMatchObject({ avatarId: "dc9aa3e1-32f2-499e-9921-ecabac1076fc", llmId: "CUSTOMER_CLIENT_V1", maxSessionLengthSeconds: 600 });
     await expect(face.openFace(await createLearner(), id)).rejects.toMatchObject({ status: 404 });
   });
 
