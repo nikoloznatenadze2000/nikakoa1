@@ -77,6 +77,11 @@ export const profileInput = z
     displayName,
     currentLevel: cefr,
     goal,
+    examDay: z.iso
+      .date()
+      .transform((day) => new Date(`${day}T00:00:00Z`))
+      .refine((day) => day.getTime() > Date.now() - 2 * 86_400_000 && day.getTime() < Date.now() + 800 * 86_400_000, "აირჩიე მომავალი თარიღი")
+      .nullable(),
     accent: z.enum(["US", "GB"]),
     timezone,
     dailyGoalXp: z.number().int().min(10).max(1000),

@@ -269,6 +269,8 @@ model UserProfile {
   currentLevel    Cefr      @default(A1)
   /// Why the learner studies; null until they say.
   goal            LearningGoal?
+  /// The day of the national exam, as the learner entered it.
+  examDay         DateTime? @db.Date
   accent          Accent    @default(US)
   timezone        String    @default("Asia/Tbilisi")
   dailyGoalXp     Int       @default(50)

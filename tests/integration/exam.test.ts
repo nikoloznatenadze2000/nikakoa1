@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/server/db";
-import { checkTask, examScores, finishMock, mockResult, pastMocks, runningMock, startMock } from "@/server/services/exam";
+import { checkTask, examScores, examWeek, finishMock, mockResult, pastMocks, runningMock, startMock } from "@/server/services/exam";
+import { addDays, localDay, weekStart } from "@/lib/dates";
 import { findTask } from "../../content/exam";
 import { createLearner, removeLearners } from "../support/learner";
 
@@ -67,4 +68,13 @@ describe("a mock exam", () => {
     expect(await db.examMock.count({ where: { userId } })).toBe(0);
     await expect(startMock(userId, "9")).rejects.toMatchObject({ status: 404 });
   });
+});
+
+it("the calendar ticks only what was done this week", async () => {
+  const { id } = await createLearner();
+  const zone = "Asia/Tbilisi";
+  const monday = weekStart(localDay(zone));
+  await checkTask(id, { paper: "1", task: 6, answers: findTask("1", 6)!.items.map((i) => i.answer) });
+  await db.examResult.create({ data: { userId: id, paper: "1", task: 1, score: 3, createdAt: addDays(monday, -1) } });
+  expect(await examWeek(id, zone, monday)).toEqual({ tasks: new Set([6]), mock: false, days: 1 });
 });
