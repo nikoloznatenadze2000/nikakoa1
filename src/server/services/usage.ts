@@ -4,13 +4,14 @@ import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { planLimit } from "../errors";
 
-export type UsageKey = "lesson" | "aiSession" | "aiMessage" | "aiReview";
+export type UsageKey = "lesson" | "aiSession" | "aiMessage" | "aiReview" | "aiFace";
 
 const LIMIT_FIELD = {
   lesson: "lessonsPerDay",
   aiSession: "aiSessionsPerDay",
   aiMessage: "aiMessagesPerDay",
   aiReview: "aiReviewsPerDay",
+  aiFace: "aiFacesPerDay",
 } as const;
 
 const MESSAGE: Record<UsageKey, string> = {
@@ -18,6 +19,7 @@ const MESSAGE: Record<UsageKey, string> = {
   aiSession: "დღევანდელი AI საუბრების ლიმიტი ამოიწურა.",
   aiMessage: "დღევანდელი AI შეტყობინებების ლიმიტი ამოიწურა.",
   aiReview: "დღევანდელი AI შეფასებების ლიმიტი ამოიწურა.",
+  aiFace: "დღევანდელი ვიდეოსაუბრების ლიმიტი ამოიწურა.",
 };
 
 type Actor = Pick<CurrentUser, "id" | "tier" | "profile">;

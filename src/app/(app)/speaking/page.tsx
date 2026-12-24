@@ -5,7 +5,7 @@ import { FreeTopicForm, ScenarioButton } from "@/components/speaking/start";
 import { Badge, Notice, PageHeader, Section } from "@/components/ui";
 import { formatDay } from "@/lib/dates";
 import { SPEAKING_MODE_KA } from "@/lib/labels";
-import { SCENARIOS } from "@/lib/speaking";
+import { SCENARIOS, topicTitle } from "@/lib/speaking";
 import type { SpeakingMode } from "@/generated/prisma/enums";
 import { aiEnabled } from "@/server/ai/claude";
 import { requireUser } from "@/server/auth/session";
@@ -30,10 +30,9 @@ export default async function SpeakingPage() {
     db.speakingSession.findMany({ where: { userId: user.id }, orderBy: { startedAt: "desc" }, take: 8 }),
   ]);
   const left = Math.max(0, (usage.limit ?? 0) - usage.used);
-  const topicOf = (topic: string) => SCENARIOS.find((s) => s.setting === topic)?.titleKa ?? topic.replace("Free conversation about: ", "");
   return (
     <div className="space-y-8">
-      <PageHeader title="საუბარი AI რეპეტიტორთან">აირჩიე სიტუაცია და ილაპარაკე ხმით ან წერით. რეპეტიტორი შენს დონეს ({user.profile.currentLevel}) მოერგება და შეცდომებს ქართულად აგიხსნის.</PageHeader>
+      <PageHeader title="საუბარი AI რეპეტიტორთან">აირჩიე სიტუაცია და ილაპარაკე როგორც ვიდეოზარზე, ან მიწერე. რეპეტიტორი შენს დონეს ({user.profile.currentLevel}) მოერგება, სიტყვების წარმოთქმას გაგისწორებს და შეცდომებს ქართულად აგიხსნის.</PageHeader>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {WITHOUT_AI.map(({ href, title, about, icon: Icon }) => (
           <li key={href}>
@@ -56,7 +55,7 @@ export default async function SpeakingPage() {
       {sessions.length > 0 && (
         <Section title="წინა საუბრები">
           <ul className="card divide-y divide-line">
-            {sessions.map((s) => <li key={s.id}><Link href={`/speaking/${s.id}`} className="flex items-center justify-between gap-4 p-4 hover:bg-primary-soft"><span><span className="font-medium">{topicOf(s.topic)}</span><span className="block text-sm text-muted">{SPEAKING_MODE_KA[s.mode]}, {formatDay(s.startedAt)}</span></span>{s.overall === null ? <Badge tone="saffron">დაუსრულებელი</Badge> : <Badge tone="good">{s.overall}%</Badge>}</Link></li>)}
+            {sessions.map((s) => <li key={s.id}><Link href={`/speaking/${s.id}`} className="flex items-center justify-between gap-4 p-4 hover:bg-primary-soft"><span><span className="font-medium">{topicTitle(s.topic)}</span><span className="block text-sm text-muted">{SPEAKING_MODE_KA[s.mode]}, {formatDay(s.startedAt)}</span></span>{s.overall === null ? <Badge tone="saffron">დაუსრულებელი</Badge> : <Badge tone="good">{s.overall}%</Badge>}</Link></li>)}
           </ul>
         </Section>
       )}

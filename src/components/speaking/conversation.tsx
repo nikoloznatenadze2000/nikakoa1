@@ -1,16 +1,17 @@
 "use client";
 
-import { Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
+import { Mic, Send, Square, Video, Volume2, VolumeX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { SayButton } from "@/components/audio/say-button";
 import { useSpeech, useSpeechInput } from "@/components/speech/speech-provider";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Notice, Textarea } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
 import type { TurnFeedback } from "@/lib/speaking";
 import { useAction } from "@/lib/use-action";
+import { FeedbackNotes } from "./feedback";
 
 export interface ChatMessage {
   id: string;
@@ -20,18 +21,6 @@ export interface ChatMessage {
 }
 
 const MIN_TURNS = 2;
-
-function FeedbackNotes({ feedback }: { feedback: TurnFeedback }) {
-  if (feedback.corrections.length === 0 && !feedback.betterPhrase) return null;
-  return (
-    <div className="mt-2 space-y-3 rounded-[10px] bg-saffron-soft p-3 text-left text-[15px] text-ink">
-      {feedback.corrections.map((c, i) => (
-        <div key={i}><p lang="en"><s className="text-bad">{c.original}</s> <strong className="text-good">{c.corrected}</strong></p><p>{c.explanationKa}</p></div>
-      ))}
-      {feedback.betterPhrase && <div><p className="font-semibold">უფრო ბუნებრივად:</p><p lang="en">{feedback.betterPhrase.text}</p><p className="text-muted">{feedback.betterPhrase.noteKa}</p></div>}
-    </div>
-  );
-}
 
 export function Conversation({ sessionId, initial, finished }: { sessionId: string; initial: ChatMessage[]; finished: boolean }) {
   const router = useRouter();
@@ -97,7 +86,8 @@ export function Conversation({ sessionId, initial, finished }: { sessionId: stri
   return (
     <div>
       {!finished && (
-        <div className="mb-4 flex justify-end gap-2">
+        <div className="mb-4 flex flex-wrap justify-end gap-2">
+          <ButtonLink size="sm" href={`/speaking/${sessionId}/live`}><Video className="size-5" aria-hidden />ცოცხალი საუბარი</ButtonLink>
           <Button variant="ghost" size="sm" onClick={toggleVoice} aria-pressed={voice}>{voice ? <Volume2 className="size-5" aria-hidden /> : <VolumeX className="size-5" aria-hidden />}{voice ? "ხმა ჩართულია" : "ხმა გამორთულია"}</Button>
           <Button variant="secondary" size="sm" busy={end.busy} disabled={turns < MIN_TURNS || send.busy} onClick={finish}>დასრულება და შეფასება</Button>
         </div>

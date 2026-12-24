@@ -43,16 +43,24 @@ describe("speaking tutor", () => {
   it("runs a conversation with corrections and ends with a report", async () => {
     respond = (_, fields) => {
       if (fields.includes("overall")) return { body: { overall: 140, grammar: 62.4, vocabulary: 70, fluency: 71, interaction: 80, cefr: "A2", summaryKa: "კარგი საუბარი", strengthsKa: ["სიტყვები"], improveKa: ["დრო"], phrases: [{ en: "Can I have…", ka: "შეიძლება…" }] } };
-      if (fields.includes("corrections")) return { body: { reply: "Nice! What did you buy?", corrections: [{ original: "I go yesterday", corrected: "I went yesterday", kind: "grammar", explanationKa: "yesterday ითხოვს წარსულ დროს" }], betterPhrase: null } };
+      if (fields.includes("corrections")) return { body: { reply: "Nice! What did you buy?", corrections: [{ original: "I go yesterday", corrected: "I went yesterday", kind: "grammar", explanationKa: "yesterday ითხოვს წარსულ დროს" }], betterPhrase: null, pronunciation: [{ word: "ship", ipa: "ʃɪp", heardAs: "sheep", tipKa: "ხმოვანი მოკლეა." }] } };
       return { body: { reply: "Hello! How are you?" } };
     };
     const { id } = await ai.speaking.startSpeaking(user, { mode: "FREE", topic: "shopping" });
-    const turn = await ai.speaking.speakTurn(user, id, { text: "I go yesterday to shop", spoken: true });
+    const turn = await ai.speaking.speakTurn(user, id, { text: "I go yesterday to sheep", spoken: true, live: true, weak: [{ word: "sheep", score: 41, weakSounds: ["ih"] }] });
     expect(turn.feedback.corrections[0]!.corrected).toBe("I went yesterday");
+    expect(turn.feedback.pronunciation).toMatchObject([{ word: "ship", heardAs: "sheep" }]);
+    const spoken = stub.requests.at(-1)!;
+    expect(spoken.system).toContain("live video call");
+    expect(JSON.stringify(spoken.messages.at(-1))).toContain("sheep: 41/100");
+    // Scores help with one reply; they are not kept as the learner's words.
+    expect((await db.speakingMessage.findFirstOrThrow({ where: { sessionId: id, role: "USER" } })).text).toBe("I go yesterday to sheep");
     await expect(ai.speaking.finishSpeaking(user, id)).rejects.toMatchObject({ status: 400 });
     await ai.speaking.speakTurn(user, id, { text: "I bought a coat", spoken: false });
     const last = stub.requests.at(-1)!;
     expect(last.system).toContain("CEFR level A2");
+    expect(last.system).not.toContain("speech recogniser");
+    expect(Object.keys(last.output_config.format.schema.properties)).not.toContain("pronunciation");
     expect(last.messages.map((m) => m.role)).toEqual(["user", "assistant", "user", "assistant", "user"]);
 
     await ai.speaking.finishSpeaking(user, id);
