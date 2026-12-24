@@ -227,9 +227,26 @@ model User {
   auditLogs          AuditLog[]
   examResults        ExamResult[]
   examMocks          ExamMock[]
+  friendshipsA       Friendship[]        @relation("FriendA")
+  friendshipsB       Friendship[]        @relation("FriendB")
 
   @@index([role])
   @@index([createdAt])
+}
+
+/// Two learners with one weekly goal. The smaller user id is always `a`, so a pair exists once.
+model Friendship {
+  id        String   @id @default(cuid())
+  aId       String
+  a         User     @relation("FriendA", fields: [aId], references: [id], onDelete: Cascade)
+  bId       String
+  b         User     @relation("FriendB", fields: [bId], references: [id], onDelete: Cascade)
+  /// XP the two want to earn together each week.
+  weeklyXp  Int      @default(500)
+  createdAt DateTime @default(now())
+
+  @@unique([aId, bId])
+  @@index([bId])
 }
 
 /// One checked task of a national exam practice paper; the papers live in content/exam.ts.
@@ -285,6 +302,8 @@ model UserProfile {
   /// Hearts left at the moment of `heartsAt`; they refill with time, see lib/hearts.ts.
   hearts          Int       @default(5)
   heartsAt        DateTime  @default(now())
+  /// The secret part of the learner's invitation link; made on first use, replaced when they ask for a new link.
+  friendCode      String?   @unique
 
   @@index([xp(sort: Desc)])
 }
