@@ -86,7 +86,7 @@ describe("shipped content", () => {
   });
 
   it("covers every grammar topic, reading level and vocabulary category", () => {
-    expect(GRAMMAR).toHaveLength(21);
+    expect(GRAMMAR).toHaveLength(22);
     expect(new Set(READINGS.map((r) => r.cefr)).size).toBe(6);
     expect(new Set(READINGS.map((r) => r.kind)).size).toBe(6);
     expect(new Set(LISTENING.map((r) => r.kind)).size).toBe(6);

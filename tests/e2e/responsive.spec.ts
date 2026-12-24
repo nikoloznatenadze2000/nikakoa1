@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { registerAdmin, removeE2eUsers, watchErrors } from "./support";
 
-const PAGES = ["/dashboard", "/learn", "/practice", "/league", "/films", "/vocabulary", "/vocabulary/review", "/listening", "/speaking", "/speaking/repeat", "/speaking/sounds", "/speaking/scenes", "/speaking/scenes/cafe", "/speaking/sounds/weak-vowel", "/grammar", "/grammar/present-simple", "/reading", "/reading-rules", "/reading-rules/silent-final-e", "/reading-rules/numbers-dates-time", "/writing", "/tests", "/progress", "/settings", "/placement", "/admin", "/admin/users", "/admin/audio", "/admin/content/units", "/admin/content/films", "/admin/content/films/new", "/admin/content/vocabulary", "/admin/content/lessons/new"];
+const PAGES = ["/dashboard", "/learn", "/practice", "/league", "/films", "/vocabulary", "/vocabulary/review", "/listening", "/speaking", "/speaking/repeat", "/speaking/sounds", "/speaking/scenes", "/speaking/scenes/cafe", "/speaking/sounds/weak-vowel", "/grammar", "/grammar/present-simple", "/grammar/georgian-mistakes", "/reading", "/reading-rules", "/reading-rules/silent-final-e", "/reading-rules/numbers-dates-time", "/writing", "/tests", "/progress", "/settings", "/placement", "/admin", "/admin/users", "/admin/audio", "/admin/content/units", "/admin/content/films", "/admin/content/films/new", "/admin/content/vocabulary", "/admin/content/lessons/new"];
 
 test.afterAll(removeE2eUsers);
 
