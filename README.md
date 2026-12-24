@@ -26,6 +26,7 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | Conversation scenes | A café, an airport, a doctor and a job interview: the learner picks what to say, the talk branches, typical mistakes are explained. Edited in `content/scenes.ts` |
 | Listen and repeat | Sentences of the learner's level: hear one, record yourself, compare the two by ear and by shape. Recordings never leave the device; only the pace is commented on |
 | AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
+| Live tutor | A hands-free talk at `/speaking/…/live`: the tutor speaks, listens, corrects mispronounced words and lets the learner say them again. A real video face needs `ANAM_API_KEY`; without it, or when its minutes run out, the tutor's photo and an ordinary voice take over. Tested against stand-ins, not yet with a real Anam or Azure account |
 | Premium | Limits and access work; an administrator switches the plan. There is no payment provider yet |
 | Not built | Password reset by email, online payments |
 
@@ -64,6 +65,8 @@ All settings are environment variables, listed with comments in `.env.example`. 
 | `TRUSTED_PROXIES` | How many proxies stand in front of the app, so that rate limits see the real address. Default 1 |
 | `ANTHROPIC_API_KEY` | The AI tutor, writing feedback, open answers, personal practice, test reports. Create one at console.anthropic.com |
 | `ANTHROPIC_MODEL` | Optional. The default, `claude-opus-5-6`, requires 30-day data retention on your Anthropic account |
+| `ANAM_API_KEY` | Optional. The tutor's video face from [anam.ai](https://anam.ai/pricing). The learner picks one of three invented tutors (`src/lib/tutors.ts`); the site uploads their photos to your Anam account at first use. Video calls are billed by the minute: a call ends after 10 minutes at most, and `aiFacesPerDay` in `src/lib/plans.ts` limits calls per learner |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Optional. Scores how each word sounded in the live talk. Without it, mispronounced words are found only when the browser mishears them |
 | `SPEECH_*` | Optional. A speech provider with OpenAI-compatible endpoints. Without it the browser's own speech engine is used; speech recognition then works in Chrome, Edge and Safari |
 | `STORAGE_DRIVER`, `S3_*` | `s3` keeps recordings in any S3-compatible bucket; `local` keeps them on disk |
 
@@ -142,6 +145,7 @@ The scenes in `public/films/` were shortened, resized and levelled in volume. Th
 
 | Name | Used for | Licence |
 | --- | --- | --- |
+| @anam-ai/js-sdk | Video face of the live tutor | MIT |
 | @anthropic-ai/sdk | Claude API client | Apache-2.0 |
 | @aws-sdk/client-s3 | Recordings in S3 storage | Apache-2.0 |
 | @node-rs/argon2 | Password hashing | MIT |
@@ -165,4 +169,4 @@ The scenes in `public/films/` were shortened, resized and levelled in volume. Th
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Creating the recordings (not part of the running site) | Apache-2.0 |
 | [FiraGO](https://github.com/bBoxType/FiraGO) | Font with Georgian letters, bundled | OFL-1.1 |
 
-External services, all optional and used only when configured: Anthropic API, an S3-compatible bucket, a speech provider. When none is configured, the browser's speech engine may send audio to the browser's maker (Google, Microsoft or Apple).
+External services, all optional and used only when configured: Anthropic API, Anam (receives the tutor's replies, never the learner's voice), Azure Speech (receives the learner's phrases), an S3-compatible bucket, a speech provider. When none is configured, the browser's speech engine may send audio to the browser's maker (Google, Microsoft or Apple).

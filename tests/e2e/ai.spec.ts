@@ -15,7 +15,7 @@ test.beforeAll(async () => {
   stub = await startClaudeStub(({ output_config }) => {
     const fields = Object.keys(output_config.format.schema.properties);
     if (fields.includes("interaction")) return { body: { overall: 81, grammar: 70, vocabulary: 80, fluency: 85, interaction: 90, cefr: "A2", summaryKa: "კარგად ისაუბრე.", strengthsKa: ["სრული წინადადებები"], improveKa: ["წარსული დრო"], phrases: [{ en: "I'd like a coffee.", ka: "ყავა მინდა." }] } };
-    if (fields.includes("corrections")) return { body: { reply: "Nice! What did you buy?", corrections: [{ original: "I go yesterday", corrected: "I went yesterday", kind: "grammar", explanationKa: "yesterday წარსულ დროს ითხოვს." }], betterPhrase: null } };
+    if (fields.includes("corrections")) return { body: { reply: "Nice! What did you buy?", corrections: [{ original: "I go yesterday", corrected: "I went yesterday", kind: "grammar", explanationKa: "yesterday წარსულ დროს ითხოვს." }], betterPhrase: null, pronunciation: [{ word: "ship", ipa: "ʃɪp", heardAs: "sheep", tipKa: "ხმოვანი მოკლე და მოდუნებულია." }] } };
     if (fields.includes("corrected")) return { body: { scores, overall: 72, cefr: "A2", corrected: "I get up at seven.", improved: "I usually get up at seven.", summaryKa: "ტექსტი გასაგებია.", levelKa: "ეს A2 დონეა.", errors: [{ kind: "grammar", original: "I gets", corrected: "I get", explanationKa: "I-სთან -s არ იწერება." }], tipsKa: ["გამოიყენე usually"] } };
     return { body: { reply: "Hello! What would you like to order?" } };
   });
@@ -49,7 +49,8 @@ test("a conversation by voice and by typing, corrections, then the report", asyn
   await register(page);
   await page.goto("/speaking");
   await page.getByRole("button", { name: /კაფეში/ }).click();
-  await page.waitForURL("**/speaking/*");
+  await page.waitForURL("**/speaking/*/live");
+  await page.getByRole("link", { name: "წერით გაგრძელება" }).click();
   await expect(page.getByText("Hello! What would you like to order?")).toBeVisible();
 
   const finish = page.getByRole("button", { name: "დასრულება და შეფასება" });
@@ -67,6 +68,65 @@ test("a conversation by voice and by typing, corrections, then the report", asyn
   await expect(page.getByRole("heading", { name: "რაზე იმუშაო" })).toBeVisible();
   await expect(page.getByText("I'd like a coffee.")).toBeVisible();
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/speaking-report.png`, fullPage: true });
+  expect(errors).toEqual([]);
+});
+
+test("a live talk without buttons: the tutor listens, corrects a word and hears it again", async ({ page }) => {
+  const errors = watchErrors(page);
+  // Two phrases, then the practised word, then silence. The page itself decides when each one is over.
+  await page.addInitScript(() => {
+    const phrases = ["I go yesterday by sheep", "ship", "It was big"];
+    class FakeRecognition {
+      onresult: (e: object) => void = () => {};
+      onend: () => void = () => {};
+      start() {
+        const phrase = phrases.shift();
+        if (phrase) setTimeout(() => this.onresult({ results: [Object.assign([{ transcript: phrase }], { isFinal: true })] }), 700);
+      }
+      stop() {
+        setTimeout(() => this.onend(), 10);
+      }
+      abort() {
+        this.stop();
+      }
+    }
+    class FakeUtterance {
+      onend?: () => void;
+      constructor(readonly text: string) {}
+    }
+    const said: string[] = [];
+    Object.assign(window, { said, webkitSpeechRecognition: FakeRecognition, SpeechRecognition: FakeRecognition, SpeechSynthesisUtterance: FakeUtterance });
+    let timer = 0;
+    Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => [], cancel: () => clearTimeout(timer), speak: (u: FakeUtterance) => { said.push(u.text); timer = window.setTimeout(() => u.onend?.(), 1500); } } });
+  });
+  await register(page);
+  await page.goto("/speaking");
+  await page.getByRole("button", { name: /კაფეში/ }).click();
+  await page.waitForURL("**/speaking/*/live");
+  await expect(page.getByRole("radio", { name: "ემა" })).toBeChecked();
+  await page.getByRole("radio", { name: "ლუსი" }).check({ force: true });
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "ლუსი" })).toBeChecked();
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/tutors.png` });
+  await page.getByRole("button", { name: "საუბრის დაწყება" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "რეპეტიტორი ლაპარაკობს" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "გისმენ" })).toBeVisible();
+  await expect(page.getByText("ხმოვანი მოკლე და მოდუნებულია.")).toBeVisible();
+  await expect(page.getByText("Nice! What did you buy?")).toBeVisible();
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/live-desktop.png` });
+
+  await page.getByRole("button", { name: "მოუსმინე და გაიმეორე: ship" }).click();
+  await expect(page.getByText("სწორად თქვი!")).toBeVisible();
+  await expect(page.getByText("It was big")).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { said: string[] }).said.slice(0, 3))).toEqual(["Hello! What would you like to order?", "Nice! What did you buy?", "ship"]);
+  if (process.env.E2E_SHOTS) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: `${process.env.E2E_SHOTS}/live-phone.png`, fullPage: true });
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(stub.requests.at(-1)!.system).toContain("You are Lucy,");
+  await page.getByRole("button", { name: "დასრულება და შეფასება" }).click();
+  await expect(page.getByRole("heading", { name: "რაზე იმუშაო" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -92,7 +92,7 @@ interface Recognition {
 }
 type RecognitionConstructor = new () => Recognition;
 
-function recognitionClass(): RecognitionConstructor | undefined {
+export function recognitionClass(): RecognitionConstructor | undefined {
   const w = window as unknown as { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition;
 }

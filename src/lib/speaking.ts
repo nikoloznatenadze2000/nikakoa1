@@ -29,7 +29,34 @@ export const SCENARIOS: Scenario[] = [
   { id: "climate", mode: "ACADEMIC", emoji: "🌍", titleKa: "დისკუსია: გარემო", setting: "You are a fellow student. Discuss environmental responsibility and compare viewpoints." },
 ];
 
+/** What the learner sees instead of the instructions to the tutor. */
+export const topicTitle = (topic: string) => SCENARIOS.find((s) => s.setting === topic)?.titleKa ?? topic.replace("Free conversation about: ", "");
+
+/** A word as it sounded, scored by the speech service from 0 to 100. */
+export interface HeardWord {
+  word: string;
+  score: number;
+  /** The sounds in it that came out worst. */
+  weakSounds: string[];
+}
+
+export interface Heard {
+  text: string;
+  /** Null when nothing measures pronunciation on this site. */
+  words: HeardWord[] | null;
+}
+
+export interface PronunciationNote {
+  word: string;
+  ipa: string;
+  /** What it sounded like, when that is known. */
+  heardAs: string | null;
+  tipKa: string;
+}
+
 export interface TurnFeedback {
+  /** Only for spoken messages. Conversations from before the live tutor have none. */
+  pronunciation?: PronunciationNote[];
   corrections: { original: string; corrected: string; kind: "grammar" | "vocabulary"; explanationKa: string }[];
   betterPhrase: { text: string; noteKa: string } | null;
 }

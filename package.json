@@ -23,6 +23,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@anam-ai/js-sdk": "^4.31.0",
     "@anthropic-ai/sdk": "^1.25.0",
     "@aws-sdk/client-s3": "^3.1195.0",
     "@node-rs/argon2": "^2.2.2",

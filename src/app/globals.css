@@ -127,6 +127,13 @@
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
 
+/* Shows that the tutor in the photo is speaking. */
+.tutor-bar { animation: tutor-bar 0.85s ease-in-out infinite; }
+@keyframes tutor-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
 @media print {
   html,
   body {

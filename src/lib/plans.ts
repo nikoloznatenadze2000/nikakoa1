@@ -6,6 +6,8 @@ export interface PlanLimits {
   aiSessionsPerDay: number;
   aiMessagesPerDay: number;
   aiReviewsPerDay: number;
+  /** Video faces are billed by the minute, so they are counted apart from conversations. */
+  aiFacesPerDay: number;
   levels: Cefr[];
   premiumContent: boolean;
   detailedAnalytics: boolean;
@@ -18,6 +20,7 @@ export const PLANS: Record<PlanTier, PlanLimits> = {
     aiSessionsPerDay: 2,
     aiMessagesPerDay: 20,
     aiReviewsPerDay: 3,
+    aiFacesPerDay: 3,
     levels: ["A1", "A2", "B1"],
     premiumContent: false,
     detailedAnalytics: false,
@@ -27,6 +30,7 @@ export const PLANS: Record<PlanTier, PlanLimits> = {
     aiSessionsPerDay: 30,
     aiMessagesPerDay: 300,
     aiReviewsPerDay: 40,
+    aiFacesPerDay: 20,
     levels: CEFR_ORDER,
     premiumContent: true,
     detailedAnalytics: true,

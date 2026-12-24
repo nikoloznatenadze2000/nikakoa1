@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import type { SpeakingMode } from "@/generated/prisma/enums";
-import { SCENARIOS, type SpeakingReport, type TurnFeedback } from "@/lib/speaking";
+import { SCENARIOS, type HeardWord, type PronunciationNote, type SpeakingReport, type TurnFeedback } from "@/lib/speaking";
+import { TUTORS, type Tutor } from "@/lib/tutors";
 import { askClaude, clampScore } from "../ai/claude";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
@@ -48,6 +49,19 @@ const turnSchema = z.object({
     .describe("Only when the message was correct but unnatural, otherwise null"),
 });
 
+const spokenTurnSchema = turnSchema.extend({
+  pronunciation: z
+    .array(
+      z.object({
+        word: z.string().describe("The English word the learner meant to say"),
+        ipa: z.string().describe("IPA of the correct pronunciation, without slashes"),
+        heardAs: z.string().nullable().describe("The word or sound that was heard instead, or null when unknown"),
+        tipKa: z.string().describe("One short Georgian sentence on what to do with the mouth, tongue or stress"),
+      }),
+    )
+    .describe("At most three words the learner probably mispronounced, worst first. Empty when there is no evidence."),
+});
+
 const reportSchema = z.object({
   overall: z.number(),
   grammar: z.number(),
@@ -61,8 +75,8 @@ const reportSchema = z.object({
   phrases: z.array(z.object({ en: z.string(), ka: z.string() })).describe("Three to five useful phrases for this topic with Georgian translations"),
 });
 
-function tutorPrompt(session: { mode: SpeakingMode; topic: string; cefr: keyof typeof LEVEL_STYLE }): string {
-  return `You are an English conversation tutor for a Georgian-speaking learner at CEFR level ${session.cefr}. You are having a spoken conversation, so write the way people talk: no lists, headings or emoji.
+function tutorPrompt(session: { mode: SpeakingMode; topic: string; cefr: keyof typeof LEVEL_STYLE }, tutor: Tutor): string {
+  return `You are ${tutor.name}, an English conversation tutor for a Georgian-speaking learner at CEFR level ${session.cefr}. You are having a spoken conversation, so write the way people talk: no lists, headings or emoji.
 
 Scenario: ${session.topic}
 
@@ -71,13 +85,28 @@ ${LEVEL_STYLE[session.cefr]}
 Stay in the scenario and keep the conversation going with one follow-up question per turn. If the learner writes in Georgian or gets stuck, help them say it in English and continue. Put corrections only in the corrections field and never interrupt the conversation to lecture. The learner may be speaking through a microphone, so do not correct punctuation, capital letters or obvious transcription slips. Write explanations in clear, natural Georgian.`;
 }
 
+const SPOKEN = `
+
+The learner's last message was spoken and turned into text by a speech recogniser. Look for pronunciation problems in it. The evidence is either a word that makes no sense where it stands but sounds like one that would ("I live in a big sheep" means "ship" was meant), or a low score in the pronunciation analysis when one is attached. Never guess a problem without such evidence, and do not list a misheard word as a grammar or vocabulary mistake. Think of what Georgian speakers find hard: th, w and v, short and long vowels, the weak vowel, word stress.`;
+
+const LIVE = `
+
+This is a live video call and your reply is read aloud. When there is something in the pronunciation field, or a grammar mistake that matters, start the reply with one short, warm sentence that says the correct word or phrase aloud, such as "Just a small thing: we say ship, with a short i." Correct one thing at most, in plain words without phonetic symbols, then carry on with the conversation.`;
+
+/** The scores go to the model beside the message, but are not stored as something the learner said. */
+function withAnalysis(text: string, weak: HeardWord[]): string {
+  if (weak.length === 0) return text;
+  const words = weak.map((w) => `${w.word}: ${Math.round(w.score)}/100${w.weakSounds.length > 0 ? `, weakest sounds: ${w.weakSounds.join(" ")}` : ""}`);
+  return `${text}\n\n(Pronunciation analysis, not said by the learner. ${words.join("; ")})`;
+}
+
 async function ownSession(user: CurrentUser, id: string) {
   const session = await db.speakingSession.findFirst({ where: { id, userId: user.id }, include: { messages: { orderBy: { createdAt: "asc" } } } });
   if (!session) throw notFound("საუბარი ვერ მოიძებნა");
   return session;
 }
 
-export async function startSpeaking(user: CurrentUser, input: z.infer<typeof startSpeakingInput>) {
+export async function startSpeaking(user: CurrentUser, input: z.infer<typeof startSpeakingInput>, tutor: Tutor = TUTORS[0]) {
   const scenario = SCENARIOS.find((s) => s.id === input.scenarioId);
   if (!scenario && !input.topic) throw badRequest("აირჩიე ან დაწერე სასაუბრო თემა");
   const topic = scenario?.setting ?? `Free conversation about: ${input.topic}`;
@@ -90,7 +119,7 @@ export async function startSpeaking(user: CurrentUser, input: z.infer<typeof sta
       task: "speaking-start",
       effort: "low",
       schema: openingSchema,
-      system: tutorPrompt({ mode, topic, cefr }),
+      system: tutorPrompt({ mode, topic, cefr }, tutor),
       messages: [{ role: "user", content: "(The conversation starts now. Greet me and open the scenario.)" }],
     });
     return await db.speakingSession.create({
@@ -103,9 +132,15 @@ export async function startSpeaking(user: CurrentUser, input: z.infer<typeof sta
   }
 }
 
-export const turnInput = z.object({ text: z.string().trim().min(1, "დაწერე ან თქვი რამე").max(1500), spoken: z.boolean().default(false) });
+export const turnInput = z.object({
+  text: z.string().trim().min(1, "დაწერე ან თქვი რამე").max(1500),
+  spoken: z.boolean().default(false),
+  live: z.boolean().default(false),
+  /** Words the speech service scored low. */
+  weak: z.array(z.object({ word: z.string().max(40), score: z.number().min(0).max(100), weakSounds: z.array(z.string().max(8)).max(6) })).max(12).default([]),
+});
 
-export async function speakTurn(user: CurrentUser, id: string, input: z.infer<typeof turnInput>) {
+export async function speakTurn(user: CurrentUser, id: string, input: z.input<typeof turnInput>, tutor: Tutor = TUTORS[0]) {
   const session = await ownSession(user, id);
   if (session.endedAt) throw conflict("ეს საუბარი უკვე დასრულდა");
   if (session.messages.filter((m) => m.role === "USER").length >= MAX_TURNS) throw conflict("საუბარი საკმაოდ გრძელია. დაასრულე და ნახე შედეგი.");
@@ -115,19 +150,20 @@ export async function speakTurn(user: CurrentUser, id: string, input: z.infer<ty
     const result = await askClaude({
       task: "speaking-turn",
       effort: "low",
-      schema: turnSchema,
-      system: tutorPrompt(session),
+      schema: input.spoken ? spokenTurnSchema : turnSchema,
+      system: tutorPrompt(session, tutor) + (input.spoken ? SPOKEN : "") + (input.live ? LIVE : ""),
       messages: [
         { role: "user", content: "(The conversation starts now. Greet me and open the scenario.)" },
         ...session.messages.map((m) => ({ role: m.role === "USER" ? ("user" as const) : ("assistant" as const), content: m.text })),
-        { role: "user", content: input.text },
+        { role: "user", content: withAnalysis(input.text, input.weak ?? []) },
       ],
     });
-    const feedback: TurnFeedback = { corrections: result.corrections, betterPhrase: result.betterPhrase };
+    const pronunciation = (result as { pronunciation?: PronunciationNote[] }).pronunciation?.slice(0, 3) ?? [];
+    const feedback: TurnFeedback = { corrections: result.corrections, betterPhrase: result.betterPhrase, pronunciation };
     const now = Date.now();
     await db.speakingMessage.createMany({
       data: [
-        { sessionId: id, role: "USER", text: input.text, spoken: input.spoken, feedback: { ...feedback }, createdAt: new Date(now) },
+        { sessionId: id, role: "USER", text: input.text, spoken: input.spoken, feedback: { ...feedback, pronunciation: pronunciation.map((p) => ({ ...p })) }, createdAt: new Date(now) },
         { sessionId: id, role: "ASSISTANT", text: result.reply, createdAt: new Date(now + 1) },
       ],
     });

@@ -17,7 +17,7 @@ function useStart() {
     run(async () => {
       try {
         const { id } = await api<{ id: string }>("/api/speaking", { body });
-        router.push(`/speaking/${id}`);
+        router.push(`/speaking/${id}/live`);
         await new Promise(() => {});
       } catch (e) {
         toast((e as Error).message, "bad");
