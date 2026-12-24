@@ -21,6 +21,7 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | Weekly review | `/progress/week`: lessons, new words and practice of any week, next to the open mistakes, due words and weakest skill to repeat |
 | Friends | A learner shares a private link; whoever opens it and agrees becomes a friend. Two friends see each other's name, level and weekly XP and share one weekly goal. No search, no messages |
 | Certificates | Passing a level exam gives a page to print or save as PDF, reached from the result and the progress page. It says that it is the site's own exam, not an official certificate |
+| Open pages | Grammar topics can be read without an account (`src/app/(open)`), with titles for search results, `/sitemap.xml` and `/robots.txt`. Exercises need an account, premium topics show only a summary |
 | Hard sounds | 5 pairs of sounds Georgian does not have (ship/sheep, word/ward and others): what the mouth does, a listening game and recording yourself. Edited in `content/hard-sounds.ts` |
 | Conversation scenes | A café, an airport, a doctor and a job interview: the learner picks what to say, the talk branches, typical mistakes are explained. Edited in `content/scenes.ts` |
 | Listen and repeat | Sentences of the learner's level: hear one, record yourself, compare the two by ear and by shape. Recordings never leave the device; only the pace is commented on |

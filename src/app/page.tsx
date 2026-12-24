@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
 import { LandingDemo } from "@/components/landing-demo";
@@ -43,6 +45,12 @@ export default async function Home() {
             <p className="mt-2 text-muted">{p.text}</p>
           </div>
         ))}
+      </div>
+      <div className="mx-auto max-w-6xl px-5 pb-14">
+        <Link href="/grammar" className="card flex items-center justify-between gap-4 p-5 transition-colors hover:border-primary">
+          <span><span className="block text-lg font-bold">ინგლისური გრამატიკა ქართულად</span><span className="block text-muted">წაიკითხე წესები და მაგალითები რეგისტრაციის გარეშე.</span></span>
+          <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden />
+        </Link>
       </div>
     </main>
   );
