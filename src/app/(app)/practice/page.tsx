@@ -1,6 +1,7 @@
 import { Heart } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InstallCard } from "@/components/install/install-card";
 import { Mascot } from "@/components/mascot";
 import { GoalPicker } from "@/components/practice/goal-picker";
 import { PRACTICE } from "@/components/shell/nav";
@@ -60,6 +61,7 @@ export default async function PracticePage() {
           </li>
         ))}
       </ul>
+      <InstallCard className="mt-8" />
     </>
   );
 }

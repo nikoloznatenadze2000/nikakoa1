@@ -16,6 +16,7 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | Tap to translate | Every word of the texts, transcripts and scenes shows its Georgian meaning and the translated sentence |
 | Audio | 3897 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
 | National exam | One practice paper for the unified national exam in English: seven tasks, 70 points, checked with explanations, one by one or as a mock exam of 2 hours 30 minutes. The essay is not scored; 6 topics come with a plan, a sample and a self-check list (`content/essays.ts`). A calendar plans the weeks until the date the learner enters (`src/lib/exam-plan.ts`). The structure follows the 2022-23 official collection, the texts are original. Edited in `content/exam.ts` |
+| Installable | The site installs on a phone or computer as an app (`src/app/manifest.ts`). Without internet it shows a short page; lessons still need a connection |
 | Hard sounds | 5 pairs of sounds Georgian does not have (ship/sheep, word/ward and others): what the mouth does, a listening game and recording yourself. Edited in `content/hard-sounds.ts` |
 | Conversation scenes | A café, an airport, a doctor and a job interview: the learner picks what to say, the talk branches, typical mistakes are explained. Edited in `content/scenes.ts` |
 | Listen and repeat | Sentences of the learner's level: hear one, record yourself, compare the two by ear and by shape. Recordings never leave the device; only the pace is commented on |
