@@ -18,7 +18,7 @@ export interface RepeatSentence {
 }
 
 /** Hear a sentence, record yourself, compare the two. Nothing is graded or stored. */
-export function RepeatPractice({ sentences }: { sentences: RepeatSentence[] }) {
+export function RepeatPractice({ sentences, renewable = false }: { sentences: RepeatSentence[]; /** The page brings other sentences when it is loaded again. */ renewable?: boolean }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [renewing, renew] = useTransition();
@@ -31,7 +31,7 @@ export function RepeatPractice({ sentences }: { sentences: RepeatSentence[] }) {
       <Sentence key={sentence.id} sentence={sentence} />
       <div className="mt-6 flex justify-between gap-3 border-t border-line pt-5">
         <Button variant="ghost" disabled={index === 0} onClick={() => setIndex(index - 1)}><ArrowLeft className="size-5" aria-hidden />წინა</Button>
-        {last
+        {last && !renewable ? <Button variant="secondary" onClick={() => setIndex(0)}>თავიდან</Button> : last
           ? <Button busy={renewing} onClick={() => renew(() => router.refresh())}>ახალი წინადადებები</Button>
           : <Button variant="secondary" onClick={() => setIndex(index + 1)}>შემდეგი<ArrowRight className="size-5" aria-hidden /></Button>}
       </div>
