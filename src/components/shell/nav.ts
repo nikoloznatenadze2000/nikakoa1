@@ -15,7 +15,7 @@ export const PRACTICE: (NavItem & { about: string })[] = [
   { href: "/reading", label: "კითხვა", about: "შეეხე სიტყვას და ნახე თარგმანი", icon: BookOpen },
   { href: "/vocabulary", label: "ლექსიკა", about: "ახალი სიტყვები და გამეორება", icon: Languages },
   { href: "/listening", label: "მოსმენა", about: "დიალოგები და ამბები", icon: AudioLines },
-  { href: "/speaking", label: "საუბარი", about: "ილაპარაკე AI რეპეტიტორთან", icon: Mic },
+  { href: "/speaking", label: "საუბარი", about: "გაიმეორე წინადადებები და ილაპარაკე", icon: Mic },
   { href: "/grammar", label: "გრამატიკა", about: "წესები ქართული ახსნით", icon: SpellCheck },
   { href: "/writing", label: "წერა", about: "დაწერე და მიიღე შეფასება", icon: PenLine },
   { href: "/tests", label: "ტესტები", about: "დღის ქვიზი და გამოცდები", icon: ClipboardCheck },

@@ -103,7 +103,7 @@ const MIC_ERRORS: Record<string, string> = {
   network: "მეტყველების ამოცნობას ინტერნეტი სჭირდება. შეამოწმე კავშირი.",
   "audio-capture": "მიკროფონი ვერ მოიძებნა.",
 };
-const micError = (code: string) => MIC_ERRORS[code] ?? "ჩაწერა ვერ მოხერხდა. სცადე თავიდან.";
+export const micError = (code: string) => MIC_ERRORS[code] ?? "ჩაწერა ვერ მოხერხდა. სცადე თავიდან.";
 
 /**
  * Microphone to text. Uses the server transcription service when configured,
