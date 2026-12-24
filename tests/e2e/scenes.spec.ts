@@ -13,6 +13,9 @@ test("a scene: a poor reply is explained, the others lead to an end", async ({ p
   const replies = page.getByRole("group", { name: "პასუხები" });
   const say = (text: string) => replies.getByRole("button", { name: text }).click();
 
+  const played = page.waitForResponse((r) => r.url().includes("/api/audio/") && r.ok());
+  await page.getByRole("button", { name: /^მოუსმინე: Good morning!/ }).click();
+  await played;
   await say("Give me coffee.");
   await expect(page.getByText(/უხეშად ჟღერს/)).toBeVisible();
   await expect(replies.getByRole("button", { name: "Give me coffee." })).toBeDisabled();

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AudioPlayer } from "@/components/audio/audio-player";
+import { AccentPlayer } from "@/components/audio/accent-player";
 import { BilingualText } from "@/components/bilingual-text";
 import { Badge, Notice, PageHeader, Section } from "@/components/ui";
 import { ButtonLink } from "@/components/ui/button";
@@ -12,8 +12,10 @@ import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { audioUrl } from "@/server/services/audio-url";
 import { glossesFor } from "@/server/services/gloss";
+import { recordingUrls } from "@/server/services/recordings";
 import { bestScores } from "@/server/services/scores";
 import { wordsByIds } from "@/server/services/vocabulary";
+import { otherAccentClip } from "../../../../../content/audio";
 
 export const metadata: Metadata = { title: "მოსმენა" };
 
@@ -27,6 +29,8 @@ export default async function ListeningItemPage({ params }: { params: Promise<{ 
   // The transcript would give the answers away, so it is only sent after the exercise.
   const finished = score !== undefined;
   const glosses = finished ? await glossesFor(user, [item.transcript]) : {};
+  const second = otherAccentClip(item);
+  const { other } = second && !locked ? await recordingUrls({ other: second }) : {};
   const words = finished ? await wordsByIds(user, item.vocabulary.map((v) => v.vocabularyId)) : [];
 
   return (
@@ -34,13 +38,13 @@ export default async function ListeningItemPage({ params }: { params: Promise<{ 
       <div>
         <Link href="/listening" className="text-primary underline-offset-4 hover:underline">მოსმენა</Link>
         <div className="mt-3"><PageHeader title={item.titleKa}><span lang="en">{item.titleEn}</span></PageHeader></div>
-        <div className="flex flex-wrap gap-2"><Badge tone="primary">{item.cefr}</Badge><Badge>{LISTENING_KIND_KA[item.kind]}</Badge><Badge>{item.accent === "GB" ? "ბრიტანული აქცენტი" : "ამერიკული აქცენტი"}</Badge>{finished && <Badge tone="good">შედეგი {score}%</Badge>}</div>
+        <div className="flex flex-wrap gap-2"><Badge tone="primary">{item.cefr}</Badge><Badge>{LISTENING_KIND_KA[item.kind]}</Badge><Badge>{other ? "ორი აქცენტი" : item.accent === "GB" ? "ბრიტანული აქცენტი" : "ამერიკული აქცენტი"}</Badge>{finished && <Badge tone="good">შედეგი {score}%</Badge>}</div>
       </div>
       {locked ? (
         <Notice tone="saffron">ეს ჩანაწერი პრემიუმ გეგმაშია. <Link href="/settings#plan" className="font-semibold underline">ნახე გეგმები</Link></Notice>
       ) : (
         <>
-          {item.audioId ? <AudioPlayer src={audioUrl(item.audioId)} label={item.titleKa} /> : <Notice tone="bad">ამ ჩანაწერს აუდიო ჯერ არ აქვს.</Notice>}
+          {item.audioId ? <AccentPlayer label={item.titleKa} accent={item.accent} src={audioUrl(item.audioId)} other={other} /> : <Notice tone="bad">ამ ჩანაწერს აუდიო ჯერ არ აქვს.</Notice>}
           <ButtonLink size="lg" href={`/play?kind=LISTENING&ref=${id}`}>{finished ? "უპასუხე თავიდან" : "უპასუხე კითხვებს"}</ButtonLink>
           {finished ? (
             <>

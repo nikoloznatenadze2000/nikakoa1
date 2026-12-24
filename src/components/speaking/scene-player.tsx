@@ -16,7 +16,7 @@ interface Line {
 }
 
 /** A conversation where the learner picks what to say. Nothing is stored, so it can be replayed to see the other paths. */
-export function ScenePlayer({ scene }: { scene: Scene }) {
+export function ScenePlayer({ scene, recordings }: { scene: Scene; recordings: Record<string, string> }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [replies, setReplies] = useState<SceneReply[]>([]);
   const [missed, setMissed] = useState<SceneReply[]>([]);
@@ -69,7 +69,7 @@ export function ScenePlayer({ scene }: { scene: Scene }) {
             ) : (
               <>
                 <p className="mb-1 text-sm text-muted">{scene.partnerKa}</p>
-                <div className="card flex items-start gap-1 rounded-bl-sm py-1.5 pr-1.5 pl-4"><div className="py-1.5"><p lang="en" className="text-[17px] leading-relaxed">{line.en}</p>{translated && <p className="mt-1 text-[15px] text-muted">{line.ka}</p>}</div><SayButton text={line.en} /></div>
+                <div className="card flex items-start gap-1 rounded-bl-sm py-1.5 pr-1.5 pl-4"><div className="py-1.5"><p lang="en" className="text-[17px] leading-relaxed">{line.en}</p>{translated && <p className="mt-1 text-[15px] text-muted">{line.ka}</p>}</div><SayButton text={line.en} audioUrl={recordings[line.en]} /></div>
               </>
             )}
           </li>
@@ -81,7 +81,7 @@ export function ScenePlayer({ scene }: { scene: Scene }) {
           <p className="mt-1 text-muted">{slips === 0 ? "ყველა პასუხი პირველივე ცდაზე სწორი იყო." : `უადგილო პასუხი: ${slips}. სცადე თავიდან და აირჩიე სხვა გზა.`}</p>
           <p className="mt-4 font-semibold">შენი ფრაზები. გაიმეორე ხმამაღლა:</p>
           <ul className="mt-2 divide-y divide-line">
-            {lines.filter((l) => l.mine).map((l, i) => <li key={i} className="flex items-center gap-2 py-2"><SayButton text={l.en} /><span><span lang="en" className="block font-medium">{l.en}</span><span className="block text-[15px] text-muted">{l.ka}</span></span></li>)}
+            {lines.filter((l) => l.mine).map((l, i) => <li key={i} className="flex items-center gap-2 py-2"><SayButton text={l.en} audioUrl={recordings[l.en]} /><span><span lang="en" className="block font-medium">{l.en}</span><span className="block text-[15px] text-muted">{l.ka}</span></span></li>)}
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button size="lg" onClick={start}><RotateCcw className="size-5" aria-hidden />სცადე სხვა გზით</Button>

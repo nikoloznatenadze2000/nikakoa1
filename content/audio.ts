@@ -41,3 +41,17 @@ export function clip(script: string, accent: Accent, voice?: "narrator" | "reade
   const hash = createHash("sha256").update(JSON.stringify(lines) + (voice === "reader" && accent === "GB" ? "GB" : "")).digest("hex").slice(0, 24);
   return { key: `seed/${hash}.mp3`, accent, lines };
 }
+
+interface Spoken {
+  transcript: string;
+  accent: Accent;
+}
+
+export const listeningClip = (item: Spoken) => clip(item.transcript, item.accent, "narrator");
+
+/** The same conversation in the other accent. Only for conversations: a narrated text has no second cast. */
+export function otherAccentClip(item: Spoken): Clip | undefined {
+  const speakers = new Set(item.transcript.split("\n").map((line) => line.match(SPEAKER)?.[1]));
+  if (speakers.size < 2 || speakers.has(undefined)) return undefined;
+  return listeningClip({ ...item, accent: item.accent === "GB" ? "US" : "GB" });
+}
