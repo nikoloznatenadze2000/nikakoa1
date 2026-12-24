@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Accent } from "@/generated/prisma/enums";
 import { api } from "@/lib/api";
+import { pickVoice } from "@/lib/live/voice";
 
 interface SpeechConfig {
   tts: boolean;
@@ -12,7 +13,7 @@ interface SpeechConfig {
 
 interface SpeechValue extends SpeechConfig {
   /** Reads English text aloud. Rejects when no voice is available. */
-  speak: (text: string, rate?: number) => Promise<void>;
+  speak: (text: string, rate?: number, options?: { woman?: boolean }) => Promise<void>;
   stop: () => void;
 }
 
@@ -24,15 +25,31 @@ export function useSpeech(): SpeechValue {
   return value;
 }
 
-function browserSpeak(text: string, accent: Accent, rate: number): Promise<void> {
+/** Chrome loads its voices only after they are first asked for. */
+function loadedVoices(): Promise<SpeechSynthesisVoice[]> {
+  const synth = window.speechSynthesis;
+  const voices = synth.getVoices();
+  if (voices.length > 0) return Promise.resolve(voices);
+  return new Promise((resolve) => {
+    const done = () => resolve(synth.getVoices());
+    synth.addEventListener("voiceschanged", done, { once: true });
+    setTimeout(done, 1000);
+  });
+}
+
+async function womanSpeaks(text: string, accent: Accent, rate: number): Promise<void> {
+  if ("speechSynthesis" in window) await loadedVoices();
+  return browserSpeak(text, accent, rate, true);
+}
+
+function browserSpeak(text: string, accent: Accent, rate: number, woman = false): Promise<void> {
   return new Promise((resolve, reject) => {
     if (!("speechSynthesis" in window)) return reject(new Error("NO_VOICE"));
     const lang = accent === "GB" ? "en-GB" : "en-US";
-    const voices = window.speechSynthesis.getVoices();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
     utterance.rate = rate;
-    utterance.voice = voices.find((v) => v.lang.replace("_", "-") === lang) ?? voices.find((v) => v.lang.startsWith("en")) ?? null;
+    utterance.voice = pickVoice(window.speechSynthesis.getVoices(), lang, woman);
     utterance.onend = () => resolve();
     utterance.onerror = (e) => (e.error === "canceled" || e.error === "interrupted" ? resolve() : reject(new Error("NO_VOICE")));
     window.speechSynthesis.cancel();
@@ -51,11 +68,12 @@ export function SpeechProvider({ config, children }: { config: SpeechConfig; chi
   useEffect(() => stop, [stop]);
 
   const speak = useCallback(
-    async (text: string, rate = 1) => {
+    async (text: string, rate = 1, { woman = false } = {}) => {
       stop();
-      if (!tts) return browserSpeak(text, accent, rate);
+      const inBrowser = woman ? womanSpeaks : browserSpeak;
+      if (!tts) return inBrowser(text, accent, rate);
       const response = await fetch("/api/speech/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, accent }) });
-      if (!response.ok) return browserSpeak(text, accent, rate);
+      if (!response.ok) return inBrowser(text, accent, rate);
       const url = URL.createObjectURL(await response.blob());
       const audio = new Audio(url);
       player.current = audio;
@@ -102,6 +120,7 @@ const MIC_ERRORS: Record<string, string> = {
   "no-speech": "ხმა ვერ გავიგე. სცადე უფრო ახლოს მიკროფონთან.",
   network: "მეტყველების ამოცნობას ინტერნეტი სჭირდება. შეამოწმე კავშირი.",
   "audio-capture": "მიკროფონი ვერ მოიძებნა.",
+  "language-not-supported": "ეს ბრაუზერი ამ ენას ვერ ცნობს. სცადე Chrome-ში.",
 };
 export const micError = (code: string) => MIC_ERRORS[code] ?? "ჩაწერა ვერ მოხერხდა. სცადე თავიდან.";
 

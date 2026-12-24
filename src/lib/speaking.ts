@@ -54,7 +54,12 @@ export interface PronunciationNote {
   tipKa: string;
 }
 
+/** Whether the learner used Georgian, which in these talks means asking for help. */
+export const isGeorgian = (text: string) => /[ა-ჰ]/.test(text);
+
 export interface TurnFeedback {
+  /** The tutor's answer in Georgian, when the learner asked in Georgian or did not understand. */
+  helpKa?: string | null;
   /** Only for spoken messages. Conversations from before the live tutor have none. */
   pronunciation?: PronunciationNote[];
   corrections: { original: string; corrected: string; kind: "grammar" | "vocabulary"; explanationKa: string }[];

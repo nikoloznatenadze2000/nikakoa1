@@ -10,8 +10,8 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "font-src 'self'",
-  // The live tutor's video face. Hosts: https://anam.ai/docs/security/network
-  `connect-src 'self' https://api.anam.ai wss://connect.anam.ai wss://connect-eu.anam.ai wss://connect-us.anam.ai${isDev ? " ws:" : ""}`,
+  // The live tutor's video face. The tutor's words go over https and the call over wss: https://anam.ai/docs/security/network
+  `connect-src 'self' https://*.anam.ai wss://*.anam.ai${isDev ? " ws:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

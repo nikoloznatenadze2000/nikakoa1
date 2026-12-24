@@ -39,12 +39,12 @@ export async function synthesize(text: string, accent: Accent) {
   return response.arrayBuffer();
 }
 
-export async function transcribe(file: File) {
+export async function transcribe(file: File, language: "en" | "ka" = "en") {
   if (!speechConfig().stt) throw unavailable("მეტყველების ამოცნობა სერვერზე არ არის ჩართული");
   const form = new FormData();
   form.set("file", file, file.name || "speech.webm");
   form.set("model", env().SPEECH_STT_MODEL!);
-  form.set("language", "en");
+  form.set("language", language);
   const response = await call("/audio/transcriptions", { body: form });
   const data = (await response.json()) as { text?: string };
   return (data.text ?? "").trim();

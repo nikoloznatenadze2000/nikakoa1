@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { phraseDetector, toWav, type Phase } from "@/lib/live/audio";
 import { saidRight, weakWords } from "@/lib/live/practice";
+import { pickVoice } from "@/lib/live/voice";
 
 const STEP = 40;
 /** Plays loudness levels to the detector and returns when it stopped and why. */
@@ -56,4 +57,16 @@ describe("practising a word", () => {
     const words = [["a", 90], ["b", 60], ["c", 20]].map(([word, score]) => ({ word: word as string, score: score as number, weakSounds: [] }));
     expect(weakWords({ text: "a b c", words }).map((w) => w.word)).toEqual(["c", "b"]);
   });
+});
+
+it("gives the tutor a woman's voice whenever the device has one", () => {
+  const voice = (name: string, lang: string) => ({ name, lang });
+  const windows = [voice("Microsoft David - English (United States)", "en-US"), voice("Microsoft Mark - English (United States)", "en-US"), voice("Microsoft Zira - English (United States)", "en-US"), voice("Google UK English Male", "en-GB"), voice("Google UK English Female", "en-GB")];
+  expect(pickVoice(windows, "en-US")!.name).toContain("David");
+  expect(pickVoice(windows, "en-US", true)!.name).toContain("Zira");
+  expect(pickVoice(windows, "en-GB", true)!.name).toBe("Google UK English Female");
+  // Another accent rather than a man, and a man rather than silence.
+  expect(pickVoice([voice("Daniel", "en-GB"), voice("Samantha", "en_US")], "en-GB", true)!.name).toBe("Samantha");
+  expect(pickVoice([voice("Daniel", "en-GB"), voice("Anna", "de-DE")], "en-US", true)!.name).toBe("Daniel");
+  expect(pickVoice([voice("Anna", "de-DE")], "en-US", true)).toBeNull();
 });

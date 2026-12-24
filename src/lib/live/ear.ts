@@ -16,6 +16,8 @@ export interface Listening {
 interface ListenOptions {
   /** The word being practised, when it is known what should be said. */
   reference?: string;
+  /** The learner is about to ask something in Georgian. */
+  georgian?: boolean;
   onInterim?: (text: string) => void;
 }
 
@@ -27,18 +29,25 @@ export interface Ear {
 
 const BROWSER_PAUSE_MS = 1400;
 const BROWSER_GIVE_UP_MS = 12_000;
+/** A recogniser that never says it has ended must not hold up the next one. */
+const BROWSER_LET_GO_MS = 600;
 
 /** The browser's own recogniser: Chrome, Edge and Safari. It gives words but no scores. */
 function browserEar(accent: Accent): Ear {
   let current: Listening | null = null;
+  /** Browsers run one recogniser at a time, so the next waits until the last has ended. */
+  let free: Promise<unknown> = Promise.resolve();
   return {
-    listen: ({ onInterim } = {}) => {
+    listen: ({ onInterim, georgian } = {}) => {
       const recognition = new (recognitionClass()!)();
       let text = "";
       let cancelled = false;
-      let timer = setTimeout(() => recognition.stop(), BROWSER_GIVE_UP_MS);
+      let letGo = () => {};
+      const stopped = new Promise<void>((resolve) => (letGo = resolve));
+      let started = false;
+      let timer: ReturnType<typeof setTimeout>;
       const heard = new Promise<Heard | null>((resolve, reject) => {
-        recognition.lang = accent === "GB" ? "en-GB" : "en-US";
+        recognition.lang = georgian ? "ka-GE" : accent === "GB" ? "en-GB" : "en-US";
         recognition.continuous = true;
         recognition.interimResults = true;
         recognition.onresult = ({ results }) => {
@@ -55,14 +64,22 @@ function browserEar(accent: Accent): Ear {
           clearTimeout(timer);
           resolve(text && !cancelled ? { text, words: null } : null);
         };
-        recognition.start();
+        void free.then(() => {
+          if (cancelled) return resolve(null);
+          started = true;
+          timer = setTimeout(() => recognition.stop(), BROWSER_GIVE_UP_MS);
+          recognition.start();
+        }).catch(reject);
       });
+      const ended = heard.catch(() => {});
+      free = Promise.race([ended, stopped.then(() => new Promise((resolve) => setTimeout(resolve, BROWSER_LET_GO_MS)))]);
       current = {
         heard,
         finish: () => recognition.stop(),
         cancel: () => {
           cancelled = true;
-          recognition.abort();
+          letGo();
+          if (started) recognition.abort();
         },
       };
       return current;
@@ -97,7 +114,7 @@ function serverEar(): Ear {
   }
 
   return {
-    listen: ({ reference } = {}) => {
+    listen: ({ reference, georgian } = {}) => {
       let end: (outcome: "done" | "silent" | "cancelled") => void;
       const ended = new Promise<"done" | "silent" | "cancelled">((resolve) => (end = resolve));
       const heard = (async () => {
@@ -123,6 +140,7 @@ function serverEar(): Ear {
         const form = new FormData();
         form.set("file", new File([toWav(pieces, context.sampleRate)], "phrase.wav", { type: "audio/wav" }));
         if (reference) form.set("reference", reference);
+        if (georgian) form.set("language", "ka");
         const result = await api<Heard>("/api/speaking/hear", { body: form });
         return result.text ? result : null;
       })();

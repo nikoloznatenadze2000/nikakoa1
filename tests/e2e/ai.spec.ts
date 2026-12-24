@@ -12,10 +12,11 @@ let stub: Awaited<ReturnType<typeof startClaudeStub>>;
 let site: ChildProcess;
 
 test.beforeAll(async () => {
-  stub = await startClaudeStub(({ output_config }) => {
+  stub = await startClaudeStub(({ output_config, messages }) => {
     const fields = Object.keys(output_config.format.schema.properties);
     if (fields.includes("interaction")) return { body: { overall: 81, grammar: 70, vocabulary: 80, fluency: 85, interaction: 90, cefr: "A2", summaryKa: "კარგად ისაუბრე.", strengthsKa: ["სრული წინადადებები"], improveKa: ["წარსული დრო"], phrases: [{ en: "I'd like a coffee.", ka: "ყავა მინდა." }] } };
-    if (fields.includes("corrections")) return { body: { reply: "Nice! What did you buy?", corrections: [{ original: "I go yesterday", corrected: "I went yesterday", kind: "grammar", explanationKa: "yesterday წარსულ დროს ითხოვს." }], betterPhrase: null, pronunciation: [{ word: "ship", ipa: "ʃɪp", heardAs: "sheep", tipKa: "ხმოვანი მოკლე და მოდუნებულია." }] } };
+    if (fields.includes("corrections") && /[ა-ჰ]/.test(JSON.stringify(messages.at(-1)))) return { body: { reply: "What did you buy?", corrections: [], betterPhrase: null, helpKa: "გკითხე, რა იყიდე." } };
+    if (fields.includes("corrections")) return { body: { reply: "Nice! What did you buy?", corrections: [{ original: "I go yesterday", corrected: "I went yesterday", kind: "grammar", explanationKa: "yesterday წარსულ დროს ითხოვს." }], betterPhrase: null, helpKa: null, pronunciation: [{ word: "ship", ipa: "ʃɪp", heardAs: "sheep", tipKa: "ხმოვანი მოკლე და მოდუნებულია." }] } };
     if (fields.includes("corrected")) return { body: { scores, overall: 72, cefr: "A2", corrected: "I get up at seven.", improved: "I usually get up at seven.", summaryKa: "ტექსტი გასაგებია.", levelKa: "ეს A2 დონეა.", errors: [{ kind: "grammar", original: "I gets", corrected: "I get", explanationKa: "I-სთან -s არ იწერება." }], tipsKa: ["გამოიყენე usually"] } };
     return { body: { reply: "Hello! What would you like to order?" } };
   });
@@ -77,10 +78,11 @@ test("a live talk without buttons: the tutor listens, corrects a word and hears 
   await page.addInitScript(() => {
     const phrases = ["I go yesterday by sheep", "ship", "It was big"];
     class FakeRecognition {
+      lang = "";
       onresult: (e: object) => void = () => {};
       onend: () => void = () => {};
       start() {
-        const phrase = phrases.shift();
+        const phrase = this.lang === "ka-GE" ? "რა მკითხე?" : phrases.shift();
         if (phrase) setTimeout(() => this.onresult({ results: [Object.assign([{ transcript: phrase }], { isFinal: true })] }), 700);
       }
       stop() {
@@ -92,12 +94,15 @@ test("a live talk without buttons: the tutor listens, corrects a word and hears 
     }
     class FakeUtterance {
       onend?: () => void;
+      voice?: { name: string };
       constructor(readonly text: string) {}
     }
     const said: string[] = [];
-    Object.assign(window, { said, webkitSpeechRecognition: FakeRecognition, SpeechRecognition: FakeRecognition, SpeechSynthesisUtterance: FakeUtterance });
+    const speakers = new Set<string>();
+    const voices = [{ name: "Microsoft David", lang: "en-US" }, { name: "Microsoft Zira", lang: "en-US" }];
+    Object.assign(window, { said, speakers, webkitSpeechRecognition: FakeRecognition, SpeechRecognition: FakeRecognition, SpeechSynthesisUtterance: FakeUtterance });
     let timer = 0;
-    Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => [], cancel: () => clearTimeout(timer), speak: (u: FakeUtterance) => { said.push(u.text); timer = window.setTimeout(() => u.onend?.(), 1500); } } });
+    Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => voices, cancel: () => clearTimeout(timer), speak: (u: FakeUtterance) => { said.push(u.text); speakers.add(u.voice!.name); timer = window.setTimeout(() => u.onend?.(), 1500); } } });
   });
   await register(page);
   await page.goto("/speaking");
@@ -117,8 +122,18 @@ test("a live talk without buttons: the tutor listens, corrects a word and hears 
 
   await page.getByRole("button", { name: "მოუსმინე და გაიმეორე: ship" }).click();
   await expect(page.getByText("სწორად თქვი!")).toBeVisible();
-  await expect(page.getByText("It was big")).toBeVisible();
+  // As a sent message: until then the words are only a caption, and asking something else drops them.
+  await expect(page.getByText("შენ თქვი").locator("..").getByText("It was big")).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { said: string[] }).said.slice(0, 3))).toEqual(["Hello! What would you like to order?", "Nice! What did you buy?", "ship"]);
+  expect(await page.evaluate(() => [...(window as unknown as { speakers: Set<string> }).speakers])).toEqual(["Microsoft Zira"]);
+
+  await page.getByRole("button", { name: "ვიკითხავ ქართულად" }).click();
+  await expect(page.getByText("რა მკითხე?", { exact: true })).toBeVisible();
+  await expect(page.getByText("გკითხე, რა იყიდე.")).toBeVisible();
+  await page.getByRole("button", { name: "ვერ გავიგე" }).click();
+  await expect(page.getByText("ვერ გავიგე. ქართულად ამიხსენი, რა მკითხე.")).toBeVisible();
+  await expect(page.getByText("გკითხე, რა იყიდე.")).toBeVisible();
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/live-georgian.png` });
   if (process.env.E2E_SHOTS) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: `${process.env.E2E_SHOTS}/live-phone.png`, fullPage: true });
@@ -128,6 +143,23 @@ test("a live talk without buttons: the tutor listens, corrects a word and hears 
   await page.getByRole("button", { name: "დასრულება და შეფასება" }).click();
   await expect(page.getByRole("heading", { name: "რაზე იმუშაო" })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("the page may reach the video service: the tutor's words go over https, the call over wss", async ({ page }) => {
+  await page.route("https://connect.anam.ai/**", (r) => r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: {} }));
+  await page.routeWebSocket("wss://connect.anam.ai/**", () => {});
+  await page.goto("/login");
+  const blocked = await page.evaluate(async () => {
+    const found: string[] = [];
+    document.addEventListener("securitypolicyviolation", (e) => found.push(e.blockedURI));
+    await fetch("https://connect.anam.ai/talk", { method: "POST" }).catch(() => {});
+    try {
+      new WebSocket("wss://connect.anam.ai/ws");
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return found;
+  });
+  expect(blocked).toEqual([]);
 });
 
 test("a text gets a score, a corrected version and explanations", async ({ page }) => {

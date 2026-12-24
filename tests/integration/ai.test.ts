@@ -43,7 +43,7 @@ describe("speaking tutor", () => {
   it("runs a conversation with corrections and ends with a report", async () => {
     respond = (_, fields) => {
       if (fields.includes("overall")) return { body: { overall: 140, grammar: 62.4, vocabulary: 70, fluency: 71, interaction: 80, cefr: "A2", summaryKa: "კარგი საუბარი", strengthsKa: ["სიტყვები"], improveKa: ["დრო"], phrases: [{ en: "Can I have…", ka: "შეიძლება…" }] } };
-      if (fields.includes("corrections")) return { body: { reply: "Nice! What did you buy?", corrections: [{ original: "I go yesterday", corrected: "I went yesterday", kind: "grammar", explanationKa: "yesterday ითხოვს წარსულ დროს" }], betterPhrase: null, pronunciation: [{ word: "ship", ipa: "ʃɪp", heardAs: "sheep", tipKa: "ხმოვანი მოკლეა." }] } };
+      if (fields.includes("corrections")) return { body: { reply: "Nice! What did you buy?", corrections: [{ original: "I go yesterday", corrected: "I went yesterday", kind: "grammar", explanationKa: "yesterday ითხოვს წარსულ დროს" }], betterPhrase: null, helpKa: null, pronunciation: [{ word: "ship", ipa: "ʃɪp", heardAs: "sheep", tipKa: "ხმოვანი მოკლეა." }] } };
       return { body: { reply: "Hello! How are you?" } };
     };
     const { id } = await ai.speaking.startSpeaking(user, { mode: "FREE", topic: "shopping" });
@@ -62,6 +62,12 @@ describe("speaking tutor", () => {
     expect(last.system).not.toContain("speech recogniser");
     expect(Object.keys(last.output_config.format.schema.properties)).not.toContain("pronunciation");
     expect(last.messages.map((m) => m.role)).toEqual(["user", "assistant", "user", "assistant", "user"]);
+
+    // Georgian is a question to the tutor, not English to be judged.
+    await ai.speaking.speakTurn(user, id, { text: "ვერ გავიგე, რა მკითხე?", spoken: true, live: true });
+    const asked = stub.requests.at(-1)!;
+    expect(asked.system).not.toContain("speech recogniser");
+    expect(Object.keys(asked.output_config.format.schema.properties)).toContain("helpKa");
 
     await ai.speaking.finishSpeaking(user, id);
     const saved = await db.speakingSession.findUniqueOrThrow({ where: { id } });
