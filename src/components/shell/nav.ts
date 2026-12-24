@@ -26,7 +26,7 @@ export const NAV: NavItem[] = [
   { href: "/learn", label: "სწავლა", icon: Map },
   { href: "/practice", label: "ვარჯიში", icon: Dumbbell, covers: PRACTICE.map((p) => p.href) },
   { href: "/league", label: "რეიტინგი", icon: Trophy },
-  { href: "/dashboard", label: "მიზნები", icon: Target },
+  { href: "/dashboard", label: "მიზნები", icon: Target, covers: ["/reminder"] },
   { href: "/settings", label: "პროფილი", icon: UserRound },
 ];
 
