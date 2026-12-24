@@ -14,6 +14,8 @@ const AUDIBLE = 0.004;
 
 /** Slower than any voice reads, for engines that never say they finished. */
 const longest = (text: string) => 5000 + text.length * 120;
+/** About as long as a voice needs, for when the sound cannot be measured. */
+const usual = (text: string) => 1500 + text.length * 70;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 interface Call {
@@ -35,6 +37,11 @@ export function useFace(sessionId: string, videoId: string, enabled: boolean) {
   /** Changes when a sentence is cut short or the call ends. */
   const turn = useRef(0);
   const attempt = useRef(0);
+
+  /** Tells the site why the face failed, since nobody else would notice. */
+  const report = useCallback((stage: "connect" | "talk", error: unknown) => {
+    void api(`/api/speaking/${sessionId}/face/problem`, { body: { stage, reason: String(error).slice(0, 200) } }).catch(() => {});
+  }, [sessionId]);
 
   const disconnect = useCallback(() => {
     attempt.current++;
@@ -82,23 +89,33 @@ export function useFace(sessionId: string, videoId: string, enabled: boolean) {
         },
       };
       setVideo("on");
-    })().catch(() => {
+    })().catch((error) => {
       client?.stopStreaming().catch(() => {});
       context.close().catch(() => {});
-      if (mine === attempt.current) setVideo("off");
+      if (mine !== attempt.current) return;
+      setVideo("off");
+      // When there was no pass, the server already knows why.
+      if (client) report("connect", error);
     }).finally(() => {
       if (mine === attempt.current) opening.current = null;
     });
     opening.current = work;
     return work;
-  }, [enabled, sessionId, videoId, disconnect]);
+  }, [enabled, sessionId, videoId, disconnect, report]);
 
   /** True when the face said it; false when the call gave no sound. */
   const sayOnCall = useCallback(async (open: Call, text: string, mine: number): Promise<boolean> => {
     try {
       await open.client.talk(text);
-    } catch {
+    } catch (error) {
+      report("talk", error);
       return false;
+    }
+    if (open.context.state !== "running") {
+      const until = Date.now() + usual(text);
+      setTalking(true);
+      while (turn.current === mine && Date.now() < until) await wait(80);
+      return true;
     }
     const started = Date.now();
     let heardAt = 0;
@@ -110,8 +127,10 @@ export function useFace(sessionId: string, videoId: string, enabled: boolean) {
         setTalking(true);
       } else if (heardAt ? Date.now() - heardAt > SILENCE_MS : Date.now() - started > STARTS_WITHIN_MS) break;
     }
-    return heardAt > 0 || turn.current !== mine;
-  }, []);
+    if (heardAt > 0 || turn.current !== mine) return true;
+    report("talk", "no sound");
+    return false;
+  }, [report]);
 
   /** Resolves when the sentence is over or was cut short. */
   const say = useCallback(async (text: string) => {
@@ -119,13 +138,15 @@ export function useFace(sessionId: string, videoId: string, enabled: boolean) {
     try {
       if (call.current && (await sayOnCall(call.current, text, mine))) return;
       if (turn.current !== mine) return;
+      // A face that cannot say it would sit there with a closed mouth while another voice speaks.
+      if (call.current) disconnect();
       setTalking(true);
       // Without any voice the text is still on the screen.
-      await Promise.race([speak(text).catch(() => wait(1500)), wait(longest(text))]);
+      await Promise.race([speak(text, 1, { woman: true }).catch(() => wait(1500)), wait(longest(text))]);
     } finally {
       if (turn.current === mine) setTalking(false);
     }
-  }, [sayOnCall, speak]);
+  }, [sayOnCall, speak, disconnect]);
 
   const hush = useCallback(() => {
     turn.current++;

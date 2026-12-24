@@ -4,6 +4,11 @@ import type { TurnFeedback } from "@/lib/speaking";
 
 export type PracticeResult = "right" | "wrong" | "unheard";
 
+/** The tutor speaks only English, so what is said in Georgian is read here. */
+export function GeorgianHelp({ text }: { text: string }) {
+  return <p lang="ka" className="mt-3 rounded-[10px] bg-primary-soft p-3 text-[17px] leading-relaxed whitespace-pre-line text-ink">{text}</p>;
+}
+
 /** What to fix in one message. In a live talk each word can be tried again on the spot. */
 export function FeedbackNotes({ feedback, practice }: { feedback: TurnFeedback; practice?: { start: (word: string) => void; disabled: boolean; active: string | null; results: Record<string, PracticeResult> } }) {
   const pronunciation = feedback.pronunciation ?? [];

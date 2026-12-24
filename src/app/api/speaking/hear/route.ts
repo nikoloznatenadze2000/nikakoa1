@@ -11,5 +11,5 @@ export const POST = route({ access: "user", limit: { max: 30, seconds: 60 } }, a
   const reference = form?.get("reference");
   if (!(file instanceof File) || file.size === 0) throw badRequest("ჩანაწერი ცარიელია");
   if (file.size > MAX_BYTES) throw badRequest("ჩანაწერი ძალიან გრძელია");
-  return hear(user, file, typeof reference === "string" && reference ? reference.slice(0, 60) : undefined);
+  return hear(user, file, { reference: typeof reference === "string" && reference ? reference.slice(0, 60) : undefined, georgian: form?.get("language") === "ka" });
 });

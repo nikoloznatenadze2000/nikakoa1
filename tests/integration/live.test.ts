@@ -49,13 +49,20 @@ describe("hearing", () => {
 
   it("scores a practised word directly, and keeps the text when scoring fails", async () => {
     answers = [{ body: { RecognitionStatus: "Success", NBest: [{ Words: [{ Word: "ship", AccuracyScore: 91 }] }] } }];
-    expect((await hearing.hear(user, wav(), "ship")).words).toEqual([{ word: "ship", score: 91, weakSounds: [] }]);
+    expect((await hearing.hear(user, wav(), { reference: "ship" })).words).toEqual([{ word: "ship", score: 91, weakSounds: [] }]);
     expect(settings(0).ReferenceText).toBe("ship");
     answers = [{ body: { RecognitionStatus: "Success", DisplayText: "Hello." } }, { status: 500, body: {} }];
     expect(await hearing.hear(user, wav())).toEqual({ text: "Hello.", words: null });
     answers = [{ body: { RecognitionStatus: "InitialSilenceTimeout" } }];
     expect(await hearing.hear(user, wav())).toEqual({ text: "", words: null });
   });
+});
+
+it("hears a question in Georgian without scoring it", async () => {
+  answers = [{ body: { RecognitionStatus: "Success", DisplayText: "რას ნიშნავს ეს?" } }];
+  expect(await hearing.hear(user, wav(), { georgian: true })).toEqual({ text: "რას ნიშნავს ეს?", words: null });
+  expect(calls).toHaveLength(1);
+  expect(calls[0]!.url).toContain("language=ka-GE");
 });
 
 describe("the video face", () => {

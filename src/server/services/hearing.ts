@@ -1,5 +1,4 @@
 import "server-only";
-import type { Accent } from "@/generated/prisma/enums";
 import type { Heard, HeardWord } from "@/lib/speaking";
 import type { CurrentUser } from "../auth/session";
 import { env } from "../env";
@@ -29,9 +28,8 @@ interface AzureResult {
 /** The service reports a score beside the word or one level down, depending on its version. */
 const scoreOf = (item: Scored) => item.AccuracyScore ?? item.PronunciationAssessment?.AccuracyScore;
 
-async function azure(audio: ArrayBuffer, accent: Accent, reference?: string): Promise<AzureResult> {
+async function azure(audio: ArrayBuffer, language: string, reference?: string): Promise<AzureResult> {
   const e = env();
-  const language = accent === "GB" ? "en-GB" : "en-US";
   const headers: Record<string, string> = {
     "Ocp-Apim-Subscription-Key": e.AZURE_SPEECH_KEY!,
     "content-type": "audio/wav; codecs=audio/pcm; samplerate=16000",
@@ -64,18 +62,18 @@ function wordsOf(result: AzureResult): HeardWord[] {
 
 /**
  * Turns a phrase into text and scores each word. `reference` is the word being practised;
- * in free conversation the recognised text takes its place.
+ * in free conversation the recognised text takes its place. Georgian is only turned into text.
  */
-export async function hear(user: CurrentUser, file: File, reference?: string): Promise<Heard> {
+export async function hear(user: CurrentUser, file: File, { reference, georgian = false }: { reference?: string; georgian?: boolean } = {}): Promise<Heard> {
   await rateLimit(`hear:${user.id}`, PHRASES_PER_DAY, 24 * 60 * 60);
-  if (!azureOn()) return { text: await transcribe(file), words: null };
+  if (!azureOn()) return { text: await transcribe(file, georgian ? "ka" : "en"), words: null };
   const audio = await file.arrayBuffer();
-  const { accent } = user.profile;
-  if (reference) return { text: reference, words: wordsOf(await azure(audio, accent, reference)) };
-  const heard = await azure(audio, accent);
+  const language = georgian ? "ka-GE" : user.profile.accent === "GB" ? "en-GB" : "en-US";
+  if (reference) return { text: reference, words: wordsOf(await azure(audio, language, reference)) };
+  const heard = await azure(audio, language);
   const text = (heard.NBest?.[0]?.Display ?? heard.DisplayText ?? "").trim();
-  if (!text) return { text: "", words: null };
+  if (!text || georgian) return { text, words: null };
   // The conversation can go on without scores, so a failure here does not lose what was said.
-  const words = await azure(audio, accent, text).then(wordsOf, () => null);
+  const words = await azure(audio, language, text).then(wordsOf, () => null);
   return { text, words };
 }

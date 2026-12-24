@@ -9,9 +9,9 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Notice, Textarea } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
-import type { TurnFeedback } from "@/lib/speaking";
+import { isGeorgian, type TurnFeedback } from "@/lib/speaking";
 import { useAction } from "@/lib/use-action";
-import { FeedbackNotes } from "./feedback";
+import { FeedbackNotes, GeorgianHelp } from "./feedback";
 
 export interface ChatMessage {
   id: string;
@@ -33,7 +33,7 @@ export function Conversation({ sessionId, initial, finished }: { sessionId: stri
   const send = useAction();
   const end = useAction();
   const bottom = useRef<HTMLDivElement>(null);
-  const turns = messages.filter((m) => m.role === "USER").length;
+  const turns = messages.filter((m) => m.role === "USER" && !isGeorgian(m.text)).length;
 
   const submit = useCallback(
     (value: string, bySpeech: boolean) => {
@@ -93,12 +93,12 @@ export function Conversation({ sessionId, initial, finished }: { sessionId: stri
         </div>
       )}
       <ol className="space-y-4" aria-live="polite">
-        {messages.map((m) => (
+        {messages.map((m, i) => (
           <li key={m.id} className={m.role === "USER" ? "ml-auto w-fit max-w-[85%]" : "w-fit max-w-[90%]"}>
             {m.role === "USER" ? (
-              <><p lang="en" className="ml-auto w-fit rounded-[14px] rounded-br-sm bg-primary px-4 py-2.5 text-[17px] text-on-primary">{m.text}</p>{m.feedback && <FeedbackNotes feedback={m.feedback} />}</>
+              <><p lang={isGeorgian(m.text) ? "ka" : "en"} className="ml-auto w-fit rounded-[14px] rounded-br-sm bg-primary px-4 py-2.5 text-[17px] text-on-primary">{m.text}</p>{m.feedback && <FeedbackNotes feedback={m.feedback} />}</>
             ) : (
-              <div className="card flex items-start gap-1 rounded-bl-sm py-1.5 pr-1.5 pl-4"><p lang="en" className="py-1.5 text-[17px] leading-relaxed">{m.text}</p><SayButton text={m.text} /></div>
+              <><div className="card flex items-start gap-1 rounded-bl-sm py-1.5 pr-1.5 pl-4"><p lang="en" className="py-1.5 text-[17px] leading-relaxed">{m.text}</p><SayButton text={m.text} /></div>{messages[i - 1]?.feedback?.helpKa && <GeorgianHelp text={messages[i - 1]!.feedback!.helpKa!} />}</>
             )}
           </li>
         ))}
