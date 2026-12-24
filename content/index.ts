@@ -9,6 +9,7 @@ import { C1 } from "./c1";
 import { C2 } from "./c2";
 import { LISTENING } from "./listening";
 import { READING_RULES, ruleClip, ruleTexts } from "./reading-rules";
+import { EXAM_PAPERS, examClip } from "./exam";
 import { HARD_SOUNDS } from "./hard-sounds";
 import { SCENES, sceneClips } from "./scenes";
 import type { Word } from "./types";
@@ -72,6 +73,7 @@ export function allClips(): Clip[] {
     ...DICTIONARY.flatMap(({ word }) => Object.values(wordClips(word))),
     ...BUILT.flatMap((l) => [...l.units.flatMap((u) => [...u.lessons.flat(), ...u.exam.exercises]), ...l.exam.exercises]).flatMap((e) => (e.audio ? [e.audio] : [])),
     ...LISTENING.map(listeningClip),
+    ...EXAM_PAPERS.flatMap((p) => p.tasks.flatMap((t) => examClip(t) ?? [])),
     ...LISTENING.flatMap((item) => otherAccentClip(item) ?? []),
     ...SCENES.flatMap((scene) => (["US", "GB"] as const).flatMap((accent) => Object.values(sceneClips(scene, accent)))),
     ...[...READING_RULES, ...HARD_SOUNDS].flatMap(ruleTexts).flatMap((text) => [ruleClip(text, "US"), ruleClip(text, "GB")]),
