@@ -1,3 +1,4 @@
+import { MORE_FILMS } from "./films-more";
 import type { Choice } from "./types";
 import type { Cefr } from "../src/generated/prisma/enums";
 
@@ -153,4 +154,5 @@ export const FILMS: FilmContent[] = [
       ["Why ___ you just admit it?", "don't", "not", "aren't", "Why don't you + ზმნა: რატომ არ..."],
     ],
   },
+  ...MORE_FILMS,
 ];

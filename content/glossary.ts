@@ -1,3 +1,4 @@
+import { MEDIA_SOURCE } from "./glossary-media";
 import { TEXT_WORDS } from "./texts/glossary";
 
 /**
@@ -1060,7 +1061,7 @@ blood's = სისხლი (is-ით)
 `;
 
 export const GLOSSARY: ReadonlyMap<string, string> = new Map(
-  `${SOURCE.trim()}\n${TEXT_WORDS.trim()}`.split("\n").map((line) => {
+  `${MEDIA_SOURCE.trim()}\n${SOURCE.trim()}\n${TEXT_WORDS.trim()}`.split("\n").map((line) => {
     const at = line.indexOf(" = ");
     return [line.slice(0, at), line.slice(at + 3)] as const;
   }),

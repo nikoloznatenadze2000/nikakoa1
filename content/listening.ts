@@ -1,3 +1,4 @@
+import { MORE_LISTENING } from "./listening-more";
 import type { ListeningContent } from "./types";
 
 /** Original recordings. "Name: line" gives every speaker a separate voice; plain lines are narrated. */
@@ -143,4 +144,5 @@ export const LISTENING: ListeningContent[] = [
     ],
     words: ["clarity", "evasive"],
   },
+  ...MORE_LISTENING,
 ];
