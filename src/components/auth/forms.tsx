@@ -13,7 +13,10 @@ import { useAction } from "@/lib/use-action";
 /** Chosen by learners who want the placement test to decide. */
 const UNSURE = "UNSURE";
 
-function useAuthForm(path: string) {
+/** Whoever came from a friend's invitation goes back to it once signed in. */
+const withInvite = (path: string, invite?: string) => (invite ? `${path}?invite=${invite}` : path);
+
+function useAuthForm(path: string, invite?: string) {
   const router = useRouter();
   const action = useAction();
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -22,6 +25,7 @@ function useAuthForm(path: string) {
     const unsure = currentLevel === UNSURE;
     const done = await action.run(() => api(path, { body: { ...values, ...(!unsure && currentLevel ? { currentLevel } : {}), ...(goal ? { goal } : {}), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } }));
     if (!done) return;
+    if (invite) return router.replace(`/invite/${invite}${unsure ? "?next=placement" : ""}`);
     if (unsure) return router.replace("/placement");
     router.replace("/learn");
     router.refresh();
@@ -29,8 +33,8 @@ function useAuthForm(path: string) {
   return { ...action, submit };
 }
 
-export function LoginForm() {
-  const { busy, error, submit } = useAuthForm("/api/auth/login");
+export function LoginForm({ invite }: { invite?: string }) {
+  const { busy, error, submit } = useAuthForm("/api/auth/login", invite);
   return (
     <form method="post" onSubmit={submit} className="space-y-5">
       <h1 className="text-3xl font-bold">შესვლა</h1>
@@ -43,14 +47,14 @@ export function LoginForm() {
       </Field>
       <Button type="submit" busy={busy} className="w-full">შესვლა</Button>
       <p className="text-muted">
-        ანგარიში არ გაქვს? <Link href="/register" className="font-semibold text-primary underline underline-offset-4">დარეგისტრირდი</Link>
+        ანგარიში არ გაქვს? <Link href={withInvite("/register", invite)} className="font-semibold text-primary underline underline-offset-4">დარეგისტრირდი</Link>
       </p>
     </form>
   );
 }
 
-export function RegisterForm() {
-  const { busy, error, submit } = useAuthForm("/api/auth/register");
+export function RegisterForm({ invite }: { invite?: string }) {
+  const { busy, error, submit } = useAuthForm("/api/auth/register", invite);
   return (
     <form method="post" onSubmit={submit} className="space-y-5">
       <h1 className="text-3xl font-bold">რეგისტრაცია</h1>
@@ -78,7 +82,7 @@ export function RegisterForm() {
       </Field>
       <Button type="submit" busy={busy} className="w-full">ანგარიშის შექმნა</Button>
       <p className="text-muted">
-        უკვე გაქვს ანგარიში? <Link href="/login" className="font-semibold text-primary underline underline-offset-4">შედი</Link>
+        უკვე გაქვს ანგარიში? <Link href={withInvite("/login", invite)} className="font-semibold text-primary underline underline-offset-4">შედი</Link>
       </p>
     </form>
   );
