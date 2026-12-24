@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { addDays, localDay } from "@/lib/dates";
 import { EXAM_MINUTES, EXAM_PAPERS, examClip, findTask, optionsOf, type ExamTask } from "../../../content/exam";
 import { db, type Tx } from "../db";
 import { badRequest, conflict, notFound } from "../errors";
@@ -125,4 +126,17 @@ export async function mockResult(userId: string, id: string) {
 export async function examScores(userId: string): Promise<Record<string, Record<number, number>>> {
   const rows = await db.examResult.groupBy({ by: ["paper", "task"], where: { userId }, _max: { score: true } });
   return Object.fromEntries(EXAM_PAPERS.map((p) => [p.id, Object.fromEntries(rows.filter((r) => r.paper === p.id).map((r) => [r.task, r._max.score ?? 0]))]));
+}
+
+/** What the learner has done since the given local day: exam tasks, mock exams and days with any practice. */
+export async function examWeek(userId: string, timezone: string, from: Date) {
+  const since = addDays(from, -1);
+  const [results, mocks, days] = await Promise.all([
+    db.examResult.findMany({ where: { userId, createdAt: { gte: since } }, select: { task: true, createdAt: true } }),
+    db.examMock.findMany({ where: { userId, finishedAt: { gte: since } }, select: { finishedAt: true } }),
+    db.dailyGoal.count({ where: { userId, day: { gte: from }, OR: [{ xp: { gt: 0 } }, { seconds: { gt: 0 } }] } }),
+  ]);
+  // The day before is read too, because the learner's Monday starts before or after midnight UTC.
+  const thisWeek = (at: Date) => localDay(timezone, at) >= from;
+  return { tasks: new Set(results.filter((r) => thisWeek(r.createdAt)).map((r) => r.task)), mock: mocks.some((m) => thisWeek(m.finishedAt!)), days };
 }

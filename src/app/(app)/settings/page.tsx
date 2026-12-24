@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InstallCard } from "@/components/install/install-card";
 import { AccountLinks } from "@/components/settings/account-links";
 import { PasswordForm, ProfileForm } from "@/components/settings/forms";
 import { Badge, PageHeader, Section } from "@/components/ui";
@@ -25,6 +26,7 @@ export default async function SettingsPage() {
     <div className="mx-auto max-w-3xl space-y-10">
       <PageHeader title="პროფილი და პარამეტრები">{user.email}</PageHeader>
       <AccountLinks isAdmin={user.role === "ADMIN"} />
+      <InstallCard />
       <Section title="პროფილი და მიზნები" action={<Link href="/placement" className="font-medium text-primary underline-offset-4 hover:underline">შეამოწმე შენი დონე</Link>}>
         <ProfileForm initial={{ displayName: profile.displayName, currentLevel: profile.currentLevel, goal: profile.goal, accent: profile.accent, timezone: profile.timezone, dailyGoalXp: profile.dailyGoalXp, weeklyGoalDays: profile.weeklyGoalDays, showOnLeaderboard: profile.showOnLeaderboard }} timezones={Intl.supportedValuesOf("timeZone")} />
       </Section>
