@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AudioLines, Ear } from "lucide-react";
+import { AudioLines, Ear, MessagesSquare } from "lucide-react";
 import Link from "next/link";
 import { FreeTopicForm, ScenarioButton } from "@/components/speaking/start";
 import { Badge, Notice, PageHeader, Section } from "@/components/ui";
@@ -17,6 +17,7 @@ export const metadata: Metadata = { title: "საუბარი" };
 const MODES: SpeakingMode[] = ["BEGINNER", "EVERYDAY", "BUSINESS", "INTERVIEW", "TRAVEL", "ACADEMIC"];
 
 const WITHOUT_AI = [
+  { href: "/speaking/scenes", title: "საუბრის სცენები", about: "კაფე, აეროპორტი, ექიმი, გასაუბრება: აირჩიე, რას იტყვი", icon: MessagesSquare },
   { href: "/speaking/repeat", title: "მოუსმინე და გაიმეორე", about: "ჩაწერე შენი ხმა და შეადარე ნიმუშს", icon: AudioLines },
   { href: "/speaking/sounds", title: "რთული ბგერები", about: "ship თუ sheep? ბგერები, რომლებიც ქართულში არ გვაქვს", icon: Ear },
 ];
@@ -33,7 +34,7 @@ export default async function SpeakingPage() {
   return (
     <div className="space-y-8">
       <PageHeader title="საუბარი AI რეპეტიტორთან">აირჩიე სიტუაცია და ილაპარაკე ხმით ან წერით. რეპეტიტორი შენს დონეს ({user.profile.currentLevel}) მოერგება და შეცდომებს ქართულად აგიხსნის.</PageHeader>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {WITHOUT_AI.map(({ href, title, about, icon: Icon }) => (
           <li key={href}>
             <Link href={href} className="card flex h-full items-center gap-4 p-4 transition-colors hover:border-primary">
@@ -43,7 +44,7 @@ export default async function SpeakingPage() {
           </li>
         ))}
       </ul>
-      {enabled ? <p className="text-muted">დღეს დარჩენილია {left} საუბარი {usage.limit}-დან.</p> : <Notice tone="saffron">AI რეპეტიტორი ჯერ არ არის ჩართული. მანამდე ლაპარაკში <Link href="/speaking/repeat" className="font-semibold underline">გამეორებით</Link> ივარჯიშე.</Notice>}
+      {enabled ? <p className="text-muted">დღეს დარჩენილია {left} საუბარი {usage.limit}-დან.</p> : <Notice tone="saffron">AI რეპეტიტორი ჯერ არ არის ჩართული. მანამდე ლაპარაკში <Link href="/speaking/scenes" className="font-semibold underline">სცენებით</Link> ივარჯიშე.</Notice>}
       <Section title="თავისუფალი საუბარი"><FreeTopicForm disabled={!enabled || left === 0} /></Section>
       {MODES.map((mode) => (
         <Section key={mode} title={SPEAKING_MODE_KA[mode]}>
