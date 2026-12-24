@@ -15,6 +15,7 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | Reading rules | 21 topics: which letters are read which way and when, from the alphabet to dates, with examples in both accents and a listening game. Edited in `content/reading-rules.ts`, not in the admin panel |
 | Tap to translate | Every word of the texts, transcripts and scenes shows its Georgian meaning and the translated sentence |
 | Audio | 3578 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
+| Listen and repeat | Sentences of the learner's level: hear one, record yourself, compare the two by ear and by shape. Recordings never leave the device; only the pace is commented on |
 | AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
 | Premium | Limits and access work; an administrator switches the plan. There is no payment provider yet |
 | Not built | Password reset by email, online payments |
