@@ -377,7 +377,7 @@ export const READING_RULES: RuleTopic[] = [
 export const spoken = (marked: string) => marked.replace(/[[\]]/g, "");
 
 /** Every text of a topic that has a recording, once each. */
-export const ruleTexts = (t: RuleTopic) => [...new Set([...t.sounds.flatMap((s) => s.words.map(([w]) => spoken(w))), ...t.sentences.map(([s]) => spoken(s)), ...t.pairs.flat()])];
+export const ruleTexts = (t: Pick<RuleTopic, "sounds" | "sentences" | "pairs">) => [...new Set([...t.sounds.flatMap((s) => s.words.map(([w]) => spoken(w))), ...t.sentences.map(([s]) => spoken(s)), ...t.pairs.flat()])];
 
 // The speech model reads these words differently from the rule they illustrate.
 const BRITISH: Record<string, string> = {

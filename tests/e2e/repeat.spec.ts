@@ -39,3 +39,30 @@ test("listen and repeat: a refused microphone is explained", async ({ page }) =>
   await page.getByRole("button", { name: "ჩაწერე შენი ხმა" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
 });
+
+test("hard sounds: explanation, recordings, the listening game and recording yourself", async ({ page }) => {
+  const errors = watchErrors(page);
+  const missing: string[] = [];
+  page.on("response", (r) => r.url().includes("/api/audio/") && r.status() >= 400 && missing.push(r.url()));
+  await register(page);
+  await page.goto("/speaking");
+  await page.getByRole("link", { name: /რთული ბგერები/ }).click();
+  await page.getByRole("link", { name: /მოკლე და გრძელი „ი“/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "მოკლე და გრძელი „ი“" })).toBeVisible();
+  const played = page.waitForResponse((r) => r.url().includes("/api/audio/"));
+  await page.getByRole("button", { name: "მოუსმინე: sheep, ცხვარი" }).click();
+  await played;
+
+  await page.getByRole("button", { name: "დაწყება" }).click();
+  await page.getByRole("group", { name: "პასუხები" }).getByRole("button").first().click();
+  await expect(page.getByText(/^(სწორია!|სწორი პასუხია:)/)).toBeVisible();
+
+  await page.getByRole("button", { name: "ჩაწერე შენი ხმა" }).click();
+  await page.waitForTimeout(2500);
+  await page.getByRole("button", { name: "დაასრულე" }).click();
+  await expect(page.getByText(/\d\.\d წმ/)).toHaveCount(2);
+  await page.getByRole("link", { name: /შემდეგი:/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "„ე“ და ფართო „ე“" })).toBeVisible();
+  expect(missing).toEqual([]);
+  expect(errors).toEqual([]);
+});
