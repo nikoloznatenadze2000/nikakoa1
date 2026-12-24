@@ -8,6 +8,7 @@ import { finishSession, getSessionResult, startSession, submitAnswer } from "@/s
 import { getLearningPath } from "@/server/services/path";
 import { suggestFor } from "@/server/services/recommend";
 import { listTopics, searchWords, studyTopic } from "@/server/services/vocabulary";
+import { weekReview } from "@/server/services/week-review";
 import { answerFor, createLearner, removeLearners } from "../support/learner";
 
 afterAll(removeLearners);
@@ -238,6 +239,43 @@ describe("motivation", () => {
     const both = await Promise.allSettled([claimChallenge(user.id, tz, challenge.id), claimChallenge(user.id, tz, challenge.id)]);
     expect(both.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect((await weeklyLeaderboard(user.id, tz)).some((row) => row.isMe)).toBe(true);
+  });
+});
+
+describe("the weekly review", () => {
+  it("shows what was learned and what to repeat, week by week", async () => {
+    const user = await createLearner();
+    const tz = user.profile.timezone;
+    expect(await weekReview(user, 3)).toMatchObject({ weeksBack: 0, hasOlder: false, xp: 0, lessons: [], words: [], mistakes: [], weakest: null });
+
+    const lesson = (await firstUnit(user)).lessons[0]!;
+    await play(user, { kind: "LESSON", refId: lesson.id });
+    await play(user, { kind: "DAILY_QUIZ" }, (i) => i > 0);
+    const now = await weekReview(user);
+    expect(now.lessons.map((l) => l.id)).toEqual([lesson.id]);
+    expect(now.words.length).toBeGreaterThan(0);
+    expect(now.practice).toMatchObject([{ kind: "DAILY_QUIZ", count: 1 }]);
+    expect(now.xp).toBeGreaterThan(0);
+    expect(now.mistakes).toHaveLength(1);
+    expect(now.mistakes[0]!.answer).not.toBe("");
+
+    // Move all of it to the week before.
+    const move = `- interval '7 days' WHERE "userId" = '${user.id}'`;
+    for (const sql of [`"DailyGoal" SET day = day ${move}`, `"UserProgress" SET "completedAt" = "completedAt" ${move}`, `"LearningSession" SET "completedAt" = "completedAt" ${move}`, `"UserVocabulary" SET "createdAt" = "createdAt" ${move}`, `"UserMistake" SET "lastWrongAt" = "lastWrongAt" ${move}`, `"ExerciseAttempt" SET "createdAt" = "createdAt" ${move}`]) await db.$executeRawUnsafe(`UPDATE ${sql}`);
+    expect(await weekReview(user)).toMatchObject({ xp: 0, before: { xp: now.xp }, hasOlder: true, lessons: [], practice: [], words: [], mistakes: [] });
+    const last = await weekReview(user, 9);
+    expect(last).toMatchObject({ weeksBack: 1, hasOlder: false, xp: now.xp, words: now.words, mistakes: now.mistakes });
+    expect(localDay(tz) > last.to).toBe(true);
+  });
+
+  it("names the weakest skill only after enough answers", async () => {
+    const user = await createLearner();
+    const quiz = await play(user, { kind: "DAILY_QUIZ" });
+    await db.exerciseAttempt.updateMany({ where: { sessionId: quiz.session.id }, data: { skill: "GRAMMAR", score: 40 } });
+    expect((await weekReview(user)).weakest).toEqual({ skill: "GRAMMAR", score: 40 });
+    const [first] = await db.exerciseAttempt.findMany({ where: { sessionId: quiz.session.id }, take: 1 });
+    await db.exerciseAttempt.deleteMany({ where: { sessionId: quiz.session.id, id: { not: first!.id } } });
+    expect((await weekReview(user)).weakest).toBeNull();
   });
 });
 
