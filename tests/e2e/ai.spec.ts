@@ -103,6 +103,11 @@ test("a live talk without buttons: the tutor listens, corrects a word and hears 
   await page.goto("/speaking");
   await page.getByRole("button", { name: /კაფეში/ }).click();
   await page.waitForURL("**/speaking/*/live");
+  await expect(page.getByRole("radio", { name: "ემა" })).toBeChecked();
+  await page.getByRole("radio", { name: "ლუსი" }).check({ force: true });
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "ლუსი" })).toBeChecked();
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/tutors.png` });
   await page.getByRole("button", { name: "საუბრის დაწყება" }).click();
   await expect(page.getByRole("status").filter({ hasText: "რეპეტიტორი ლაპარაკობს" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "გისმენ" })).toBeVisible();
@@ -119,6 +124,7 @@ test("a live talk without buttons: the tutor listens, corrects a word and hears 
     await page.screenshot({ path: `${process.env.E2E_SHOTS}/live-phone.png`, fullPage: true });
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(stub.requests.at(-1)!.system).toContain("You are Lucy,");
   await page.getByRole("button", { name: "დასრულება და შეფასება" }).click();
   await expect(page.getByRole("heading", { name: "რაზე იმუშაო" })).toBeVisible();
   expect(errors).toEqual([]);

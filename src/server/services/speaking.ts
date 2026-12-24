@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { SpeakingMode } from "@/generated/prisma/enums";
 import { SCENARIOS, type HeardWord, type PronunciationNote, type SpeakingReport, type TurnFeedback } from "@/lib/speaking";
+import { TUTORS, type Tutor } from "@/lib/tutors";
 import { askClaude, clampScore } from "../ai/claude";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
@@ -74,8 +75,8 @@ const reportSchema = z.object({
   phrases: z.array(z.object({ en: z.string(), ka: z.string() })).describe("Three to five useful phrases for this topic with Georgian translations"),
 });
 
-function tutorPrompt(session: { mode: SpeakingMode; topic: string; cefr: keyof typeof LEVEL_STYLE }): string {
-  return `You are an English conversation tutor for a Georgian-speaking learner at CEFR level ${session.cefr}. You are having a spoken conversation, so write the way people talk: no lists, headings or emoji.
+function tutorPrompt(session: { mode: SpeakingMode; topic: string; cefr: keyof typeof LEVEL_STYLE }, tutor: Tutor): string {
+  return `You are ${tutor.name}, an English conversation tutor for a Georgian-speaking learner at CEFR level ${session.cefr}. You are having a spoken conversation, so write the way people talk: no lists, headings or emoji.
 
 Scenario: ${session.topic}
 
@@ -105,7 +106,7 @@ async function ownSession(user: CurrentUser, id: string) {
   return session;
 }
 
-export async function startSpeaking(user: CurrentUser, input: z.infer<typeof startSpeakingInput>) {
+export async function startSpeaking(user: CurrentUser, input: z.infer<typeof startSpeakingInput>, tutor: Tutor = TUTORS[0]) {
   const scenario = SCENARIOS.find((s) => s.id === input.scenarioId);
   if (!scenario && !input.topic) throw badRequest("აირჩიე ან დაწერე სასაუბრო თემა");
   const topic = scenario?.setting ?? `Free conversation about: ${input.topic}`;
@@ -118,7 +119,7 @@ export async function startSpeaking(user: CurrentUser, input: z.infer<typeof sta
       task: "speaking-start",
       effort: "low",
       schema: openingSchema,
-      system: tutorPrompt({ mode, topic, cefr }),
+      system: tutorPrompt({ mode, topic, cefr }, tutor),
       messages: [{ role: "user", content: "(The conversation starts now. Greet me and open the scenario.)" }],
     });
     return await db.speakingSession.create({
@@ -139,7 +140,7 @@ export const turnInput = z.object({
   weak: z.array(z.object({ word: z.string().max(40), score: z.number().min(0).max(100), weakSounds: z.array(z.string().max(8)).max(6) })).max(12).default([]),
 });
 
-export async function speakTurn(user: CurrentUser, id: string, input: z.input<typeof turnInput>) {
+export async function speakTurn(user: CurrentUser, id: string, input: z.input<typeof turnInput>, tutor: Tutor = TUTORS[0]) {
   const session = await ownSession(user, id);
   if (session.endedAt) throw conflict("ეს საუბარი უკვე დასრულდა");
   if (session.messages.filter((m) => m.role === "USER").length >= MAX_TURNS) throw conflict("საუბარი საკმაოდ გრძელია. დაასრულე და ნახე შედეგი.");
@@ -150,7 +151,7 @@ export async function speakTurn(user: CurrentUser, id: string, input: z.input<ty
       task: "speaking-turn",
       effort: "low",
       schema: input.spoken ? spokenTurnSchema : turnSchema,
-      system: tutorPrompt(session) + (input.spoken ? SPOKEN : "") + (input.live ? LIVE : ""),
+      system: tutorPrompt(session, tutor) + (input.spoken ? SPOKEN : "") + (input.live ? LIVE : ""),
       messages: [
         { role: "user", content: "(The conversation starts now. Greet me and open the scenario.)" },
         ...session.messages.map((m) => ({ role: m.role === "USER" ? ("user" as const) : ("assistant" as const), content: m.text })),

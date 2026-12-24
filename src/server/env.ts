@@ -11,8 +11,6 @@ const schema = z.object({
   ANTHROPIC_API_KEY: optional,
   ANTHROPIC_MODEL: optional,
   ANAM_API_KEY: optional,
-  ANAM_AVATAR_ID: optional,
-  ANAM_VOICE_ID: optional,
   AZURE_SPEECH_KEY: optional,
   AZURE_SPEECH_REGION: optional,
   SPEECH_API_URL: optional,

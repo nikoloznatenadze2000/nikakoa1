@@ -12,10 +12,12 @@ import { api } from "@/lib/api";
 import { createEar, type Ear, type Listening } from "@/lib/live/ear";
 import { saidRight, weakWords } from "@/lib/live/practice";
 import type { Heard, TurnFeedback } from "@/lib/speaking";
+import { TUTOR_COOKIE, type Tutor } from "@/lib/tutors";
 import { useAction } from "@/lib/use-action";
 import type { ChatMessage } from "../conversation";
 import { FeedbackNotes, type PracticeResult } from "../feedback";
-import { DrawnFace } from "./drawn-face";
+import { TutorPhoto } from "./tutor-photo";
+import { TutorPicker } from "./tutor-picker";
 import { useFace } from "./use-face";
 
 type State = "ready" | "connecting" | "speaking" | "listening" | "thinking" | "practising" | "paused";
@@ -36,11 +38,12 @@ const SILENT_ROUNDS = 3;
 /** A paused video call still costs minutes, so it is kept only for a short break. */
 const KEEP_CALL_MS = 45_000;
 
-export function LiveTutor({ sessionId, title, initial, videoFace, serverHearing }: { sessionId: string; title: string; initial: ChatMessage[]; videoFace: boolean; serverHearing: boolean }) {
+export function LiveTutor({ firstTutor, sessionId, title, initial, videoFace, serverHearing }: { firstTutor: Tutor; sessionId: string; title: string; initial: ChatMessage[]; videoFace: boolean; serverHearing: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const { accent } = useSpeech();
   const { video, talking, connect, disconnect, say, hush } = useFace(sessionId, VIDEO_ID, videoFace);
+  const [tutor, setTutor] = useState(firstTutor);
   const [state, setState] = useState<State>("ready");
   const [messages, setMessages] = useState(initial);
   const [interim, setInterim] = useState("");
@@ -145,6 +148,13 @@ export function LiveTutor({ sessionId, title, initial, videoFace, serverHearing 
     if (run.current === mine) void converse(mine);
   }
 
+  /** The server reads the choice from the cookie: for the face, the voice and the name. */
+  function pick(next: Tutor) {
+    document.cookie = `${TUTOR_COOKIE}=${next.id}; path=/; max-age=31536000; samesite=lax`;
+    disconnect();
+    setTutor(next);
+  }
+
   /** The learner cuts in while the tutor is speaking. */
   function cutIn() {
     void converse(takeOver());
@@ -197,14 +207,15 @@ export function LiveTutor({ sessionId, title, initial, videoFace, serverHearing 
       </header>
 
       <section aria-label="რეპეტიტორი" className="space-y-4">
-        <div className={`relative mx-auto aspect-square w-full max-w-[min(100%,58dvh)] overflow-hidden rounded-[24px] bg-sunken ring-4 transition-shadow ${state === "listening" ? "ring-good" : talking ? "ring-primary" : "ring-line"}`}>
+        <div className={`relative mx-auto aspect-square w-full ${idle ? "max-w-[min(100%,46dvh)]" : "max-w-[min(100%,58dvh)]"} overflow-hidden rounded-[24px] bg-sunken ring-4 transition-shadow ${state === "listening" ? "ring-good" : talking ? "ring-primary" : "ring-line"}`}>
           <video id={VIDEO_ID} autoPlay playsInline className={`size-full object-cover ${video === "on" ? "" : "invisible absolute inset-0"}`} />
-          {video !== "on" && <DrawnFace talking={talking} listening={state === "listening"} />}
+          {video !== "on" && <TutorPhoto tutor={tutor} talking={talking} />}
           <p role="status" className="absolute inset-x-0 bottom-4 mx-auto flex w-fit items-center gap-2 rounded-full bg-[#0d1426]/85 px-4 py-2 font-semibold text-white">
             {(state === "listening" || state === "practising") && <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-[#5fd39a]" />}
             {STATUS[state]}
           </p>
         </div>
+        {idle && <TutorPicker value={tutor} onPick={pick} />}
         <div className="flex flex-wrap items-center justify-center gap-3">
           {idle && <Button size="lg" onClick={begin} disabled={end.busy}><Video className="size-5" aria-hidden />{state === "ready" ? "საუბრის დაწყება" : "გაგრძელება"}</Button>}
           {state === "speaking" && <Button size="lg" variant="saffron" onClick={cutIn}><Mic className="size-5" aria-hidden />ჩავერთო</Button>}
@@ -212,12 +223,12 @@ export function LiveTutor({ sessionId, title, initial, videoFace, serverHearing 
           {!idle && <Button size="lg" variant="secondary" onClick={pause}><Pause className="size-5" aria-hidden />პაუზა</Button>}
           {turns >= MIN_TURNS && <Button size="lg" variant="danger" busy={end.busy} disabled={state === "thinking"} onClick={finish}><PhoneOff className="size-5" aria-hidden />დასრულება და შეფასება</Button>}
         </div>
-        {videoFace && video === "off" && !idle && <Notice tone="saffron">ვიდეო ახლა მიუწვდომელია ან მისი დრო ამოიწურა. საუბარი დახატული სახით გრძელდება.</Notice>}
+        {videoFace && video === "off" && !idle && <Notice tone="saffron">ვიდეო ახლა მიუწვდომელია ან მისი დრო ამოიწურა. საუბარი ფოტოთი და ხმით გრძელდება.</Notice>}
         {problem && <Notice tone="bad">{problem}</Notice>}
       </section>
 
       <section aria-label="საუბარი" aria-live="polite" className="space-y-4">
-        {lastReply && <div className="card p-4"><p className="text-sm font-semibold text-muted">რეპეტიტორი</p><p lang="en" className="mt-1 text-xl leading-relaxed">{lastReply.text}</p></div>}
+        {lastReply && <div className="card p-4"><p className="text-sm font-semibold text-muted">{tutor.ka}</p><p lang="en" className="mt-1 text-xl leading-relaxed">{lastReply.text}</p></div>}
         {interim && <p lang="en" className="rounded-[14px] bg-primary-soft px-4 py-3 text-lg">{interim}</p>}
         {lastSaid && (
           <div>

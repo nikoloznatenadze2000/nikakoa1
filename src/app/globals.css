@@ -125,24 +125,9 @@
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
 
-/* The live tutor's drawn face. */
-.tutor-mouth { transform-origin: 160px 192px; animation: tutor-mouth 0.72s steps(1) infinite; }
-.tutor-blink { transform-origin: 160px 146px; animation: tutor-blink 4.6s infinite; }
-.tutor-nod { animation: tutor-nod 3.4s ease-in-out infinite; }
-@keyframes tutor-mouth {
-  0% { transform: scale(1, 0.35); }
-  14% { transform: scale(0.85, 1); }
-  30% { transform: scale(1.1, 0.6); }
-  46% { transform: scale(0.65, 0.9); }
-  62% { transform: scale(1, 0.25); }
-  78% { transform: scale(1.05, 1.1); }
-  90% { transform: scale(0.9, 0.5); }
-}
-@keyframes tutor-blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  97% { transform: scaleY(0.08); }
-}
-@keyframes tutor-nod {
-  0%, 100% { transform: none; }
-  50% { transform: translateY(3px) rotate(0.6deg); }
+/* Shows that the tutor in the photo is speaking. */
+.tutor-bar { animation: tutor-bar 0.85s ease-in-out infinite; }
+@keyframes tutor-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
 }

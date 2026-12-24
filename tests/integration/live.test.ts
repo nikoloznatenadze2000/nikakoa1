@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CurrentUser } from "@/server/auth/session";
+import { TUTORS } from "@/lib/tutors";
 import { db } from "@/server/db";
 import { createLearner, removeLearners } from "../support/learner";
 
@@ -11,7 +12,7 @@ const calls: { url: string; headers: Record<string, string>; body: unknown }[] =
 let answers: { status?: number; body: unknown }[];
 
 beforeAll(async () => {
-  Object.assign(process.env, { AZURE_SPEECH_KEY: "speech-key", AZURE_SPEECH_REGION: "westeurope", ANAM_API_KEY: "face-key", ANAM_AVATAR_ID: "Bella" });
+  Object.assign(process.env, { AZURE_SPEECH_KEY: "speech-key", AZURE_SPEECH_REGION: "westeurope", ANAM_API_KEY: "face-key" });
   vi.resetModules();
   hearing = await import("@/server/services/hearing");
   face = await import("@/server/services/face");
@@ -28,7 +29,7 @@ beforeEach(async () => {
 });
 afterEach(() => vi.unstubAllGlobals());
 afterAll(async () => {
-  for (const key of ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION", "ANAM_API_KEY", "ANAM_AVATAR_ID"]) delete process.env[key];
+  for (const key of ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION", "ANAM_API_KEY"]) delete process.env[key];
   await removeLearners();
 });
 
@@ -62,9 +63,20 @@ describe("the video face", () => {
 
   it("hands out a pass for the learner's own talk, with the foreign model off", async () => {
     const { id } = await start(user);
-    answers = [{ body: { sessionToken: "pass" } }];
-    expect(await face.openFace(user, id)).toEqual({ token: "pass" });
-    expect(JSON.parse(calls[0]!.body as string).personaConfig).toMatchObject({ avatarId: "dc9aa3e1-32f2-499e-9921-ecabac1076fc", llmId: "CUSTOMER_CLIENT_V1", maxSessionLengthSeconds: 600 });
+    const [emma, grace] = TUTORS;
+    // The account has no such face yet, so the photo is uploaded once.
+    answers = [{ body: { data: [{ id: "other", displayName: "LinguaPro Emma old" }] } }, { status: 201, body: { id: "emma-face" } }, { body: { sessionToken: "pass" } }, { body: { sessionToken: "pass" } }];
+    expect(await face.openFace(user, id, emma)).toEqual({ token: "pass" });
+    const upload = calls[1]!.body as FormData;
+    expect(upload.get("displayName")).toBe("LinguaPro Emma");
+    expect((upload.get("imageFile") as File).size).toBeGreaterThan(100_000);
+    await face.openFace(user, id, emma);
+    expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/v1/avatars", "/v1/avatars", "/v1/auth/session-token", "/v1/auth/session-token"]);
+    // Another tutor's face is already there.
+    answers = [{ body: { data: [{ id: "grace-face", displayName: "LinguaPro Grace" }] } }, { body: { sessionToken: "pass" } }];
+    await face.openFace(user, id, grace);
+    expect(JSON.parse(calls.at(-1)!.body as string).personaConfig).toMatchObject({ avatarId: "grace-face", voiceId: grace.voiceId });
+    expect(JSON.parse(calls[2]!.body as string).personaConfig).toMatchObject({ avatarId: "emma-face", llmId: "CUSTOMER_CLIENT_V1", maxSessionLengthSeconds: 600 });
     await expect(face.openFace(await createLearner(), id)).rejects.toMatchObject({ status: 404 });
   });
 

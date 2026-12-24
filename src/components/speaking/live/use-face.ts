@@ -24,7 +24,7 @@ interface Call {
 
 /**
  * The tutor's face and voice. The video call is used while it lasts; before, after and
- * without it the drawn face speaks with the site's ordinary voice.
+ * without it the photo speaks with the site's ordinary voice.
  */
 export function useFace(sessionId: string, videoId: string, enabled: boolean) {
   const { speak, stop } = useSpeech();
@@ -48,7 +48,7 @@ export function useFace(sessionId: string, videoId: string, enabled: boolean) {
     }
   }, []);
 
-  /** Resolves when the call is up or has failed; a failure is not an error, the drawn face takes over. */
+  /** Resolves when the call is up or has failed; a failure is not an error, the photo takes over. */
   const connect = useCallback(() => {
     if (!enabled || call.current) return Promise.resolve();
     if (opening.current) return opening.current;
