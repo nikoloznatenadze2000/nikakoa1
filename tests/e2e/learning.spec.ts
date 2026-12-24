@@ -168,3 +168,16 @@ test("grammar: tables are drawn as tables, and the mistakes of Georgian speakers
   await playThrough(page, await openPlayer(page, () => page.getByRole("link", { name: "სავარჯიშოები" }).click()));
   await expect(page.getByRole("heading", { name: "ვარჯიში დასრულდა!" })).toBeVisible();
 });
+
+test("listening: a conversation can be heard in both accents", async ({ page }) => {
+  await register(page);
+  await page.goto("/listening");
+  await page.getByRole("link", { name: /ორი ყავა, გთხოვთ/ }).click();
+  const audio = page.locator("audio").first();
+  const first = await audio.getAttribute("src");
+  await expect(page.getByRole("button", { name: "ამერიკული", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "ბრიტანული", exact: true }).click();
+  await expect(audio).not.toHaveAttribute("src", first!);
+  await page.getByRole("button", { name: "მოსმენა", exact: true }).click();
+  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThan(0.3);
+});

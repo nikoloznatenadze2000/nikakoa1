@@ -1,7 +1,7 @@
 import type { Accent, Cefr } from "../src/generated/prisma/enums";
 import { A1 } from "./a1";
 import { A2 } from "./a2";
-import { clip, type Clip } from "./audio";
+import { clip, listeningClip, otherAccentClip, type Clip } from "./audio";
 import { B1 } from "./b1";
 import { B2 } from "./b2";
 import { buildLessons, buildLevelExam, buildUnitExam, buildVocabularyTest, buildWritingTest, type AssessmentSeed } from "./build";
@@ -10,6 +10,7 @@ import { C2 } from "./c2";
 import { LISTENING } from "./listening";
 import { READING_RULES, ruleClip, ruleTexts } from "./reading-rules";
 import { HARD_SOUNDS } from "./hard-sounds";
+import { SCENES, sceneClips } from "./scenes";
 import type { Word } from "./types";
 import { TOPIC_WORDS } from "./vocabulary";
 
@@ -63,7 +64,7 @@ export const SKILL_TESTS: AssessmentSeed[] = [
 ];
 
 export const wordClips = (word: Word) => ({ us: clip(word[0], "US"), gb: clip(word[0], "GB") });
-export const listeningClip = (item: (typeof LISTENING)[number]) => clip(item.transcript, item.accent, "narrator");
+export { listeningClip, otherAccentClip };
 
 /** Every recording the app ships with, once each. */
 export function allClips(): Clip[] {
@@ -71,6 +72,8 @@ export function allClips(): Clip[] {
     ...DICTIONARY.flatMap(({ word }) => Object.values(wordClips(word))),
     ...BUILT.flatMap((l) => [...l.units.flatMap((u) => [...u.lessons.flat(), ...u.exam.exercises]), ...l.exam.exercises]).flatMap((e) => (e.audio ? [e.audio] : [])),
     ...LISTENING.map(listeningClip),
+    ...LISTENING.flatMap((item) => otherAccentClip(item) ?? []),
+    ...SCENES.flatMap((scene) => (["US", "GB"] as const).flatMap((accent) => Object.values(sceneClips(scene, accent)))),
     ...[...READING_RULES, ...HARD_SOUNDS].flatMap(ruleTexts).flatMap((text) => [ruleClip(text, "US"), ruleClip(text, "GB")]),
   ];
   return [...new Map(clips.map((c) => [c.key, c])).values()];

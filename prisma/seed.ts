@@ -2,7 +2,8 @@ import "dotenv/config";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { BUILT, DICTIONARY, SKILL_TESTS, listeningClip, wordClips } from "../content";
+import { BUILT, DICTIONARY, SKILL_TESTS, listeningClip, otherAccentClip, wordClips } from "../content";
+import { SCENES, sceneClips } from "../content/scenes";
 import type { Clip } from "../content/audio";
 import { LESSON_FOCUS, buildFilm, buildGrammar, buildListening, buildReading, type AssessmentSeed, type ExerciseSeed } from "../content/build";
 import { FILMS } from "../content/films";
@@ -203,6 +204,9 @@ async function seedLibrary() {
     });
     await createExercise(buildListening(item), 0, { listeningId: row.id });
   }
+  // Found by their key when the page is shown, so existing recordings get their second accent too.
+  for (const item of LISTENING) await audioId(otherAccentClip(item), item.en);
+  for (const scene of SCENES) for (const accent of ["US", "GB"] as const) for (const [text, recording] of Object.entries(sceneClips(scene, accent))) await audioId(recording, text);
 
   for (const [order, item] of READINGS.entries()) {
     if (await db.readingText.findFirst({ where: { titleEn: item.en }, select: { id: true } })) continue;

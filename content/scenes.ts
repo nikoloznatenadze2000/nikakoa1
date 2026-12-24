@@ -1,4 +1,5 @@
-import type { Cefr } from "../src/generated/prisma/enums";
+import type { Accent, Cefr } from "../src/generated/prisma/enums";
+import { clip, type Clip } from "./audio";
 
 /**
  * Conversations that branch: what the learner says decides what happens next.
@@ -182,3 +183,12 @@ export const SCENES: Scene[] = [
     },
   },
 ];
+
+/** A recording for every line worth hearing: the partner in a man's voice, the learner's good replies in a woman's. */
+export function sceneClips(scene: Scene, accent: Accent): Record<string, Clip> {
+  const steps = Object.values(scene.steps);
+  return Object.fromEntries([
+    ...steps.map((s) => [s.en, clip(`Partner: ${s.en}`, accent)] as const),
+    ...steps.flatMap((s) => s.replies.filter((r) => r.next).map((r) => [r.en, clip(r.en, accent)] as const)),
+  ]);
+}

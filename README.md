@@ -7,15 +7,16 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | Area | State |
 | --- | --- |
 | A1 to C2 | 60 units, 300 lessons, 60 unit exams and 6 level exams, ready to use. B2 and above need the premium plan |
-| Library | 21 grammar topics, 35 recordings, 52 reading texts and 10 writing tasks across all levels, 1090 dictionary words and phrases |
+| Library | 22 grammar topics, 35 recordings (conversations in both accents), 52 reading texts and 10 writing tasks across all levels, 1090 dictionary words and phrases |
 | Placement test | Up to 15 questions after sign-up or from the profile; it gets harder while the answers are right and suggests a starting level |
 | Goals | Exam, work, travel or personal; the practice page suggests matching word topics and texts |
 | Learning loop | Winding path, full-screen lessons, missed questions come back, 5 hearts (a word met for the first time never costs one; one returns every 30 minutes or after practice), streaks (one missed day a week is forgiven), weekly table |
 | Films | 21 short scenes with English and Georgian subtitles, cut from four openly licensed films and two public domain classics. More can be added in the admin panel with a video link and subtitles |
 | Reading rules | 21 topics: which letters are read which way and when, from the alphabet to dates, with examples in both accents and a listening game. Edited in `content/reading-rules.ts`, not in the admin panel |
 | Tap to translate | Every word of the texts, transcripts and scenes shows its Georgian meaning and the translated sentence |
-| Audio | 3683 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
+| Audio | 3896 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
 | Hard sounds | 5 pairs of sounds Georgian does not have (ship/sheep, word/ward and others): what the mouth does, a listening game and recording yourself. Edited in `content/hard-sounds.ts` |
+| Conversation scenes | A café, an airport, a doctor and a job interview: the learner picks what to say, the talk branches, typical mistakes are explained. Edited in `content/scenes.ts` |
 | Listen and repeat | Sentences of the learner's level: hear one, record yourself, compare the two by ear and by shape. Recordings never leave the device; only the pace is commented on |
 | AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
 | Premium | Limits and access work; an administrator switches the plan. There is no payment provider yet |
