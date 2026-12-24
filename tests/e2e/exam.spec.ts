@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { findTask } from "../../content/exam";
-import { register, removeE2eUsers, watchErrors } from "./support";
+import { query, register, removeE2eUsers, watchErrors } from "./support";
 
 test.afterAll(removeE2eUsers);
 
@@ -34,5 +34,36 @@ test("exam tasks: gaps and questions are marked with explanations, the best scor
   await page.goto("/exam");
   await expect(page.getByText("11 / 12")).toBeVisible();
   await expect(page.getByText("საუკეთესო: 12 / 54")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a mock exam: answers survive a reload, and time running out hands them in", async ({ page }) => {
+  const errors = watchErrors(page);
+  const email = await register(page);
+  await page.goto("/exam");
+  await page.getByRole("link", { name: "საცდელი გამოცდა" }).click();
+  await page.getByRole("button", { name: "დაწყება" }).click();
+  await expect(page.getByRole("timer")).toHaveText(/^02:(30:00|29:\d\d)$/);
+  await page.getByRole("radio", { name: "It had belonged to her grandfather." }).check();
+  await page.getByRole("button", { name: /^დავალება 6/ }).click();
+  await page.locator("section:visible").getByLabel("გამოტოვებული ადგილი 1", { exact: true }).selectOption("How are you?");
+  await page.getByRole("button", { name: /^დავალება 7/ }).click();
+  await page.getByLabel("შენი ესე").fill("Work teaches us a lot.");
+
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "It had belonged to her grandfather." })).toBeChecked();
+  await page.getByRole("button", { name: "დასრულება" }).first().click();
+  await expect(page.getByText(/უპასუხო დაგრჩა 52 კითხვა/)).toBeVisible();
+  await page.getByRole("button", { name: "გაგრძელება" }).click();
+
+  await query(`UPDATE "ExamMock" SET "startedAt" = "startedAt" - interval '2 hours 29 minutes 57 seconds' WHERE "userId" = (SELECT id FROM "User" WHERE email = $1)`, [email]);
+  await page.reload();
+  await page.waitForURL("**/exam/mock/*");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("შედეგი: 2 / 54");
+  await expect(page.getByText("Work teaches us a lot.")).toBeVisible();
+  await page.getByText("6. საუბარი: აღადგინე დიალოგი").click();
+  await expect(page.getByText(/მხოლოდ ამ კითხვას ერგება/)).toBeVisible();
+  await page.goto("/exam");
+  await expect(page.getByRole("link", { name: /2 \/ 54/ })).toBeVisible();
   expect(errors).toEqual([]);
 });

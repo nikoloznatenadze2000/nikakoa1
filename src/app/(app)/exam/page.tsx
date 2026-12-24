@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Notice, PageHeader, ProgressBar, Section } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/button";
+import { formatDateTime } from "@/lib/admin/labels";
 import { requireUser } from "@/server/auth/session";
-import { examScores } from "@/server/services/exam";
+import { examScores, pastMocks } from "@/server/services/exam";
 import { EXAM_PAPERS, EXAM_POINTS } from "../../../../content/exam";
 
 export const metadata: Metadata = { title: "ეროვნული გამოცდა" };
 
 export default async function ExamPage() {
   const user = await requireUser();
-  const scores = await examScores(user.id);
+  const [scores, mocks] = await Promise.all([examScores(user.id), pastMocks(user.id)]);
   return (
     <>
       <PageHeader title="ეროვნული გამოცდა">ინგლისურის ტესტი B1 დონისაა: 7 დავალება, {EXAM_POINTS} ქულა, 2 საათი და 30 წუთი. აქ თითო დავალებას ცალ-ცალკე ივარჯიშებ და ნახავ, რატომ არის პასუხი სწორი.</PageHeader>
@@ -20,6 +22,10 @@ export default async function ExamPage() {
         return (
           <Section key={paper.id} title={paper.titleKa} className="mb-8" action={<span className="font-medium text-muted tabular-nums">საუკეთესო: {total} / {checked}</span>}>
             <ProgressBar value={total} max={checked} label={`${paper.titleKa}, საუკეთესო შედეგი`} />
+            <div className="cloth mt-4 flex flex-wrap items-center justify-between gap-4 rounded-[14px] p-5">
+              <div><h3 className="text-lg font-bold text-white">სრული საცდელი გამოცდა</h3><p className="mt-1">შვიდივე დავალება ერთად, 2 საათი და 30 წუთი. სჯობს, დავალებების ცალკე ნახვამდე სცადო.</p></div>
+              <ButtonLink href={`/exam/${paper.id}/mock`} variant="saffron" size="lg">საცდელი გამოცდა</ButtonLink>
+            </div>
             <ol className="mt-4 grid gap-3 sm:grid-cols-2">
               {paper.tasks.map((t) => (
                 <li key={t.n}>
@@ -34,6 +40,13 @@ export default async function ExamPage() {
           </Section>
         );
       })}
+      {mocks.length > 0 && (
+        <Section title="ჩემი საცდელი გამოცდები" className="mb-8">
+          <ul className="card divide-y divide-line px-5">
+            {mocks.map((m) => <li key={m.id}><Link href={`/exam/mock/${m.id}`} className="flex min-h-13 items-center justify-between gap-3 py-2 hover:text-primary"><span>{formatDateTime(m.finishedAt!)}</span><strong className="tabular-nums">{m.score} / 54</strong></Link></li>)}
+          </ul>
+        </Section>
+      )}
       <Notice>დავალებების ტიპები და ქულები აღებულია გამოცდების ეროვნული ცენტრის 2022-23 წლის კრებულიდან, ტექსტები კი ჩვენია. გამოცდამდე გადაამოწმე ცენტრის უახლესი კრებული. ესეს აქ ქულა არ ეწერება, ამიტომ ვარჯიშის ჯამი 54-ია.</Notice>
     </>
   );
