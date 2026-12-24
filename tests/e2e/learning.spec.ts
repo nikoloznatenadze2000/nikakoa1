@@ -158,3 +158,13 @@ test("writing without an AI key keeps the text and says why there is no score", 
   await expect(page.getByText("I get up at seven.")).toBeVisible();
   await expect(page.getByText(/AI/).first()).toBeVisible();
 });
+
+test("grammar: tables are drawn as tables, and the mistakes of Georgian speakers can be practised", async ({ page }) => {
+  await register(page);
+  await page.goto("/grammar");
+  await page.getByRole("link", { name: /ქართველების ხშირი შეცდომები/ }).click();
+  await expect(page.getByRole("table").getByRole("cell", { name: "on Monday" })).toBeVisible();
+  await expect(page.getByText("|---|")).toHaveCount(0);
+  await playThrough(page, await openPlayer(page, () => page.getByRole("link", { name: "სავარჯიშოები" }).click()));
+  await expect(page.getByRole("heading", { name: "ვარჯიში დასრულდა!" })).toBeVisible();
+});
