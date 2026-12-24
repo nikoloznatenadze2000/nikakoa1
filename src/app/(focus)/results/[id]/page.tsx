@@ -29,6 +29,7 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
   const heading = session.kind === "LESSON" ? (score >= LESSON_PASS ? "გაკვეთილი დასრულდა!" : "თითქმის გამოგივიდა") : test ? "ტესტი დასრულდა" : "ვარჯიში დასრულდა!";
   const failedLesson = session.kind === "LESSON" && score < LESSON_PASS;
   const again = `/play?kind=${session.kind}${session.refId ? `&ref=${session.refId}` : ""}`;
+  const certificate = test?.passed && test.assessment?.kind === "LEVEL_EXAM" ? test.assessment.level?.cefr : undefined;
   const listening = session.kind === "LISTENING" && session.refId;
   const reading = session.kind === "READING" && session.refId;
 
@@ -57,6 +58,7 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
         {earned && <p className="flex items-center gap-2 font-semibold"><Heart className="size-5 fill-bad text-bad" aria-hidden />ვარჯიშით ერთი გული დაიბრუნე</p>}
         {failedLesson && <Notice tone="saffron">შემდეგი გაკვეთილის გასახსნელად საჭიროა მინიმუმ {LESSON_PASS}%. გადახედე შეცდომებს და სცადე თავიდან.</Notice>}
         <div className="grid w-full max-w-md gap-2">
+          {certificate && <ButtonLink size="lg" variant="saffron" href={`/certificate/${certificate}`}>ნახე შენი სერტიფიკატი</ButtonLink>}
           {listening ? <ButtonLink size="lg" href={`/listening/${listening}#transcript`}>ნახე ტრანსკრიპტი</ButtonLink>
             : reading ? <ButtonLink size="lg" href={`/reading/${reading}`}>ტექსტზე დაბრუნება</ButtonLink>
             : session.kind === "FILM" ? <ButtonLink size="lg" href="/films">სხვა მონაკვეთები</ButtonLink>
