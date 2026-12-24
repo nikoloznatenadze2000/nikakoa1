@@ -225,9 +225,23 @@ model User {
   xpEvents           XpEvent[]
   usage              UsageCounter[]
   auditLogs          AuditLog[]
+  examResults        ExamResult[]
 
   @@index([role])
   @@index([createdAt])
+}
+
+/// One checked task of a national exam practice paper; the papers live in content/exam.ts.
+model ExamResult {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paper     String
+  task      Int
+  score     Int
+  createdAt DateTime @default(now())
+
+  @@index([userId, paper])
 }
 
 model UserProfile {

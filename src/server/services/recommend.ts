@@ -25,6 +25,7 @@ export async function suggestFor(user: CurrentUser, goal: LearningGoal): Promise
   ]);
   const words = slugs.flatMap((slug) => topics.find((t) => t.slug === slug && t.met < t.total) ?? []).slice(0, 2);
   return [
+    ...(goal === "EXAM" ? [{ href: "/exam", emoji: "🎓", titleKa: "ეროვნული გამოცდა", note: "შვიდივე დავალება, 70 ქულა" }] : []),
     ...words.map((t) => ({ href: `/vocabulary?category=${t.slug}`, emoji: t.emoji, titleKa: t.titleKa, note: `ლექსიკა, ${t.met} / ${t.total} სიტყვა` })),
     ...texts.filter((t) => !scores.has(t.id)).slice(0, 2).map((t) => ({ href: `/reading/${t.id}`, emoji: "📖", titleKa: t.titleKa, note: `${READING_KIND_KA[t.kind]}, ${t.cefr}` })),
   ];

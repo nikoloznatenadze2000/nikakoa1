@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, ChartNoAxesColumn, Clapperboard, ClipboardCheck, Dumbbell, Languages, Map, Mic, PenLine, Speech, SpellCheck, Target, Trophy, UserRound, type LucideIcon } from "lucide-react";
+import { AudioLines, BookOpen, ChartNoAxesColumn, Clapperboard, ClipboardCheck, Dumbbell, GraduationCap, Languages, Map, Mic, PenLine, Speech, SpellCheck, Target, Trophy, UserRound, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -18,6 +18,7 @@ export const PRACTICE: (NavItem & { about: string })[] = [
   { href: "/speaking", label: "საუბარი", about: "გაიმეორე წინადადებები და ილაპარაკე", icon: Mic },
   { href: "/grammar", label: "გრამატიკა", about: "წესები ქართული ახსნით", icon: SpellCheck },
   { href: "/writing", label: "წერა", about: "დაწერე და მიიღე შეფასება", icon: PenLine },
+  { href: "/exam", label: "ეროვნული გამოცდა", about: "შვიდივე დავალება, 70 ქულა", icon: GraduationCap },
   { href: "/tests", label: "ტესტები", about: "დღის ქვიზი და გამოცდები", icon: ClipboardCheck },
 ];
 
