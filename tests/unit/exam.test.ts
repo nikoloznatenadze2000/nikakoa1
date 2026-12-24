@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAM_PAPERS, EXAM_POINTS, examClip, optionsOf } from "../../content/exam";
+import { ESSAY_PLAN, ESSAYS } from "../../content/essays";
 import recordings from "../../storage/audio/seed/index.json";
 import { countWords } from "@/lib/grading";
 
@@ -28,10 +29,14 @@ describe.each(EXAM_PAPERS)("exam paper $id", ({ tasks }) => {
     if (task.lettered) expect(task.bank).toHaveLength(task.text!.length);
   });
 
-  it("has a recording and an essay sample of the right length", () => {
+  it("has a recording and an essay", () => {
     expect(examClip(tasks[0]!)!.key in recordings).toBe(true);
-    const { sample, min, max } = tasks[6]!.essay!;
-    expect(countWords(sample)).toBeGreaterThanOrEqual(min);
-    expect(countWords(sample)).toBeLessThanOrEqual(max);
+    expect(tasks[6]!.essay).toBeDefined();
   });
+});
+
+it.each(ESSAYS)("the sample essay $slug follows its own rules", ({ sample, min, max }) => {
+  expect(countWords(sample)).toBeGreaterThanOrEqual(min);
+  expect(countWords(sample)).toBeLessThanOrEqual(max);
+  expect(sample.split("\n\n")).toHaveLength(ESSAY_PLAN.length);
 });
