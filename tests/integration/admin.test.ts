@@ -11,6 +11,7 @@ import { getStats } from "@/server/services/admin/stats";
 import { getStudent, listUsers, resetPassword, updateUser } from "@/server/services/admin/users";
 import { startSession } from "@/server/services/learning";
 import { getLearningPath } from "@/server/services/path";
+import { usageToday } from "@/server/services/usage";
 import { createLearner, removeLearners } from "../support/learner";
 
 let admin: CurrentUser;
@@ -130,6 +131,18 @@ describe("users", () => {
     expect((await getStudent(student.id))!.tier).toBe("PREMIUM");
     await updateUser(admin, student.id, { premiumMonths: 0 });
     expect((await getStudent(student.id))!.tier).toBe("FREE");
+
+    // More conversations for one learner, with the messages they need; everyone else keeps the plan.
+    const limits = async (id: string) => {
+      const profile = await db.userProfile.findUniqueOrThrow({ where: { userId: id } });
+      const all = await Promise.all((["aiSession", "aiMessage", "aiFace", "aiReview"] as const).map((key) => usageToday({ id, tier: "FREE", profile }, key)));
+      return all.map((u) => u.limit);
+    };
+    await updateUser(admin, student.id, { talksPerDay: 10 });
+    expect(await limits(student.id)).toEqual([10, 100, 20, 3]);
+    expect(await limits(admin.id)).toEqual([2, 20, 3, 3]);
+    await updateUser(admin, student.id, { talksPerDay: null });
+    expect(await limits(student.id)).toEqual([2, 20, 3, 3]);
 
     await db.authSession.create({ data: { id: `s-${student.id}`, userId: student.id, expiresAt: new Date(Date.now() + 1e6) } });
     const { password } = await resetPassword(admin, student.id);

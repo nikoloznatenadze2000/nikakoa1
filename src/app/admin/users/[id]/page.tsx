@@ -33,7 +33,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {facts.map(([label, value]) => <div key={label} className="card p-4"><dt className="text-sm text-muted">{label}</dt><dd className="mt-1 font-bold">{value}</dd></div>)}
       </dl>
-      <UserControls id={id} isSelf={id === admin.id} isAdmin={user.role === "ADMIN"} isActive={user.isActive} isPremium={s.tier === "PREMIUM"} />
+      <UserControls id={id} isSelf={id === admin.id} isAdmin={user.role === "ADMIN"} isActive={user.isActive} isPremium={s.tier === "PREMIUM"} talksPerDay={profile.talksPerDay} />
       <div className="grid gap-8 xl:grid-cols-2">
         <Section title="აქტივობა, 28 დღე"><div className="card p-5"><ActivityChart days={s.activity} goal={profile.dailyGoalXp} today={s.today} /></div></Section>
         <Section title="უნარები"><div className="card p-5"><SkillBars scores={s.skills} /></div></Section>

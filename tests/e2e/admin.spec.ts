@@ -70,6 +70,10 @@ test("an admin uploads a recording and gives a learner premium", async ({ page, 
   await page.goto(`/admin/users/${user!.id}`);
   await page.getByRole("button", { name: "პრემიუმის ჩართვა" }).click();
   await expect(page.getByText("პრემიუმ გეგმა ჩაირთო")).toBeVisible();
+  await page.getByLabel("AI საუბარი დღეში, მხოლოდ ამ მომხმარებლისთვის").fill("40");
+  await page.getByRole("button", { name: "შენახვა" }).click();
+  await expect(page.getByText("საუბრების ლიმიტი შეიცვალა")).toBeVisible();
+  expect(await query(`SELECT "talksPerDay" FROM "UserProfile" WHERE "userId" = $1`, [user!.id])).toEqual([{ talksPerDay: 40 }]);
   await learner.goto("/listening");
   await learner.getByRole("link", { name: /კვარტალური შედეგები/ }).click();
   await expect(learner.getByRole("link", { name: "უპასუხე კითხვებს" })).toBeVisible();

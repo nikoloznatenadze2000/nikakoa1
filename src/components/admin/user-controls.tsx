@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Notice, Select } from "@/components/ui";
+import { Input, Notice, Select } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
@@ -10,8 +10,9 @@ import { useAction } from "@/lib/use-action";
 
 const PERIODS = [["1", "1 თვით"], ["3", "3 თვით"], ["12", "12 თვით"], ["forever", "უვადოდ"]] as const;
 
-export function UserControls({ id, isSelf, isAdmin, isActive, isPremium }: { id: string; isSelf: boolean; isAdmin: boolean; isActive: boolean; isPremium: boolean }) {
+export function UserControls({ id, isSelf, isAdmin, isActive, isPremium, talksPerDay }: { id: string; isSelf: boolean; isAdmin: boolean; isActive: boolean; isPremium: boolean; talksPerDay: number | null }) {
   const [period, setPeriod] = useState("1");
+  const [talks, setTalks] = useState(String(talksPerDay ?? ""));
   const [password, setPassword] = useState<string | null>(null);
   const router = useRouter();
   const toast = useToast();
@@ -38,6 +39,19 @@ export function UserControls({ id, isSelf, isAdmin, isActive, isPremium }: { id:
           {isPremium && <Button variant="ghost" disabled={busy} onClick={() => update({ premiumMonths: 0 }, "გეგმა უფასოზე გადავიდა")}>უფასოზე გადაყვანა</Button>}
         </div>
       </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void update({ talksPerDay: talks ? Number(talks) : null }, "საუბრების ლიმიტი შეიცვალა");
+        }}
+      >
+        <label htmlFor="talks" className="mb-2 block font-medium">AI საუბარი დღეში, მხოლოდ ამ მომხმარებლისთვის</label>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input id="talks" type="number" min={1} max={50} value={talks} onChange={(e) => setTalks(e.target.value)} placeholder="გეგმით" className="max-w-36" />
+          <Button type="submit" variant="secondary" disabled={busy}>შენახვა</Button>
+        </div>
+        <p className="mt-1 text-sm text-muted">ცარიელი ველი გეგმის ლიმიტს ტოვებს. გეგმაზე ნაკლები რიცხვი არაფერს ცვლის.</p>
+      </form>
       {!isSelf && (
         <div>
           <p className="mb-2 font-medium">წვდომა</p>
