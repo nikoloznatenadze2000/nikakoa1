@@ -37,6 +37,22 @@ export const PLANS: Record<PlanTier, PlanLimits> = {
   },
 };
 
+/** Messages and video calls that belong to one conversation; without them extra conversations could not be used. */
+const MESSAGES_PER_TALK = 10;
+const FACES_PER_TALK = 2;
+
+/** The plan's limits, raised for a learner who was given more conversations. Never below the plan. */
+export function limitsFor(tier: PlanTier, talksPerDay: number | null): PlanLimits {
+  const plan = PLANS[tier];
+  if (talksPerDay === null) return plan;
+  return {
+    ...plan,
+    aiSessionsPerDay: Math.max(plan.aiSessionsPerDay, talksPerDay),
+    aiMessagesPerDay: Math.max(plan.aiMessagesPerDay, talksPerDay * MESSAGES_PER_TALK),
+    aiFacesPerDay: Math.max(plan.aiFacesPerDay, talksPerDay * FACES_PER_TALK),
+  };
+}
+
 export function effectiveTier(sub: { tier: PlanTier; status: string; currentPeriodEnd: Date | null } | null, now = new Date()): PlanTier {
   if (!sub || sub.tier !== "PREMIUM" || sub.status === "EXPIRED") return "FREE";
   // A canceled plan stays usable until the paid period runs out.

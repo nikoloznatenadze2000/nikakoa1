@@ -61,6 +61,8 @@ export const userInput = z
     isActive: z.boolean(),
     /** Months of Premium from today; 0 returns the account to Free, null grants it without an end date. */
     premiumMonths: z.number().int().min(0).max(60).nullable(),
+    /** AI conversations a day for this learner alone; null follows the plan. */
+    talksPerDay: z.number().int().min(1).max(50).nullable(),
   })
   .partial();
 
@@ -71,6 +73,7 @@ export async function updateUser(actor: CurrentUser, id: string, input: z.infer<
 
   await db.$transaction(async (tx) => {
     if (input.role !== undefined || input.isActive !== undefined) await tx.user.update({ where: { id }, data: { role: input.role, isActive: input.isActive } });
+    if (input.talksPerDay !== undefined) await tx.userProfile.update({ where: { userId: id }, data: { talksPerDay: input.talksPerDay } });
     if (input.isActive === false) await tx.authSession.deleteMany({ where: { userId: id } });
     if (input.premiumMonths !== undefined) {
       const months = input.premiumMonths;

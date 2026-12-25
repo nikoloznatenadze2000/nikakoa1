@@ -1,5 +1,5 @@
 import { localDay } from "@/lib/dates";
-import { PLANS } from "@/lib/plans";
+import { limitsFor } from "@/lib/plans";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { planLimit } from "../errors";
@@ -27,13 +27,13 @@ type Actor = Pick<CurrentUser, "id" | "tier" | "profile">;
 export async function usageToday(user: Actor, key: UsageKey) {
   const day = localDay(user.profile.timezone);
   const row = await db.usageCounter.findUnique({ where: { userId_day_key: { userId: user.id, day, key } } });
-  return { used: row?.count ?? 0, limit: PLANS[user.tier][LIMIT_FIELD[key]] };
+  return { used: row?.count ?? 0, limit: limitsFor(user.tier, user.profile.talksPerDay)[LIMIT_FIELD[key]] };
 }
 
 /** Counts one use, or throws when the plan's daily allowance is spent. */
 export async function consume(user: Actor, key: UsageKey) {
   const day = localDay(user.profile.timezone);
-  const limit = PLANS[user.tier][LIMIT_FIELD[key]];
+  const limit = limitsFor(user.tier, user.profile.talksPerDay)[LIMIT_FIELD[key]];
   const row = await db.usageCounter.upsert({
     where: { userId_day_key: { userId: user.id, day, key } },
     create: { userId: user.id, day, key, count: 1 },
