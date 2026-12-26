@@ -81,7 +81,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
           <ProgressBar value={level.done} max={level.total} label={`${level.cefr} პროგრესი`} tone="saffron" />
           <span className="shrink-0 text-sm text-muted tabular-nums">{level.done} / {level.total} გაკვეთილი</span>
         </div> : <div className="mt-4" />}
-        {level.needsPremium && level.total > 0 && <div className="mb-6"><Notice tone="saffron">ეს დონე პრემიუმ გეგმაშია. <Link href="/settings#plan" className="font-semibold underline">ნახე გეგმები</Link></Notice></div>}
+        {level.needsPremium && level.total > 0 && <div className="mb-6"><Notice tone="saffron">ეს დონე პრემიუმ გეგმაშია. <Link href="/premium" className="font-semibold underline">ნახე გეგმები</Link></Notice></div>}
         {level.total === 0 && <div className="mb-6"><Notice>ამ დონის გაკვეთილები მზადდება. მანამდე ივარჯიშე <Link href={`/grammar?level=${level.cefr}`} className="font-semibold underline">გრამატიკაში</Link> და <Link href={`/reading?level=${level.cefr}`} className="font-semibold underline">კითხვაში</Link>.</Notice></div>}
 
         {level.units.map((unit) => (

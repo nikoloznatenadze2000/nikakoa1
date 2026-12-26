@@ -6,6 +6,7 @@ import { ActivityChart, SkillBars } from "@/components/charts";
 import { Badge, PageHeader, Section } from "@/components/ui";
 import { formatDateTime } from "@/lib/admin/labels";
 import { formatDuration } from "@/lib/dates";
+import { formatGel, PAYMENT_STATUS } from "@/lib/money";
 import { requireAdmin } from "@/server/auth/session";
 import { getStudent } from "@/server/services/admin/users";
 
@@ -34,6 +35,13 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
         {facts.map(([label, value]) => <div key={label} className="card p-4"><dt className="text-sm text-muted">{label}</dt><dd className="mt-1 font-bold">{value}</dd></div>)}
       </dl>
       <UserControls id={id} isSelf={id === admin.id} isAdmin={user.role === "ADMIN"} isActive={user.isActive} isPremium={s.tier === "PREMIUM"} talksPerDay={profile.talksPerDay} />
+      {s.payments.length > 0 && (
+        <Section title="გადახდები">
+          <Table label="გადახდები" head={["თარიღი", "თანხა", "სტატუსი", "ბანკის შეკვეთა"]}>
+            {s.payments.map((p) => <tr key={p.id}><td>{formatDateTime(p.createdAt)}</td><td className="tabular-nums">{formatGel(p.amount)}</td><td><Badge tone={p.status === "PAID" ? "good" : p.status === "FAILED" ? "bad" : "neutral"}>{PAYMENT_STATUS[p.status]}</Badge></td><td className="text-sm text-muted">{p.orderId ?? ""}</td></tr>)}
+          </Table>
+        </Section>
+      )}
       <div className="grid gap-8 xl:grid-cols-2">
         <Section title="აქტივობა, 28 დღე"><div className="card p-5"><ActivityChart days={s.activity} goal={profile.dailyGoalXp} today={s.today} /></div></Section>
         <Section title="უნარები"><div className="card p-5"><SkillBars scores={s.skills} /></div></Section>

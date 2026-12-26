@@ -27,8 +27,8 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | Listen and repeat | Sentences of the learner's level: hear one, record yourself, compare the two by ear and by shape. Recordings never leave the device; only the pace is commented on |
 | AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
 | Live tutor | A hands-free talk at `/speaking/…/live`: the tutor speaks, listens, corrects mispronounced words and lets the learner say them again. The learner can ask in Georgian and reads the answer in Georgian. A real video face needs `ANAM_API_KEY`; without it, or when its minutes run out, the tutor's photo and an ordinary voice take over. Tested against stand-ins, not yet with a real Anam or Azure account |
-| Premium | Limits and access work; an administrator switches the plan. There is no payment provider yet |
-| Not built | Password reset by email, online payments |
+| Premium | Paid monthly on the Bank of Georgia payment page with Apple Pay or a card; the card is saved and charged each month until the learner cancels. An administrator can also switch the plan by hand. Needs `BOG_CLIENT_ID` and `BOG_SECRET_KEY`. Tested against a stand-in bank, not yet with a real one |
+| Not built | Password reset by email |
 
 ## Run it locally
 
@@ -67,6 +67,8 @@ All settings are environment variables, listed with comments in `.env.example`. 
 | `ANTHROPIC_MODEL` | Optional. The default, `claude-opus-5-6`, requires 30-day data retention on your Anthropic account |
 | `ANAM_API_KEY` | Optional. The tutor's video face from [anam.ai](https://anam.ai/pricing). The learner picks one of three invented tutors (`src/lib/tutors.ts`); the site uploads their photos to your Anam account at first use. Video calls are billed by the minute: a call ends after 10 minutes at most, and `aiFacesPerDay` in `src/lib/plans.ts` limits calls per learner |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Optional. Scores how each word sounded in the live talk. Without it, mispronounced words are found only when the browser mishears them |
+| `BOG_CLIENT_ID`, `BOG_SECRET_KEY` | Optional. Online payments through [Bank of Georgia](https://api.bog.ge/docs/en/payments/introduction). The bank issues both when the business registers. Without them the site shows no payment button |
+| `BOG_PAYMENT_METHODS`, `PREMIUM_PRICE_GEL` | Optional. What the payment page offers (default `card,apple_pay`; the bank must have switched each on) and the price of a month (default 19.90). Existing subscribers keep their old price |
 | `SPEECH_*` | Optional. A speech provider with OpenAI-compatible endpoints. Without it the browser's own speech engine is used; speech recognition then works in Chrome, Edge and Safari |
 | `STORAGE_DRIVER`, `S3_*` | `s3` keeps recordings in any S3-compatible bucket; `local` keeps them on disk |
 
@@ -110,6 +112,10 @@ tests/            unit, integration, e2e
 - **Shared rules.** `src/lib/admin/exercise-rules.ts` says what a valid exercise is. The admin editor, the API and the content tests all use it.
 - **Admin panel from one list.** `src/lib/admin/resources.ts` describes each kind of content; forms, lists and validation follow from it.
 - **Other languages.** A `Course` has a target and a native language, and levels, units and lessons belong to a course. A second language needs its own course content and tutor prompts.
+
+### Payments
+
+The learner pays on the bank's page and comes back to `/premium/payment/…`. The bank's callback is only a signal: the site always asks the bank for the receipt before it adds a month (`src/server/services/payments.ts`). Renewals run inside the web server every 15 minutes (`src/server/payment-timer.ts`), so a host that sleeps charges when it wakes. A refused card is tried 3 times, a day apart. Refund in the bank's Business Manager: when the bank reports a full refund, the paid month ends.
 
 ### Security
 
@@ -169,4 +175,4 @@ The scenes in `public/films/` were shortened, resized and levelled in volume. Th
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Creating the recordings (not part of the running site) | Apache-2.0 |
 | [FiraGO](https://github.com/bBoxType/FiraGO) | Font with Georgian letters, bundled | OFL-1.1 |
 
-External services, all optional and used only when configured: Anthropic API, Anam (receives the tutor's replies, never the learner's voice), Azure Speech (receives the learner's phrases), an S3-compatible bucket, a speech provider. When none is configured, the browser's speech engine may send audio to the browser's maker (Google, Microsoft or Apple).
+External services, all optional and used only when configured: Anthropic API, Bank of Georgia (receives the payment, never the learner's name or email from us), Anam (receives the tutor's replies, never the learner's voice), Azure Speech (receives the learner's phrases), an S3-compatible bucket, a speech provider. When none is configured, the browser's speech engine may send audio to the browser's maker (Google, Microsoft or Apple).
