@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         applicationId = "ge.linguapro.app"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
         // Google Play accepts each number once: raise it before every upload.
         versionCode = 1
@@ -48,5 +48,5 @@ android {
 }
 
 dependencies {
-    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.6.2")
+    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.8.0")
 }
