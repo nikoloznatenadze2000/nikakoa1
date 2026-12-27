@@ -54,6 +54,10 @@ test("a conversation by voice and by typing, corrections, then the report", asyn
   await page.getByRole("link", { name: "წერით გაგრძელება" }).click();
   await expect(page.getByText("Hello! What would you like to order?")).toBeVisible();
 
+  await page.getByRole("button", { name: "შეუფერებელი პასუხია" }).click();
+  await expect(page.getByRole("button", { name: "შეტყობინება გაგზავნილია" })).toBeDisabled();
+  await expect(page.getByText("გმადლობთ. ამ პასუხს შევამოწმებთ.")).toBeVisible();
+
   const finish = page.getByRole("button", { name: "დასრულება და შეფასება" });
   await expect(finish).toBeDisabled();
   await page.getByRole("button", { name: "ილაპარაკე" }).click();

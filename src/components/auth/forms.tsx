@@ -81,6 +81,7 @@ export function RegisterForm({ invite }: { invite?: string }) {
         </Select>
       </Field>
       <Button type="submit" busy={busy} className="w-full">ანგარიშის შექმნა</Button>
+      <p className="text-sm text-muted">რა მონაცემებს ვინახავთ: <Link href="/privacy" className="underline underline-offset-4">კონფიდენციალურობის პოლიტიკა</Link></p>
       <p className="text-muted">
         უკვე გაქვს ანგარიში? <Link href={withInvite("/login", invite)} className="font-semibold text-primary underline underline-offset-4">შედი</Link>
       </p>

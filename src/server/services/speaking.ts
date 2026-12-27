@@ -177,6 +177,17 @@ export async function speakTurn(user: CurrentUser, id: string, input: z.input<ty
   }
 }
 
+export const reportInput = z.object({ text: z.string().min(1).max(5000) });
+
+/** A learner flags something the tutor said. Only the tutor's words are kept, for the administrator to read. */
+export async function reportReply(user: CurrentUser, id: string, { text }: z.infer<typeof reportInput>) {
+  const message = await db.speakingMessage.findFirst({ where: { role: "ASSISTANT", text, session: { id, userId: user.id } }, select: { id: true } });
+  if (!message) throw notFound("პასუხი ვერ მოიძებნა");
+  const report = { actorId: user.id, action: "report", entity: "speaking", entityId: message.id };
+  if (await db.auditLog.findFirst({ where: report, select: { id: true } })) return;
+  await db.auditLog.create({ data: { ...report, detail: { title: text } } });
+}
+
 export async function finishSpeaking(user: CurrentUser, id: string) {
   const session = await ownSession(user, id);
   if (session.endedAt) return { id, achievements: [] };

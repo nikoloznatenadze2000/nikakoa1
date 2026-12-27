@@ -7,6 +7,8 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   // Render announces the public address itself, so nobody has to copy it there by hand.
   APP_URL: z.string().default(process.env.RENDER_EXTERNAL_URL || "http://localhost:3000"),
+  /** Shown on the privacy and account deletion pages. */
+  CONTACT_EMAIL: optional,
   TRUSTED_PROXIES: z.coerce.number().int().min(1).max(5).default(1),
   ANTHROPIC_API_KEY: optional,
   ANTHROPIC_MODEL: optional,

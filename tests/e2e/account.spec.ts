@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PASSWORD, register, removeE2eUsers } from "./support";
+import { PASSWORD, query, register, removeE2eUsers } from "./support";
 
 test.afterAll(removeE2eUsers);
 
@@ -55,4 +55,20 @@ test("profile changes and the dark theme survive a reload", async ({ page }) => 
   await page.reload();
   await expect(page.getByLabel("სახელი")).toHaveValue("ნინო");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("a learner deletes the account with the password, and it is gone", async ({ page }) => {
+  const email = await register(page);
+  await page.goto("/delete-account");
+  await page.getByRole("link", { name: "ანგარიშის წაშლაზე გადასვლა" }).click();
+  await page.getByRole("button", { name: "ანგარიშის წაშლა" }).click();
+  await page.getByLabel("დასადასტურებლად შეიყვანე პაროლი").fill("wrong-password");
+  await page.getByRole("button", { name: "სამუდამოდ წაშლა" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "პაროლი არასწორია" })).toBeVisible();
+  await page.getByLabel("დასადასტურებლად შეიყვანე პაროლი").fill(PASSWORD);
+  await page.getByRole("button", { name: "სამუდამოდ წაშლა" }).click();
+  await expect(page.getByRole("heading", { name: "ისწავლე ინგლისური ქართულად" })).toBeVisible();
+  expect(await query(`SELECT 1 FROM "User" WHERE email = $1`, [email])).toEqual([]);
+  await page.goto("/settings");
+  await expect(page).toHaveURL(/\/login/);
 });

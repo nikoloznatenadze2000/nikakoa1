@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ge.linguapro.app",
+      "sha256_cert_fingerprints": ["A5:58:C2:03:EB:12:BD:FA:CB:EC:68:F6:90:43:13:E0:63:5C:4E:BA:4B:2E:99:88:6B:2C:D1:D6:13:83:D6:75"]
+    }
+  }
+]

@@ -8,7 +8,7 @@ export async function getStats() {
   const today = localDay(TIMEZONE);
   const weekAgo = addDays(today, -6);
   const from = addDays(today, -27);
-  const [users, newUsers, premium, activeToday, activeWeek, lessonsDone, tests, speaking, writing, perDay, hard, levels, log] = await Promise.all([
+  const [users, newUsers, premium, activeToday, activeWeek, lessonsDone, tests, speaking, writing, perDay, hard, levels, log, reports] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { createdAt: { gte: weekAgo } } }),
     db.subscription.count({ where: { tier: "PREMIUM", status: { not: "EXPIRED" }, OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gt: new Date() } }] } }),
@@ -26,7 +26,8 @@ export async function getStats() {
       WHERE NOT t."skipped" GROUP BY q."id" HAVING COUNT(*) >= 3 AND COUNT(*) FILTER (WHERE NOT t."isCorrect") > 0
       ORDER BY "wrong" DESC, "attempts" DESC LIMIT 8`,
     db.userProfile.groupBy({ by: ["currentLevel"], _count: true, orderBy: { currentLevel: "asc" } }),
-    db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 12, include: { actor: { select: { profile: { select: { displayName: true } } } } } }),
+    db.auditLog.findMany({ where: { action: { not: "report" } }, orderBy: { createdAt: "desc" }, take: 12, include: { actor: { select: { profile: { select: { displayName: true } } } } } }),
+    db.auditLog.findMany({ where: { action: "report" }, orderBy: { createdAt: "desc" }, take: 20 }),
   ]);
   const active = new Map(perDay.map((d) => [d.day.getTime(), d._count]));
   return {
@@ -35,5 +36,6 @@ export async function getStats() {
     levels: levels.map((l) => ({ cefr: l.currentLevel, users: l._count })),
     days: Array.from({ length: 28 }, (_, i) => addDays(from, i)).map((day) => ({ day: day.toISOString().slice(0, 10), users: active.get(day.getTime()) ?? 0 })),
     log: log.map((l) => ({ id: l.id, who: l.actor?.profile?.displayName ?? "წაშლილი ანგარიში", action: l.action, entity: l.entity, title: (l.detail as { title?: string } | null)?.title ?? null, at: l.createdAt })),
+    reports: reports.map((r) => ({ id: r.id, text: (r.detail as { title?: string } | null)?.title ?? "", at: r.createdAt })),
   };
 }
