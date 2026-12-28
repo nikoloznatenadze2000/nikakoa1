@@ -5,6 +5,7 @@ import { UserControls } from "@/components/admin/user-controls";
 import { ActivityChart, SkillBars } from "@/components/charts";
 import { Badge, PageHeader, Section } from "@/components/ui";
 import { formatDateTime } from "@/lib/admin/labels";
+import { contacts } from "@/lib/contact";
 import { formatDuration } from "@/lib/dates";
 import { requireAdmin } from "@/server/auth/session";
 import { getStudent } from "@/server/services/admin/users";
@@ -23,10 +24,11 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     <div className="max-w-6xl space-y-8">
       <div>
         <Link href="/admin/users" className="text-primary underline-offset-4 hover:underline">მომხმარებლები</Link>
-        <div className="mt-3"><PageHeader title={profile.displayName}>{user.email}</PageHeader></div>
+        <div className="mt-3"><PageHeader title={profile.displayName}>{contacts(user)}</PageHeader></div>
         <div className="flex flex-wrap gap-2">
           <Badge tone={s.tier === "PREMIUM" ? "saffron" : "neutral"}>{s.tier === "PREMIUM" ? `პრემიუმ${user.subscription?.currentPeriodEnd ? `, ${formatDateTime(user.subscription.currentPeriodEnd)}-მდე` : ""}` : "უფასო გეგმა"}</Badge>
           {user.role === "ADMIN" && <Badge tone="primary">ადმინი</Badge>}
+          {user.email && !user.emailVerifiedAt && <Badge>ელფოსტა დაუდასტურებელია</Badge>}
           {!user.isActive && <Badge tone="bad">შეჩერებული</Badge>}
         </div>
       </div>

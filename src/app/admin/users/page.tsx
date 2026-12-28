@@ -23,7 +23,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <Table label="მომხმარებლები" head={["სახელი", "დონე", "XP", "გაკვეთილი", "გეგმა", "ბოლო ვიზიტი"]}>
           {rows.map((u) => (
             <tr key={u.id}>
-              <td className="min-w-52"><Link href={`/admin/users/${u.id}`} className="font-medium text-primary underline-offset-4 hover:underline">{u.name}</Link><span className="block text-sm text-muted">{u.email}</span></td>
+              <td className="min-w-52"><Link href={`/admin/users/${u.id}`} className="font-medium text-primary underline-offset-4 hover:underline">{u.name}</Link><span className="block text-sm text-muted">{u.contact}</span></td>
               <td>{u.level}</td>
               <td className="tabular-nums">{u.xp}</td>
               <td className="tabular-nums">{u.lessons}</td>
