@@ -210,7 +210,12 @@ enum Metric {
 
 model User {
   id           String    @id @default(cuid())
-  email        String    @unique
+  /// An account has an email, a phone number or both.
+  email        String?   @unique
+  /// Null for accounts made before addresses were confirmed, or while no email service was set.
+  emailVerifiedAt DateTime?
+  /// With the country code, such as +995555123456. Saved only once a code sent to it was entered.
+  phone        String?   @unique
   passwordHash String
   role         Role      @default(STUDENT)
   isActive     Boolean   @default(true)
@@ -221,6 +226,7 @@ model User {
   profile            UserProfile?
   subscription       Subscription?
   sessions           AuthSession[]
+  contactCodes       ContactCode[]
   progress           UserProgress[]
   learningSessions   LearningSession[]
   attempts           ExerciseAttempt[]
@@ -331,6 +337,25 @@ model AuthSession {
   userAgent String?
   createdAt DateTime @default(now())
   expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// A code sent to an email address or a phone number, waiting to be typed in.
+model ContactCode {
+  id        String   @id
+  /// The address or the number the code went to.
+  contact   String
+  /// SHA-256 of the row's id and the code.
+  codeHash  String
+  tries     Int      @default(0)
+  expiresAt DateTime
+  /// Set when a signed-in learner adds or confirms a contact.
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Otherwise the account to create, with its password already hashed.
+  signUp    Json?
 
   @@index([userId])
   @@index([expiresAt])

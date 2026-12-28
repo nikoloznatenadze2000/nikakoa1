@@ -17,7 +17,7 @@ export async function createLearner(options: { level?: Cefr; tier?: PlanTier; ro
     include: { profile: true, subscription: true },
   });
   created.push(user.id);
-  return { id: user.id, email: user.email, role: user.role, sessionId: "test", profile: user.profile!, subscription: user.subscription, tier: options.tier ?? "FREE" };
+  return { id: user.id, email: user.email, emailConfirmed: false, phone: null, role: user.role, sessionId: "test", profile: user.profile!, subscription: user.subscription, tier: options.tier ?? "FREE" };
 }
 
 /** Removes the accounts a test file created; everything they did goes with them. */

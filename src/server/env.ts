@@ -8,6 +8,11 @@ const schema = z.object({
   // Render announces the public address itself, so nobody has to copy it there by hand.
   APP_URL: z.string().default(process.env.RENDER_EXTERNAL_URL || "http://localhost:3000"),
   TRUSTED_PROXIES: z.coerce.number().int().min(1).max(5).default(1),
+  BREVO_API_KEY: optional,
+  MAIL_FROM: optional,
+  BREVO_API_URL: z.string().default("https://api.brevo.com/v3/smtp/email"),
+  SENDER_GE_API_KEY: optional,
+  SENDER_GE_API_URL: z.string().default("https://sender.ge/api/send.php"),
   ANTHROPIC_API_KEY: optional,
   ANTHROPIC_MODEL: optional,
   ANAM_API_KEY: optional,

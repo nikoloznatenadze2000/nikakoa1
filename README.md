@@ -17,7 +17,7 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | Audio | 3897 recordings in American and British voices, made with an open speech model (synthetic voices, not actors) |
 | National exam | One practice paper for the unified national exam in English: seven tasks, 70 points, checked with explanations, one by one or as a mock exam of 2 hours 30 minutes. The essay is not scored; 6 topics come with a plan, a sample and a self-check list (`content/essays.ts`). A calendar plans the weeks until the date the learner enters (`src/lib/exam-plan.ts`). The structure follows the 2022-23 official collection, the texts are original. Edited in `content/exam.ts` |
 | Installable | The site installs on a phone or computer as an app (`src/app/manifest.ts`). Without internet it shows a short page; lessons still need a connection |
-| Reminder | The learner picks a time and days and adds the reminder to their own calendar (Google link or `.ics` file). No push service and no emails |
+| Reminder | The learner picks a time and days and adds the reminder to their own calendar (Google link or `.ics` file). No push service and no reminder emails |
 | Weekly review | `/progress/week`: lessons, new words and practice of any week, next to the open mistakes, due words and weakest skill to repeat |
 | Friends | A learner shares a private link; whoever opens it and agrees becomes a friend. Two friends see each other's name, level and weekly XP and share one weekly goal. No search, no messages |
 | Certificates | Passing a level exam gives a page to print or save as PDF, reached from the result and the progress page. It says that it is the site's own exam, not an official certificate |
@@ -27,6 +27,7 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | Listen and repeat | Sentences of the learner's level: hear one, record yourself, compare the two by ear and by shape. Recordings never leave the device; only the pace is commented on |
 | AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
 | Live tutor | A hands-free talk at `/speaking/…/live`: the tutor speaks, listens, corrects mispronounced words and lets the learner say them again. The learner can ask in Georgian and reads the answer in Georgian. A real video face needs `ANAM_API_KEY`; without it, or when its minutes run out, the tutor's photo and an ordinary voice take over. Tested against stand-ins, not yet with a real Anam or Azure account |
+| Sign-up | By email or by Georgian mobile number, with a six-digit code sent there. Email codes need Brevo, text messages need sender.ge; without them learners register by email and nothing is confirmed. Older accounts confirm their email, or add a number, in the settings. Tested against stand-ins, not yet with the real services |
 | Premium | Paid monthly on the Bank of Georgia payment page with Apple Pay or a card; the card is saved and charged each month until the learner cancels. An administrator can also switch the plan by hand. Needs `BOG_CLIENT_ID` and `BOG_SECRET_KEY`. Tested against a stand-in bank, not yet with a real one |
 | Not built | Password reset by email |
 
@@ -63,6 +64,8 @@ All settings are environment variables, listed with comments in `.env.example`. 
 | --- | --- |
 | `DATABASE_URL`, `APP_URL` | Always. `APP_URL` must be the public address; with `https://` the login cookie becomes HTTPS-only |
 | `TRUSTED_PROXIES` | How many proxies stand in front of the app, so that rate limits see the real address. Default 1 |
+| `BREVO_API_KEY`, `MAIL_FROM` | Optional. Codes by email through [brevo.com](https://www.brevo.com). `MAIL_FROM` is a sender confirmed there (Settings, Senders). A Gmail sender works, but Brevo then writes from an address of its own and more letters land in spam, so use your own domain when you have one. Render's addresses change: turn off "Blocking unauthorized IP addresses" for API keys in Brevo's security settings, or it starts refusing them |
+| `SENDER_GE_API_KEY` | Optional. Codes by text message through [sender.ge](https://sender.ge), Georgian mobile numbers only. Paid per message; when the balance runs out, registration by number stops |
 | `ANTHROPIC_API_KEY` | The AI tutor, writing feedback, open answers, personal practice, test reports. Create one at console.anthropic.com |
 | `ANTHROPIC_MODEL` | Optional. The default, `claude-opus-5-6`, requires 30-day data retention on your Anthropic account |
 | `ANAM_API_KEY` | Optional. The tutor's video face from [anam.ai](https://anam.ai/pricing). The learner picks one of three invented tutors (`src/lib/tutors.ts`); the site uploads their photos to your Anam account at first use. Video calls are billed by the minute: a call ends after 10 minutes at most, and `aiFacesPerDay` in `src/lib/plans.ts` limits calls per learner |
@@ -175,4 +178,4 @@ The scenes in `public/films/` were shortened, resized and levelled in volume. Th
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Creating the recordings (not part of the running site) | Apache-2.0 |
 | [FiraGO](https://github.com/bBoxType/FiraGO) | Font with Georgian letters, bundled | OFL-1.1 |
 
-External services, all optional and used only when configured: Anthropic API, Bank of Georgia (receives the payment, never the learner's name or email from us), Anam (receives the tutor's replies, never the learner's voice), Azure Speech (receives the learner's phrases), an S3-compatible bucket, a speech provider. When none is configured, the browser's speech engine may send audio to the browser's maker (Google, Microsoft or Apple).
+External services, all optional and used only when configured: Brevo (receives email addresses), sender.ge (receives phone numbers), Anthropic API, Bank of Georgia (receives the payment, never the learner's name or email from us), Anam (receives the tutor's replies, never the learner's voice), Azure Speech (receives the learner's phrases), an S3-compatible bucket, a speech provider. When none is configured, the browser's speech engine may send audio to the browser's maker (Google, Microsoft or Apple).
