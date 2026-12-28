@@ -126,7 +126,7 @@ describe("audio", () => {
 describe("users", () => {
   it("searches, grants premium, resets a password, disables, and protects the admin's own account", async () => {
     const student = await createLearner();
-    expect((await listUsers({ q: student.email, page: 1 })).rows[0]).toMatchObject({ id: student.id, tier: "FREE" });
+    expect((await listUsers({ q: student.email!, page: 1 })).rows[0]).toMatchObject({ id: student.id, tier: "FREE" });
     await updateUser(admin, student.id, { premiumMonths: 1 });
     expect((await getStudent(student.id))!.tier).toBe("PREMIUM");
     await updateUser(admin, student.id, { premiumMonths: 0 });
@@ -153,7 +153,7 @@ describe("users", () => {
     expect(JSON.stringify(await db.auditLog.findMany({ where: { entityId: student.id } }))).not.toContain(password);
 
     await updateUser(admin, student.id, { isActive: false });
-    expect((await listUsers({ q: student.email, show: "disabled", page: 1 })).total).toBe(1);
+    expect((await listUsers({ q: student.email!, show: "disabled", page: 1 })).total).toBe(1);
     await expect(updateUser(admin, admin.id, { role: "STUDENT" })).rejects.toMatchObject({ status: 400 });
     await expect(updateUser(admin, admin.id, { isActive: false })).rejects.toMatchObject({ status: 400 });
   });

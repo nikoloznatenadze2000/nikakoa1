@@ -18,12 +18,12 @@ export default async function DeleteAccountPage() {
         <li>გახსენი „პროფილი და პარამეტრები“ და ჩადი ბოლოში, „ანგარიშის წაშლამდე“.</li>
         <li>დააჭირე „ანგარიშის წაშლას“ და დაადასტურე პაროლით.</li>
       </ol>
-      <p>მაშინვე და სამუდამოდ იშლება ანგარიში, ელფოსტა, პროგრესი, ლექსიკონი, ნაწერები და AI საუბრები.</p>
+      <p>მაშინვე და სამუდამოდ იშლება ანგარიში, ელფოსტა, ტელეფონის ნომერი, პროგრესი, ლექსიკონი, ნაწერები და AI საუბრები.</p>
       {email && <p>თუ პაროლი აღარ გახსოვს, მოგვწერე იმავე ელფოსტიდან, რომლითაც დარეგისტრირდი: <a href={`mailto:${email}`} className="font-semibold text-primary underline underline-offset-4">{email}</a></p>}
       <ButtonLink href={user ? "/settings#delete" : "/login"}>{user ? "ანგარიშის წაშლაზე გადასვლა" : "შესვლა"}</ButtonLink>
       <section lang="en" className="space-y-2 border-t border-line pt-6 text-muted">
         <h2 className="text-lg font-bold text-ink">Delete your LinguaPro account</h2>
-        <p>Sign in on this website, open “პროფილი და პარამეტრები” (profile and settings), choose “ანგარიშის წაშლა” (delete account) at the bottom and confirm with your password. The account, email address, progress, vocabulary, writing and AI conversations are deleted at once and for good.{email && ` If you forgot your password, write to ${email} from the address you signed up with.`}</p>
+        <p>Sign in on this website, open “პროფილი და პარამეტრები” (profile and settings), choose “ანგარიშის წაშლა” (delete account) at the bottom and confirm with your password. The account, email address, phone number, progress, vocabulary, writing and AI conversations are deleted at once and for good.{email && ` If you forgot your password, write to ${email} from the address you signed up with.`}</p>
       </section>
     </div>
   );

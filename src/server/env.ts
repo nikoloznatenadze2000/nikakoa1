@@ -10,6 +10,11 @@ const schema = z.object({
   /** Shown on the privacy and account deletion pages. */
   CONTACT_EMAIL: optional,
   TRUSTED_PROXIES: z.coerce.number().int().min(1).max(5).default(1),
+  BREVO_API_KEY: optional,
+  MAIL_FROM: optional,
+  BREVO_API_URL: z.string().default("https://api.brevo.com/v3/smtp/email"),
+  SENDER_GE_API_KEY: optional,
+  SENDER_GE_API_URL: z.string().default("https://sender.ge/api/send.php"),
   ANTHROPIC_API_KEY: optional,
   ANTHROPIC_MODEL: optional,
   ANAM_API_KEY: optional,
