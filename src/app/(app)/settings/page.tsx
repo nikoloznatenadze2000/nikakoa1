@@ -3,12 +3,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InstallCard } from "@/components/install/install-card";
 import { AccountLinks } from "@/components/settings/account-links";
+import { ContactForm } from "@/components/settings/contact-form";
 import { PasswordForm, ProfileForm } from "@/components/settings/forms";
 import { Badge, PageHeader, Section } from "@/components/ui";
+import { contacts, formatPhone } from "@/lib/contact";
 import { formatDay } from "@/lib/dates";
 import { HEART_MINUTES, MAX_HEARTS } from "@/lib/hearts";
 import { PLANS } from "@/lib/plans";
 import { requireUser } from "@/server/auth/session";
+import { emailEnabled, smsEnabled } from "@/server/messages";
 
 export const metadata: Metadata = { title: "პროფილი და პარამეტრები" };
 
@@ -22,9 +25,11 @@ const PLAN_CARDS = [
 export default async function SettingsPage() {
   const user = await requireUser();
   const { profile, subscription } = user;
+  const showEmail = Boolean(user.email) || emailEnabled();
+  const showPhone = Boolean(user.phone) || smsEnabled();
   return (
     <div className="mx-auto max-w-3xl space-y-10">
-      <PageHeader title="პროფილი და პარამეტრები">{user.email}</PageHeader>
+      <PageHeader title="პროფილი და პარამეტრები">{contacts(user)}</PageHeader>
       <AccountLinks isAdmin={user.role === "ADMIN"} />
       <InstallCard />
       <Section title="პროფილი და მიზნები" action={<Link href="/placement" className="font-medium text-primary underline-offset-4 hover:underline">შეამოწმე შენი დონე</Link>}>
@@ -44,6 +49,12 @@ export default async function SettingsPage() {
           {user.tier === "FREE" && <p className="mt-3 text-muted">ონლაინ გადახდა ჯერ არ არის ჩართული. პრემიუმს ამ ეტაპზე ადმინისტრატორი რთავს.</p>}
         </Section>
       </div>
+      <Section title="შესვლის მონაცემები">
+        <div className="card grid gap-6 p-5 sm:grid-cols-2">
+          {showEmail && <ContactForm kind="email" value={user.email} confirmed={user.emailConfirmed} enabled={emailEnabled()} />}
+          {showPhone && <ContactForm kind="phone" value={user.phone && formatPhone(user.phone)} confirmed={user.phone !== null} enabled={smsEnabled()} />}
+        </div>
+      </Section>
       <Section title="პაროლის შეცვლა"><PasswordForm /></Section>
     </div>
   );

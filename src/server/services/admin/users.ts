@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { addDays, localDay } from "@/lib/dates";
+import { contacts } from "@/lib/contact";
 import { effectiveTier } from "@/lib/plans";
 import { hashPassword } from "../../auth/password";
 import type { CurrentUser } from "../../auth/session";
@@ -14,8 +15,9 @@ import { audit } from "./audit";
 const PAGE_SIZE = 25;
 
 export async function listUsers(filter: { q?: string; show?: string; page: number }) {
+  const digits = filter.q?.replace(/[\s()+-]/g, "").match(/^\d+$/)?.[0] ?? "";
   const where: Prisma.UserWhereInput = {
-    ...(filter.q && { OR: [{ email: { contains: filter.q, mode: "insensitive" } }, { profile: { displayName: { contains: filter.q, mode: "insensitive" } } }] }),
+    ...(filter.q && { OR: [{ email: { contains: filter.q, mode: "insensitive" } }, ...(digits.length > 2 ? [{ phone: { contains: digits } }] : []), { profile: { displayName: { contains: filter.q, mode: "insensitive" } } }] }),
     ...(filter.show === "premium" && { subscription: { tier: "PREMIUM" } }),
     ...(filter.show === "admin" && { role: "ADMIN" }),
     ...(filter.show === "disabled" && { isActive: false }),
@@ -34,7 +36,7 @@ export async function listUsers(filter: { q?: string; show?: string; page: numbe
     total,
     pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     rows: rows.map((u) => ({
-      id: u.id, email: u.email, name: u.profile?.displayName ?? "", role: u.role, isActive: u.isActive, tier: effectiveTier(u.subscription),
+      id: u.id, contact: contacts(u), name: u.profile?.displayName ?? "", role: u.role, isActive: u.isActive, tier: effectiveTier(u.subscription),
       level: u.profile?.currentLevel ?? null, xp: u.profile?.xp ?? 0, lessons: u._count.progress, lastSeenAt: u.lastSeenAt,
     })),
   };

@@ -1,11 +1,17 @@
 import "server-only";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
+import { georgianMobile, isEmail } from "@/lib/contact";
 import { hashPassword, verifyPassword } from "../auth/password";
 import { db } from "../db";
 import { AppError, badRequest, conflict } from "../errors";
 
-const email = z.string().trim().toLowerCase().max(254).pipe(z.email("ელფოსტა არასწორია"));
+export const email = z.string().trim().toLowerCase().max(254).pipe(z.email("ელფოსტა არასწორია"));
+export const phone = z.string().max(40).transform((value, ctx) => {
+  const number = georgianMobile(value);
+  if (!number) ctx.addIssue({ code: "custom", message: "შეიყვანე ქართული მობილურის ნომერი, მაგალითად 555 12 34 56" });
+  return number ?? z.NEVER;
+});
 export const newPassword = z.string().min(8, "პაროლი მინიმუმ 8 სიმბოლო უნდა იყოს").max(128, "პაროლი ძალიან გრძელია");
 const cefr = z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]);
 
@@ -21,40 +27,59 @@ const goal = z.enum(["EXAM", "WORK", "TRAVEL", "PERSONAL"]);
 const timezone = z.string().max(64).refine(isTimezone, "დროის სარტყელი არასწორია");
 const displayName = z.string().trim().min(2, "სახელი მინიმუმ 2 სიმბოლო უნდა იყოს").max(40, "სახელი ძალიან გრძელია");
 
-export const registerInput = z.object({
+const signUp = z.object({
   displayName,
-  email,
-  password: newPassword,
   currentLevel: cefr.default("A1"),
   goal: goal.optional(),
   timezone: timezone.optional().catch(undefined),
 });
 
-export async function registerUser(input: z.infer<typeof registerInput>) {
-  const passwordHash = await hashPassword(input.password);
+export const registerInput = signUp
+  .extend({ email: email.optional(), phone: phone.optional(), password: newPassword })
+  .refine((input) => !input.email !== !input.phone, { path: ["email"], message: "შეიყვანე ელფოსტა ან ტელეფონის ნომერი" });
+
+/** What is needed to create the account once its email or number is confirmed. Holds no plain password. */
+export const pendingSignUp = signUp.extend({ passwordHash: z.string() });
+
+export async function toSignUp({ password, displayName, currentLevel, goal, timezone }: z.infer<typeof registerInput>): Promise<z.infer<typeof pendingSignUp>> {
+  return { displayName, currentLevel, goal, timezone, passwordHash: await hashPassword(password) };
+}
+
+export const contactTaken = (contact: string) => conflict(isEmail(contact) ? "ამ ელფოსტით ანგარიში უკვე არსებობს" : "ამ ნომრით ანგარიში უკვე არსებობს");
+
+/** Two people can claim the same address at once; the database lets one through. */
+export async function claimContact<T>(contact: string, work: () => Promise<T>): Promise<T> {
   try {
-    return await db.user.create({
-      data: {
-        email: input.email,
-        passwordHash,
-        profile: { create: { displayName: input.displayName, currentLevel: input.currentLevel, goal: input.goal, timezone: input.timezone } },
-        subscription: { create: {} },
-      },
-    });
+    return await work();
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      throw conflict("ამ ელფოსტით ანგარიში უკვე არსებობს");
-    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw contactTaken(contact);
     throw error;
   }
 }
 
-export const loginInput = z.object({ email, password: z.string().min(1, "შეიყვანე პაროლი").max(128) });
+export function createAccount(contact: string, { passwordHash, ...profile }: z.infer<typeof pendingSignUp>, confirmed: boolean) {
+  return claimContact(contact, () =>
+    db.user.create({
+      data: {
+        ...(isEmail(contact) ? { email: contact, emailVerifiedAt: confirmed ? new Date() : null } : { phone: contact }),
+        passwordHash,
+        profile: { create: profile },
+        subscription: { create: {} },
+      },
+    }),
+  );
+}
+
+export const loginInput = z.object({ login: z.string().trim().toLowerCase().min(1, "შეიყვანე ელფოსტა ან ნომერი").max(254), password: z.string().min(1, "შეიყვანე პაროლი").max(128) });
+
+/** The same account whichever way its number was typed. */
+export const loginContact = (login: string) => (isEmail(login) ? login : (georgianMobile(login) ?? login));
 
 export async function authenticate(input: z.infer<typeof loginInput>) {
-  const user = await db.user.findUnique({ where: { email: input.email } });
+  const contact = loginContact(input.login);
+  const user = await db.user.findUnique({ where: isEmail(contact) ? { email: contact } : { phone: contact } });
   const valid = await verifyPassword(user?.passwordHash ?? null, input.password);
-  if (!user || !valid) throw new AppError(401, "BAD_CREDENTIALS", "ელფოსტა ან პაროლი არასწორია");
+  if (!user || !valid) throw new AppError(401, "BAD_CREDENTIALS", "ელფოსტა, ნომერი ან პაროლი არასწორია");
   if (!user.isActive) throw new AppError(403, "DISABLED", "ანგარიში შეჩერებულია");
   return user;
 }
