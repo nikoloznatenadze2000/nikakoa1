@@ -46,15 +46,16 @@ export async function getStudent(id: string) {
   const user = await db.user.findUnique({ where: { id }, include: { profile: true, subscription: true } });
   if (!user?.profile) return null;
   const today = localDay(user.profile.timezone);
-  const [activity, skills, history, lessons, words, mistakes] = await Promise.all([
+  const [activity, skills, history, lessons, words, mistakes, payments] = await Promise.all([
     dailySeries(id, addDays(today, -27), 28),
     skillPerformance(id),
     getHistory(id),
     db.userProgress.findMany({ where: { userId: id }, orderBy: { startedAt: "desc" }, take: 12, include: { lesson: { select: { titleKa: true, unit: { select: { titleKa: true, level: { select: { cefr: true } } } } } } } }),
     db.userVocabulary.count({ where: { userId: id, repetitions: { gte: 2 } } }),
     db.userMistake.findMany({ where: { userId: id, resolvedAt: null }, orderBy: { count: "desc" }, take: 6, include: { question: { include: { answers: { where: { isCorrect: true }, take: 1 } } } } }),
+    db.payment.findMany({ where: { userId: id }, orderBy: { createdAt: "desc" }, take: 12 }),
   ]);
-  return { user, profile: user.profile, tier: effectiveTier(user.subscription), today: today.toISOString().slice(0, 10), activity, skills, history, lessons, words, mistakes };
+  return { user, profile: user.profile, tier: effectiveTier(user.subscription), today: today.toISOString().slice(0, 10), activity, skills, history, lessons, words, mistakes, payments };
 }
 
 export const userInput = z
@@ -78,10 +79,11 @@ export async function updateUser(actor: CurrentUser, id: string, input: z.infer<
     if (input.talksPerDay !== undefined) await tx.userProfile.update({ where: { userId: id }, data: { talksPerDay: input.talksPerDay } });
     if (input.isActive === false) await tx.authSession.deleteMany({ where: { userId: id } });
     if (input.premiumMonths !== undefined) {
+      // The administrator's word replaces a paid subscription, so the saved card is not charged again.
       const months = input.premiumMonths;
       const end = months ? new Date() : null;
       end?.setMonth(end.getMonth() + months!);
-      const data = { tier: months === 0 ? ("FREE" as const) : ("PREMIUM" as const), status: "ACTIVE" as const, startedAt: new Date(), currentPeriodEnd: end, provider: months === 0 ? null : "manual" };
+      const data = { tier: months === 0 ? ("FREE" as const) : ("PREMIUM" as const), status: "ACTIVE" as const, startedAt: new Date(), currentPeriodEnd: end, provider: months === 0 ? null : "manual", nextChargeAt: null, failedCharges: 0 };
       await tx.subscription.upsert({ where: { userId: id }, create: { userId: id, ...data }, update: data });
     }
   });

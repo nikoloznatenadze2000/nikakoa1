@@ -31,6 +31,13 @@ const schema = z.object({
   S3_ENDPOINT: optional,
   S3_ACCESS_KEY_ID: optional,
   S3_SECRET_ACCESS_KEY: optional,
+  BOG_CLIENT_ID: optional,
+  BOG_SECRET_KEY: optional,
+  // Empty values fall back too: hosts often keep a variable without a value.
+  BOG_API_URL: optional.transform((v) => v ?? "https://api.bog.ge/payments/v1"),
+  BOG_AUTH_URL: optional.transform((v) => v ?? "https://oauth2.bog.ge/auth/realms/bog/protocol/openid-connect/token"),
+  BOG_PAYMENT_METHODS: optional.transform((v) => (v ?? "card,apple_pay").split(",").map((m) => m.trim())).pipe(z.array(z.enum(["card", "apple_pay", "google_pay"])).min(1)),
+  PREMIUM_PRICE_GEL: optional.transform((v) => Number(v ?? 19.9)).pipe(z.number().min(1).max(1000)),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 

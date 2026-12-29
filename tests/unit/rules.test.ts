@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localDay, nextStreak, streakAtRisk, visibleStreak, weekStart, type StreakState } from "@/lib/dates";
+import { addMonths, localDay, nextStreak, streakAtRisk, visibleStreak, weekStart, type StreakState } from "@/lib/dates";
 import { effectiveTier } from "@/lib/plans";
 import { review } from "@/lib/srs";
 import { computeUnlocks, type LevelState } from "@/lib/unlock";
@@ -124,5 +124,15 @@ describe("audio uploads", () => {
     expect(detectAudio(bytes("RIFF\0\0\0\0WAVE"))?.extension).toBe("wav");
     expect(detectAudio(bytes("<html><script>"))).toBeNull();
     expect(detectAudio(bytes("RIFF\0\0\0\0WEBP"))).toBeNull();
+  });
+});
+
+describe("paid months", () => {
+  it.each([
+    ["2026-01-31T10:00:00Z", 1, "2026-02-28T10:00:00Z"],
+    ["2026-12-15T10:00:00Z", 1, "2027-01-15T10:00:00Z"],
+    ["2028-01-30T23:30:00Z", 1, "2028-02-29T23:30:00Z"],
+  ])("%s plus %i month(s) is %s", (from, months, to) => {
+    expect(addMonths(new Date(from), months)).toEqual(new Date(to));
   });
 });

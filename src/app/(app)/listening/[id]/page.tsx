@@ -41,7 +41,7 @@ export default async function ListeningItemPage({ params }: { params: Promise<{ 
         <div className="flex flex-wrap gap-2"><Badge tone="primary">{item.cefr}</Badge><Badge>{LISTENING_KIND_KA[item.kind]}</Badge><Badge>{other ? "ორი აქცენტი" : item.accent === "GB" ? "ბრიტანული აქცენტი" : "ამერიკული აქცენტი"}</Badge>{finished && <Badge tone="good">შედეგი {score}%</Badge>}</div>
       </div>
       {locked ? (
-        <Notice tone="saffron">ეს ჩანაწერი პრემიუმ გეგმაშია. <Link href="/settings#plan" className="font-semibold underline">ნახე გეგმები</Link></Notice>
+        <Notice tone="saffron">ეს ჩანაწერი პრემიუმ გეგმაშია. <Link href="/premium" className="font-semibold underline">ნახე გეგმები</Link></Notice>
       ) : (
         <>
           {item.audioId ? <AccentPlayer label={item.titleKa} accent={item.accent} src={audioUrl(item.audioId)} other={other} /> : <Notice tone="bad">ამ ჩანაწერს აუდიო ჯერ არ აქვს.</Notice>}

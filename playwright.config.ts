@@ -19,10 +19,13 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Pixel 7"] }, testMatch: /responsive/ },
   ],
-  webServer: {
-    command: `npx next start -p ${port}`,
-    url: `http://localhost:${port}/api/health`,
-    reuseExistingServer: false,
-    env: { DATABASE_URL: url, APP_URL: `http://localhost:${port}`, ANTHROPIC_API_KEY: "", STORAGE_DRIVER: "local", STORAGE_DIR: "./storage/audio" },
-  },
+  webServer: [
+    { command: `npx tsx tests/support/bank-stub.ts ${port + 10}`, url: `http://localhost:${port + 10}/health`, reuseExistingServer: false },
+    {
+      command: `npx next start -p ${port}`,
+      url: `http://localhost:${port}/api/health`,
+      reuseExistingServer: false,
+      env: { DATABASE_URL: url, APP_URL: `http://localhost:${port}`, ANTHROPIC_API_KEY: "", STORAGE_DRIVER: "local", STORAGE_DIR: "./storage/audio", BOG_CLIENT_ID: "client", BOG_SECRET_KEY: "secret", BOG_API_URL: `http://localhost:${port + 10}`, BOG_AUTH_URL: `http://localhost:${port + 10}/token` },
+    },
+  ],
 });

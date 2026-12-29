@@ -45,7 +45,7 @@ export default async function GrammarTopicPage({ params }: Props) {
         <div className="flex gap-2"><Badge tone="primary">{topic.cefr}</Badge>{testScore !== undefined && <Badge tone="good">ტესტი {testScore}%</Badge>}</div>
       </div>
       {locked ? (
-        <><p className="text-lg">{topic.summaryKa}</p><Notice tone="saffron">სრული ახსნა და სავარჯიშოები პრემიუმ გეგმაშია. {user && <Link href="/settings#plan" className="font-semibold underline">ნახე გეგმები</Link>}</Notice></>
+        <><p className="text-lg">{topic.summaryKa}</p><Notice tone="saffron">სრული ახსნა და სავარჯიშოები პრემიუმ გეგმაშია. {user && <Link href="/premium" className="font-semibold underline">ნახე გეგმები</Link>}</Notice></>
       ) : (
         <>
           <div className="card p-5 sm:p-7"><Markdown>{topic.explanationKa}</Markdown></div>

@@ -67,7 +67,7 @@ export function ExercisePlayer({ kind, refId, exitHref }: Props) {
         title={error.code === "PLAN_LIMIT" ? "უფასო გეგმის ლიმიტი" : noMistakes ? "შეცდომები გასწორებულია" : "სავარჯიშო ვერ გაიხსნა"}
         action={
           <div className="flex flex-wrap justify-center gap-3">
-            {error.code === "PLAN_LIMIT" && <ButtonLink href="/settings#plan">ნახე გეგმები</ButtonLink>}
+            {error.code === "PLAN_LIMIT" && <ButtonLink href="/premium">ნახე გეგმები</ButtonLink>}
             {(error.code === "OFFLINE" || error.code === "INTERNAL") && <Button onClick={start}>სცადე თავიდან</Button>}
             {noMistakes && <ButtonLink href="/practice">სხვა ვარჯიშები</ButtonLink>}
             <ButtonLink href={exitHref} variant="secondary">უკან</ButtonLink>

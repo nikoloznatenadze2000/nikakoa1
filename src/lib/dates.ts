@@ -55,3 +55,13 @@ export function formatDuration(seconds: number): string {
   if (minutes < 60) return `${minutes} წთ`;
   return `${Math.floor(minutes / 60)} სთ ${minutes % 60} წთ`;
 }
+
+/** The same day of a later month, or that month's last day when it is shorter. */
+export function addMonths(date: Date, months: number): Date {
+  const result = new Date(date);
+  result.setUTCDate(1);
+  result.setUTCMonth(result.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
+  result.setUTCDate(Math.min(date.getUTCDate(), lastDay));
+  return result;
+}
