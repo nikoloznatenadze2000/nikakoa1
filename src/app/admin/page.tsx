@@ -52,6 +52,13 @@ export default async function AdminHomePage() {
           </Table>
         )}
       </Section>
+      {s.reports.length > 0 && (
+        <Section title="გასაჩივრებული AI პასუხები">
+          <ul className="card divide-y divide-line">
+            {s.reports.map((r) => <li key={r.id} className="flex flex-wrap justify-between gap-x-4 px-4 py-3 text-[15px]"><span lang="en" className="max-w-3xl">{r.text}</span><time dateTime={r.at.toISOString()} className="text-sm text-muted">{formatDateTime(r.at)}</time></li>)}
+          </ul>
+        </Section>
+      )}
       <Section title="ბოლო ცვლილებები" action={<Link href="/admin/users" className="font-semibold text-primary underline-offset-4 hover:underline">მომხმარებლები</Link>}>
         {s.log.length === 0 ? <p className="card p-5 text-muted">ცვლილებები ჯერ არ არის.</p> : (
           <ul className="card divide-y divide-line">

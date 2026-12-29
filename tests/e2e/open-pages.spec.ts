@@ -37,3 +37,13 @@ test("a learner sees the usual menu and the exercises", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "მთავარი მენიუ" })).toBeVisible();
   await expect(page.getByRole("link", { name: "დაიწყე უფასოდ" })).toHaveCount(0);
 });
+
+test("the pages Google Play links to open without an account, and the site vouches for the Android app", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { level: 1, name: "კონფიდენციალურობის პოლიტიკა" })).toBeVisible();
+  await page.getByRole("link", { name: "როგორ წავშალო ანგარიში" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "LinguaPro: ანგარიშის წაშლა" })).toBeVisible();
+  const reply = await page.request.get("/.well-known/assetlinks.json");
+  expect(reply.headers()["content-type"]).toContain("application/json");
+  expect((await reply.json())[0].target.package_name).toBe("ge.linguapro.app");
+});

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { InstallCard } from "@/components/install/install-card";
 import { AccountLinks } from "@/components/settings/account-links";
 import { ContactForm } from "@/components/settings/contact-form";
-import { PasswordForm, ProfileForm } from "@/components/settings/forms";
+import { DeleteAccountForm, PasswordForm, ProfileForm } from "@/components/settings/forms";
 import { Badge, PageHeader, Section } from "@/components/ui";
 import { contacts, formatPhone } from "@/lib/contact";
 import { formatDay } from "@/lib/dates";
@@ -56,6 +56,8 @@ export default async function SettingsPage() {
         </div>
       </Section>
       <Section title="პაროლის შეცვლა"><PasswordForm /></Section>
+      {user.role !== "ADMIN" && <div id="delete" className="scroll-mt-20"><Section title="ანგარიშის წაშლა"><DeleteAccountForm /></Section></div>}
+      <p><Link href="/privacy" className="text-primary underline underline-offset-4">კონფიდენციალურობის პოლიტიკა</Link></p>
     </div>
   );
 }

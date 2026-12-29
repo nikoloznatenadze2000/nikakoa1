@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 import { isGeorgian, type TurnFeedback } from "@/lib/speaking";
 import { useAction } from "@/lib/use-action";
 import { FeedbackNotes, GeorgianHelp } from "./feedback";
+import { ReportReply } from "./report-reply";
 
 export interface ChatMessage {
   id: string;
@@ -98,7 +99,7 @@ export function Conversation({ sessionId, initial, finished }: { sessionId: stri
             {m.role === "USER" ? (
               <><p lang={isGeorgian(m.text) ? "ka" : "en"} className="ml-auto w-fit rounded-[14px] rounded-br-sm bg-primary px-4 py-2.5 text-[17px] text-on-primary">{m.text}</p>{m.feedback && <FeedbackNotes feedback={m.feedback} />}</>
             ) : (
-              <><div className="card flex items-start gap-1 rounded-bl-sm py-1.5 pr-1.5 pl-4"><p lang="en" className="py-1.5 text-[17px] leading-relaxed">{m.text}</p><SayButton text={m.text} /></div>{messages[i - 1]?.feedback?.helpKa && <GeorgianHelp text={messages[i - 1]!.feedback!.helpKa!} />}</>
+              <><div className="card flex items-start gap-1 rounded-bl-sm py-1.5 pr-1.5 pl-4"><p lang="en" className="py-1.5 text-[17px] leading-relaxed">{m.text}</p><SayButton text={m.text} /></div><ReportReply sessionId={sessionId} text={m.text} />{messages[i - 1]?.feedback?.helpKa && <GeorgianHelp text={messages[i - 1]!.feedback!.helpKa!} />}</>
             )}
           </li>
         ))}

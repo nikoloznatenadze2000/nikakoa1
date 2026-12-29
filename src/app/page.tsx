@@ -51,6 +51,7 @@ export default async function Home() {
           <span><span className="block text-lg font-bold">ინგლისური გრამატიკა ქართულად</span><span className="block text-muted">წაიკითხე წესები და მაგალითები რეგისტრაციის გარეშე.</span></span>
           <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden />
         </Link>
+        <p className="mt-8 text-center text-[15px] text-muted"><Link href="/privacy" className="underline underline-offset-4">კონფიდენციალურობის პოლიტიკა</Link></p>
       </div>
     </main>
   );

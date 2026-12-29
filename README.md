@@ -64,6 +64,7 @@ All settings are environment variables, listed with comments in `.env.example`. 
 | Variable | Needed for |
 | --- | --- |
 | `DATABASE_URL`, `APP_URL` | Always. `APP_URL` must be the public address; with `https://` the login cookie becomes HTTPS-only |
+| `CONTACT_EMAIL` | Optional. Shown on the privacy and account deletion pages for learners who cannot sign in. Google Play expects one |
 | `TRUSTED_PROXIES` | How many proxies stand in front of the app, so that rate limits see the real address. Default 1 |
 | `BREVO_API_KEY`, `MAIL_FROM` | Optional. Codes by email through [brevo.com](https://www.brevo.com). `MAIL_FROM` is a sender confirmed there (Settings, Senders). A Gmail sender works, but Brevo then writes from an address of its own and more letters land in spam, so use your own domain when you have one. Render's addresses change: turn off "Blocking unauthorized IP addresses" for API keys in Brevo's security settings, or it starts refusing them |
 | `SENDER_GE_API_KEY` | Optional. Codes by text message through [sender.ge](https://sender.ge), Georgian mobile numbers only. Paid per message; when the balance runs out, registration by number stops |
@@ -95,9 +96,22 @@ Put HTTPS in front: browsers allow the microphone only on HTTPS or localhost.
 
 On hosts without a permanent disk (Vercel, most containers) use `STORAGE_DRIVER=s3`. Run `npm run audio:upload` once **before** the first `npm run db:seed`, because the seed records where each file is stored.
 
+## The Android app
+
+`android/` is a small app for Google Play that opens the site full screen in the phone's browser engine (a [Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity)). Accounts, lessons and updates come from the site, so a new version is needed only when the app itself changes: its name, icon or address.
+
+- **Build:** `cd android && ./gradlew bundleRelease -PkeystoreProperties=/path/to/keystore.properties` with the Android SDK 36 installed. The file for Google Play is `app/build/outputs/bundle/release/app-release.aab`. Raise `versionCode` before every upload.
+- **Upload key:** `keystore.properties` holds `storeFile`, `storePassword` and `keyAlias`. Neither it nor the key belongs in this repository.
+- **Address bar:** the app hides it only when `public/.well-known/assetlinks.json` on the live site lists the fingerprint of the key that signed the app. Google Play signs with its own key, so after the first upload add the SHA-256 fingerprint from Play Console, App signing, beside the one that is there.
+- **Another address:** change `siteHost` in `android/app/build.gradle.kts`.
+- **Selling Premium:** the app may not link to a payment page, because Google Play requires its own billing for that, and it does not pay out to Georgia. Learners buy on the website, and the app shows what they have.
+
+`/privacy` and `/delete-account` are the pages Google Play asks for. Set `CONTACT_EMAIL` so that they show an address to write to.
+
 ## How it is organised
 
 ```
+android/          App for Google Play
 content/          Course material as TypeScript: lessons, words, texts, recordings
 prisma/           Schema, migrations, seed
 scripts/          Administrator creation, audio generation and upload

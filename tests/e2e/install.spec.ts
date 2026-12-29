@@ -13,10 +13,14 @@ test("the site can be installed: the manifest and its icons load, one tap uses t
 
   await page.goto("/practice");
   const card = page.getByRole("region", { name: "აპის დაყენება" });
-  await page.evaluate(() => {
-    const offer = Object.assign(new Event("beforeinstallprompt"), { prompt: async () => { document.title = "asked"; return { outcome: "accepted" }; } });
-    window.dispatchEvent(offer);
-  });
+  // The page listens only once its scripts have run, which can be after it has loaded.
+  await expect(async () => {
+    await page.evaluate(() => {
+      const offer = Object.assign(new Event("beforeinstallprompt"), { prompt: async () => { document.title = "asked"; return { outcome: "accepted" }; } });
+      window.dispatchEvent(offer);
+    });
+    await expect(card).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 8_000 });
   await card.getByRole("button", { name: "დაყენება" }).click();
   await expect(page).toHaveTitle("asked");
   await expect(card).toHaveCount(0);

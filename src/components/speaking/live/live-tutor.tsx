@@ -16,6 +16,7 @@ import { TUTOR_COOKIE, type Tutor } from "@/lib/tutors";
 import { useAction } from "@/lib/use-action";
 import type { ChatMessage } from "../conversation";
 import { FeedbackNotes, GeorgianHelp, type PracticeResult } from "../feedback";
+import { ReportReply } from "../report-reply";
 import { TutorPhoto } from "./tutor-photo";
 import { TutorPicker } from "./tutor-picker";
 import { useFace } from "./use-face";
@@ -253,7 +254,7 @@ export function LiveTutor({ firstTutor, sessionId, title, initial, videoFace, se
       </section>
 
       <section aria-label="საუბარი" aria-live="polite" className="space-y-4">
-        {lastReply && <div className="card p-4"><p className="text-sm font-semibold text-muted">{tutor.ka}</p><p lang="en" className="mt-1 text-xl leading-relaxed">{lastReply.text}</p>{lastSaid?.feedback?.helpKa && <GeorgianHelp text={lastSaid.feedback.helpKa} />}</div>}
+        {lastReply && <div className="card p-4"><p className="text-sm font-semibold text-muted">{tutor.ka}</p><p lang="en" className="mt-1 text-xl leading-relaxed">{lastReply.text}</p>{lastSaid?.feedback?.helpKa && <GeorgianHelp text={lastSaid.feedback.helpKa} />}<ReportReply key={lastReply.id} sessionId={sessionId} text={lastReply.text} /></div>}
         {interim && <p lang={isGeorgian(interim) ? "ka" : "en"} className="rounded-[14px] bg-primary-soft px-4 py-3 text-lg">{interim}</p>}
         {lastSaid && (
           <div>

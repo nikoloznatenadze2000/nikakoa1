@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { georgianMobile, isEmail } from "@/lib/contact";
 import { hashPassword, verifyPassword } from "../auth/password";
+import type { CurrentUser } from "../auth/session";
 import { db } from "../db";
 import { AppError, badRequest, conflict } from "../errors";
 
@@ -94,6 +95,20 @@ export async function changePassword(userId: string, sessionId: string, input: z
   await db.$transaction([
     db.user.update({ where: { id: userId }, data: { passwordHash } }),
     db.authSession.deleteMany({ where: { userId, id: { not: sessionId } } }),
+  ]);
+}
+
+export const deleteInput = z.object({ password: z.string().min(1, "შეიყვანე პაროლი").max(128) });
+
+/** Removes the account and everything the learner did. An administrator could lock everyone out of the panel, so theirs stays. */
+export async function deleteAccount(user: Pick<CurrentUser, "id" | "role">, input: z.infer<typeof deleteInput>) {
+  if (user.role === "ADMIN") throw badRequest("ადმინისტრატორის ანგარიში აქედან არ იშლება");
+  const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { passwordHash: true } });
+  if (!(await verifyPassword(passwordHash, input.password))) throw badRequest("პაროლი არასწორია");
+  await db.$transaction([
+    // The log of admin changes names the learner and is not tied to the account by the database.
+    db.auditLog.deleteMany({ where: { entity: "users", entityId: user.id } }),
+    db.user.delete({ where: { id: user.id } }),
   ]);
 }
 
