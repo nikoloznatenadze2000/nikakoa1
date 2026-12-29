@@ -129,3 +129,56 @@ describe("a signed-in learner", () => {
     await expect(codes.addContact({ ...user, emailConfirmed: true }, { email: newEmail() })).rejects.toMatchObject({ status: 400 });
   });
 });
+
+describe("a forgotten password", () => {
+  const next = "a-new-password-2";
+  const signIn = (login: string, password: string) => accounts.authenticate(accounts.loginInput.parse({ login, password }));
+
+  it("is replaced with a code, which signs out every device", async () => {
+    const { id: userId, email } = await createLearner();
+    keep(email!);
+    await db.authSession.create({ data: { id: randomUUID(), userId, expiresAt: new Date(Date.now() + 60_000) } });
+    const { confirm: id } = await codes.startReset({ login: email! });
+    const code = stub.codeFor(email!);
+    await expect(codes.finishReset({ id, code: wrong(code), password: next })).rejects.toMatchObject({ status: 400 });
+    expect(await db.authSession.count({ where: { userId } })).toBe(1);
+
+    expect(await codes.finishReset({ id, code, password: next })).toBe(userId);
+    expect((await signIn(email!, next)).emailVerifiedAt).toBeInstanceOf(Date);
+    expect(await db.authSession.count({ where: { userId } })).toBe(0);
+    await expect(codes.finishReset({ id, code, password: "another-one-3" })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("works by phone too", async () => {
+    const { id: userId } = await createLearner();
+    const phone = newPhone();
+    await db.user.update({ where: { id: userId }, data: { phone } });
+    const { confirm: id } = await codes.startReset({ login: short(phone) });
+    await codes.finishReset({ id, code: stub.codeFor(short(phone)), password: next });
+    expect(await signIn(phone, next)).toMatchObject({ id: userId, emailVerifiedAt: null });
+  });
+
+  it("keeps its codes apart from the other kinds", async () => {
+    const user = await createLearner();
+    keep(user.email!);
+    const contact = await codes.addContact(user, { email: user.email! });
+    await expect(codes.finishReset({ id: contact.confirm, code: stub.codeFor(user.email!), password: next })).rejects.toMatchObject({ status: 400 });
+    const reset = await codes.startReset({ login: user.email! });
+    await expect(codes.confirmCode(user.id, { id: reset.confirm, code: stub.codeFor(user.email!) })).rejects.toMatchObject({ status: 400 });
+    const signUp = await codes.register(input({ email: newEmail() }));
+    await expect(codes.finishReset({ id: signUp.pending!.confirm, code: stub.codeFor(used.at(-1)!), password: next })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("refuses an address the account no longer has, a disabled account and an unknown one", async () => {
+    const user = await createLearner();
+    const old = keep(user.email!);
+    const { confirm: id } = await codes.startReset({ login: old });
+    await db.user.update({ where: { id: user.id }, data: { email: newEmail() } });
+    await expect(codes.finishReset({ id, code: stub.codeFor(old), password: next })).rejects.toMatchObject({ status: 400 });
+    await expect(codes.startReset({ login: old })).rejects.toMatchObject({ status: 400 });
+    await db.user.update({ where: { id: user.id }, data: { email: old, isActive: false } });
+    await expect(codes.startReset({ login: old })).rejects.toMatchObject({ status: 403 });
+    await load({});
+    await expect(codes.startReset({ login: old })).rejects.toMatchObject({ status: 503 });
+  });
+});

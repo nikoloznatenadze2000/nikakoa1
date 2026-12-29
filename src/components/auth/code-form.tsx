@@ -12,8 +12,8 @@ const RESEND_SECONDS = 45;
 /** What the server answers when it has sent a code. */
 export interface SentCode { confirm: string; sentTo: string }
 
-/** The step after a code was sent. The parent decides what happens once it is right. */
-export function CodeForm({ sent, onDone, onBack, heading }: { sent: SentCode; onDone: () => void; onBack: () => void; heading?: ReactNode }) {
+/** The step after a code was sent. The parent decides what happens once it is right. With `reset` it also asks for the new password. */
+export function CodeForm({ sent, reset = false, onDone, onBack, heading }: { sent: SentCode; reset?: boolean; onDone: () => void; onBack: () => void; heading?: ReactNode }) {
   const { busy, error, run } = useAction();
   const resend = useAction();
   const [wait, setWait] = useState(RESEND_SECONDS);
@@ -28,8 +28,8 @@ export function CodeForm({ sent, onDone, onBack, heading }: { sent: SentCode; on
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const code = new FormData(event.currentTarget).get("code");
-    if (await run(() => api("/api/auth/confirm", { body: { id: sent.confirm, code } }))) onDone();
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    if (await run(() => api(reset ? "/api/auth/reset/confirm" : "/api/auth/confirm", { body: { ...values, id: sent.confirm } }))) onDone();
   }
   async function sendAgain() {
     setAgain(false);
@@ -47,7 +47,12 @@ export function CodeForm({ sent, onDone, onBack, heading }: { sent: SentCode; on
       <Field label="კოდი">
         <Input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\s*(\d\s*){6}" title={`${CODE_LENGTH} ციფრი`} maxLength={12} required autoFocus className="text-center text-2xl font-bold tracking-[0.3em]" />
       </Field>
-      <Button type="submit" busy={busy} className="w-full">დადასტურება</Button>
+      {reset && (
+        <Field label="ახალი პაროლი" hint="მინიმუმ 8 სიმბოლო" error={error?.fields.password}>
+          <Input name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} />
+        </Field>
+      )}
+      <Button type="submit" busy={busy} className="w-full">{reset ? "პაროლის შეცვლა" : "დადასტურება"}</Button>
       <div className="flex flex-wrap justify-between gap-2">
         <Button variant="ghost" size="sm" onClick={onBack}>{byEmail ? "სხვა ელფოსტა" : "სხვა ნომერი"}</Button>
         <Button variant="ghost" size="sm" busy={resend.busy} disabled={wait > 0} onClick={sendAgain}>{wait > 0 ? `ახალი კოდი ${wait} წამში` : "კოდის ხელახლა გაგზავნა"}</Button>

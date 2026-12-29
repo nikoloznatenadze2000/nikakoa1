@@ -89,3 +89,37 @@ test("registering by phone, then signing in with the number and adding an email"
   await expect(page.getByText("დადასტურებულია", { exact: true })).toHaveCount(2);
   expect(errors).toEqual([]);
 });
+
+test("a forgotten password is replaced with a code from the letter", async ({ page }) => {
+  const errors = watchErrors(page);
+  const email = newEmail();
+  await fillRegistration(page);
+  await page.getByLabel("ელფოსტა", { exact: true }).fill(email);
+  await create(page);
+  await expect(page.getByText(email)).toBeVisible();
+  await confirm(page, stub.codeFor(email));
+  await page.waitForURL("**/learn");
+  await page.getByRole("button", { name: "გასვლა" }).click();
+  await page.waitForURL("**/login");
+
+  await page.getByRole("link", { name: "დაგავიწყდა პაროლი?" }).click();
+  await expect(page.getByRole("heading", { name: "პაროლის აღდგენა" })).toBeVisible();
+  const login = page.getByLabel("ელფოსტა ან ტელეფონის ნომერი");
+  await login.fill(`no-${email}`);
+  await page.getByRole("button", { name: "კოდის გაგზავნა" }).click();
+  await expect(page.getByText("ამ ელფოსტით ანგარიში ვერ მოიძებნა")).toBeVisible();
+  await login.fill(email);
+  await page.getByRole("button", { name: "კოდის გაგზავნა" }).click();
+  await expect(page.getByText(email)).toBeVisible();
+  await page.getByLabel("კოდი").fill(stub.codeFor(email));
+  await page.getByLabel("ახალი პაროლი").fill("a-new-password-2");
+  await page.getByRole("button", { name: "პაროლის შეცვლა" }).click();
+  await page.waitForURL("**/learn");
+  expect(errors).toEqual([]);
+});
+
+test("without a service there is no way in to the reset page", async ({ page }) => {
+  await page.goto(`http://localhost:${PORT - 2}/reset`);
+  await page.waitForURL("**/login");
+  await expect(page.getByRole("link", { name: "დაგავიწყდა პაროლი?" })).toHaveCount(0);
+});
