@@ -351,10 +351,12 @@ model ContactCode {
   codeHash  String
   tries     Int      @default(0)
   expiresAt DateTime
-  /// Set when a signed-in learner adds or confirms a contact.
+  /// Set when a signed-in learner adds or confirms a contact, or when someone forgot the password.
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Otherwise the account to create, with its password already hashed.
+  /// The code sets a new password, and does nothing else.
+  reset     Boolean  @default(false)
+  /// Without a user: the account to create, with its password already hashed.
   signUp    Json?
 
   @@index([userId])
