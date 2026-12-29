@@ -15,7 +15,7 @@ import { useAction } from "@/lib/use-action";
 const UNSURE = "UNSURE";
 
 /** Whoever came from a friend's invitation goes back to it once signed in. */
-const withInvite = (path: string, invite?: string) => (invite ? `${path}?invite=${invite}` : path);
+export const withInvite = (path: string, invite?: string) => (invite ? `${path}?invite=${invite}` : path);
 
 function useAuthForm(path: string, invite?: string) {
   const router = useRouter();
@@ -41,7 +41,7 @@ function useAuthForm(path: string, invite?: string) {
   return { ...action, submit, sent, back: () => setSent(null), confirmed: () => enter(unsure) };
 }
 
-export function LoginForm({ invite, byPhone }: { invite?: string; byPhone: boolean }) {
+export function LoginForm({ invite, byPhone, canReset }: { invite?: string; byPhone: boolean; canReset: boolean }) {
   const { busy, error, submit } = useAuthForm("/api/auth/login", invite);
   return (
     <form method="post" onSubmit={submit} className="space-y-5">
@@ -54,6 +54,7 @@ export function LoginForm({ invite, byPhone }: { invite?: string; byPhone: boole
         <Input name="password" type="password" autoComplete="current-password" required />
       </Field>
       <Button type="submit" busy={busy} className="w-full">შესვლა</Button>
+      {canReset && <p><Link href={withInvite("/reset", invite)} className="font-semibold text-primary underline underline-offset-4">დაგავიწყდა პაროლი?</Link></p>}
       <p className="text-muted">
         ანგარიში არ გაქვს? <Link href={withInvite("/register", invite)} className="font-semibold text-primary underline underline-offset-4">დარეგისტრირდი</Link>
       </p>

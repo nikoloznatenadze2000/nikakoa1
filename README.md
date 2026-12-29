@@ -27,9 +27,10 @@ An English course for Georgian speakers: lessons by CEFR level, listening with r
 | Listen and repeat | Sentences of the learner's level: hear one, record yourself, compare the two by ear and by shape. Recordings never leave the device; only the pace is commented on |
 | AI tutor, writing feedback, personal practice | Built and tested against a stand-in server. Needs your `ANTHROPIC_API_KEY` |
 | Live tutor | A hands-free talk at `/speaking/…/live`: the tutor speaks, listens, corrects mispronounced words and lets the learner say them again. The learner can ask in Georgian and reads the answer in Georgian. A real video face needs `ANAM_API_KEY`; without it, or when its minutes run out, the tutor's photo and an ordinary voice take over. Tested against stand-ins, not yet with a real Anam or Azure account |
+| Forgotten password | A six-digit code by email or text message, then a new password; every other device is signed out. The link on the sign-in page appears once Brevo or sender.ge is set. Tested against stand-ins, not yet with the real services |
 | Sign-up | By email or by Georgian mobile number, with a six-digit code sent there. Email codes need Brevo, text messages need sender.ge; without them learners register by email and nothing is confirmed. Older accounts confirm their email, or add a number, in the settings. Tested against stand-ins, not yet with the real services |
 | Premium | Limits and access work; an administrator switches the plan. There is no payment provider yet |
-| Not built | Password reset by email, online payments |
+| Not built | Online payments |
 
 ## Run it locally
 
